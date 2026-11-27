@@ -137,6 +137,13 @@ export default async function RootLayout({
                   </Link>
                 </span>
               ))}
+              {/* I-162: not an event type, but the same crawl-and-discovery job, so it sits here. */}
+              <span>
+                <span className="mr-2 text-slate-300">|</span>
+                <Link href="/water-dance" className="hover:text-slate-800 hover:underline">
+                  Water Dance &amp; Aquatic Movement
+                </Link>
+              </span>
             </div>
           </nav>
           {countryLinks.length > 0 && (

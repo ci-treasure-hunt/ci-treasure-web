@@ -42,7 +42,7 @@ No need to keep checking the site. Follow along wherever you already spend your 
 | [Facebook group: Europe, Middle East & Africa (2+ days)](https://www.facebook.com/groups/citreasurehuntemea) | Weekend workshops, intensives, festivals and other CI events of 2 days or longer across the region. |
 | [Facebook group: Americas (2+ days)](https://www.facebook.com/groups/citreasurehuntamericas) | Weekend workshops, intensives, festivals and other CI events of 2 days or longer across North, Central & South America and the Caribbean. |
 | [Facebook group: Asia, Australia & New Zealand (2+ days)](https://www.facebook.com/groups/citreasurehuntapac) | Weekend workshops, intensives, festivals and other CI events of 2 days or longer across Asia, Australia, New Zealand and the Pacific Islands. |
-| [Facebook group: Water Dance & Aquatic Movement (2+ days)](https://www.facebook.com/groups/citreasurehuntaqua) | Multi-day events in the water worldwide: aquatic CI, Watsu, WaterDance, Aguahara and related work. Open beyond contact improvisation. |
+| [Facebook group: Water Dance & Aquatic Movement (2+ days)](https://www.facebook.com/groups/citreasurehuntaqua) | Multi-day events in the water worldwide: aquatic CI, Watsu, WaterDance, Aguahara and related work. Open beyond contact improvisation. All upcoming water events are also on [one page](/water-dance). |
 | [Instagram](https://www.instagram.com/citreasurehunt/) | Visual highlights, festival posts and collaborations with organizers. |
 | [Newsletter](/newsletter) | A roundup of handpicked events and project news. |
 
@@ -170,7 +170,8 @@ weekend workshops and one-day workshops, regular jams and classes, and class ser
 
 We also list events in related movement practices: dance improvisation, Body-Mind Centering,
 Axis Syllabus, Authentic Movement, butoh, somatic movement and conscious dance. The calendar shows
-contact improvisation by default, and the practice filter shows the others.
+contact improvisation by default, and the practice filter shows the others. Water dance, aquatic
+bodywork and contact improvisation in water have [their own page](/water-dance).
 
 How a schedule is listed follows how people book it. A jam or class you can drop into on any
 date is listed date by date. A class series with one booking for the whole run, a few hours a week

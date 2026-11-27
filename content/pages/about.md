@@ -160,7 +160,7 @@ when you write, you are not writing to a support queue.
 - Facebook group, Europe, Middle East & Africa (2+ days): [facebook.com/groups/citreasurehuntemea](https://www.facebook.com/groups/citreasurehuntemea)
 - Facebook group, Americas (2+ days): [facebook.com/groups/citreasurehuntamericas](https://www.facebook.com/groups/citreasurehuntamericas)
 - Facebook group, Asia, Australia & New Zealand (2+ days): [facebook.com/groups/citreasurehuntapac](https://www.facebook.com/groups/citreasurehuntapac)
-- Facebook group, Water Dance & Aquatic Movement worldwide (2+ days, open beyond CI): [facebook.com/groups/citreasurehuntaqua](https://www.facebook.com/groups/citreasurehuntaqua)
+- Facebook group, Water Dance & Aquatic Movement worldwide (2+ days, open beyond CI): [facebook.com/groups/citreasurehuntaqua](https://www.facebook.com/groups/citreasurehuntaqua). All upcoming water events are on [one page](/water-dance).
 - Instagram: [@citreasurehunt](https://www.instagram.com/citreasurehunt/)
 - Newsletter: [citreasurehunt.com/newsletter](/newsletter)
 - Spotted a mistake, or have an event to add: [hello@citreasurehunt.com](mailto:hello@citreasurehunt.com)

@@ -38,6 +38,12 @@ export const FB_INTERNATIONAL_GROUP: FbGroup = {
   url: "https://www.facebook.com/groups/citreasurehunt",
 };
 
+// I-162: not a CI group, so it stays out of fbGroupsForEvent(); linked from /water-dance.
+export const FB_WATER_GROUP: FbGroup = {
+  name: "Water Dance & Aquatic Movement Events Worldwide (2+ days)",
+  url: "https://www.facebook.com/groups/citreasurehuntaqua",
+};
+
 export function getFbRegion(country: string | null | undefined): FbRegion | null {
   if (!country) return null;
   const iso = country.toUpperCase();

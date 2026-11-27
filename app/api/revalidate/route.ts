@@ -194,6 +194,7 @@ export async function POST(request: NextRequest) {
       // homepage already gets here. Revalidating all five on every events write (not just the
       // changed row's type) is deliberately simple: type changes are rare and the operation is cheap.
       for (const typePage of EVENT_TYPE_PAGES) revalidatePath(typePage.path);
+      revalidatePath("/water-dance");
       revalidateCountryFor(rec, old);
       // Its own page (old slug too when the title changed), its venue (old and new), and everyone
       // credited on it. The nightly archive fires this per archived row, which is exactly the set

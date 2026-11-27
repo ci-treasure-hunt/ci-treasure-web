@@ -539,6 +539,41 @@ export async function getEventsByType(type: string, today: string): Promise<{ ev
   }
 }
 
+// I-162 follow-up: the /water-dance page. Three strands in one list: the `water_dance` and
+// `aquatic_bodywork` practices, and CI events with water sessions (`water_practice` feature).
+// The class-series rule is applied after the query because PostgREST takes only one `or` here.
+export const WATER_PRACTICES = ["water_dance", "aquatic_bodywork"] as const;
+export const WATER_FEATURE = "water_practice";
+
+export async function getWaterEvents(today: string): Promise<{ events: EventListItem[]; error: string | null }> {
+  if (!hasSupabaseEnv()) {
+    return { events: [], error: "Supabase environment variables are missing, so this listing cannot load yet." };
+  }
+
+  try {
+    const supabase = createStaticClient();
+    const { data, error } = await supabase
+      .from("events")
+      .select(EVENT_LIST_COLUMNS)
+      .eq("status", "published")
+      .gte("end_date", today)
+      .or(`discipline.ov.{${WATER_PRACTICES.join(",")}},features.cs.{${WATER_FEATURE}}`)
+      .order("start_date", { ascending: true });
+
+    if (error) return { events: [], error: `Could not load water events: ${error.message}` };
+
+    const rows = ((data ?? []) as unknown as SupabaseEventRow[]).filter(
+      (row) => row.type !== "class" || row.start_date >= today,
+    );
+    return { events: collapseRecurringSeries(rows.map(mapEventRow)), error: null };
+  } catch (error) {
+    return {
+      events: [],
+      error: error instanceof Error ? `Could not load water events: ${error.message}` : "Could not load water events.",
+    };
+  }
+}
+
 function getTimezoneOffset(timezone: string, date: Date) {
   try {
     const parts = new Intl.DateTimeFormat("en", {
