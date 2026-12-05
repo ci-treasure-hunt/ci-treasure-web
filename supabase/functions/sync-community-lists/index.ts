@@ -147,7 +147,10 @@ function isCountryWide(c: Community): boolean {
 
 const isMessenger = (u: string) => /messenger\.com|m\.me\//i.test(u)
 const withScheme = (u: string) => (/^https?:\/\//i.test(u) ? u : `https://${u}`)
-const a = (label: string, url: string) => `<a href="${escapeHtml(withScheme(url))}">${escapeHtml(label)}</a>`
+// escapeHtml leaves '"' alone (fine in text), so an href also escapes it: a quote in a stored URL
+// would otherwise end the attribute, and Telegram rejects the whole list message.
+const escapeAttr = (s: string) => escapeHtml(s).replace(/"/g, '&quot;')
+const a = (label: string, url: string) => `<a href="${escapeAttr(withScheme(url))}">${escapeHtml(label)}</a>`
 
 const PLATFORM_NAME: Record<string, string> = { telegram: 'Telegram', whatsapp: 'WhatsApp', signal: 'Signal', line: 'LINE' }
 
@@ -212,7 +215,9 @@ type Section = { heading: string | null; lines: string[] }
 type Rendered = { key: string; parts: string[]; links: number }
 
 const countLinks = (s: string) => (s.match(/<a href=/g) ?? []).length
-const visibleLength = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').length
+// Length as Telegram counts it: tags don't count, each entity counts as one character. Only a
+// count, never rendered, so entities collapse to a placeholder in one pass.
+const visibleLength = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&(?:amp|lt|gt|quot);/g, '_').length
 
 // Packs sections into as few messages as fit the link and length limits. The header goes on the
 // first part only; later parts say "(continued)".

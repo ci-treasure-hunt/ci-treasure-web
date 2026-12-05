@@ -10,6 +10,16 @@
  * formatting rather than as a check, in three separate copies.
  */
 
+// Same strings as /^[^\s@:/]+@[^\s@:/]+\.[^\s@:/]+$/ (one "@", no whitespace, ":" or "/", and a
+// "." in the domain that is neither its first nor last character), but in linear time: the
+// regex backtracks polynomially on input like "a@a.a.a.a..." (CodeQL js/polynomial-redos).
+function looksLikeBareEmail(s: string): boolean {
+  if (/[\s:/]/.test(s)) return false;
+  const at = s.indexOf("@");
+  if (at < 1 || s.indexOf("@", at + 1) !== -1) return false;
+  return s.slice(at + 2, -1).includes(".");
+}
+
 /**
  * Returns a safe absolute URL, or null if the input cannot be made safe.
  *
@@ -59,7 +69,7 @@ export function safeExternalUrl(raw: string | null | undefined): string | null {
   // A bare email address has no scheme, so it would otherwise fall through to the
   // prefix-with-https path below and become a misleading `https://user@host/` URL. Address
   // fields belong in entity_emails (I-165 F3), not here.
-  if (/^[^\s@:/]+@[^\s@:/]+\.[^\s@:/]+$/.test(trimmed)) return null;
+  if (looksLikeBareEmail(trimmed)) return null;
 
   // Anything with a scheme that isn't http/https is rejected outright. The `isHostPort` carve-out
   // is what keeps "ci-cph.dk:8080/x" working: there, the text before the colon is a host, not a

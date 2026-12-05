@@ -162,7 +162,9 @@ export function slugify(value: string) {
     .replace(/[̀-ͯ]/g, "")
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    // The line above leaves no run of "-" longer than one, so trimming one dash per end is the
+    // same result in linear time (CodeQL js/polynomial-redos on /^-+|-+$/).
+    .replace(/^-|-$/g, "");
 }
 
 // Revised 2026-09-02 (I-167): festival/retreat/workshop originally all pivoted through nearly the
