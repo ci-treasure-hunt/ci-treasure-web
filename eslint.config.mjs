@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local Playwright output (gitignored): its bundled trace viewer is minified JS that fails
+    // lint with ~3000 problems after any local test run.
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 
