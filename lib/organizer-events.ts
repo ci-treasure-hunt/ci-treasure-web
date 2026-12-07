@@ -202,6 +202,9 @@ export const REPEAT_OPTIONS: Array<{ value: RepeatMode; label: string }> = [
 // matter of adding dates; staleness (Stage 5) will handle series that quietly stop.
 export const REPEAT_HORIZON_DAYS = 183;
 export const REPEAT_MAX_DATES = 30;
+// I-198: the longest one date of a repeating event, or a one-off jam/class, may run (end date minus
+// start date). A week minus a day: room for an overnight jam or a weekend, never a series.
+export const MAX_DAYS_PER_DATE = 6;
 
 // I-171 DEC-3b: "Repeat until" may be "keeps going" instead of a date (Michal Gregulec, 2026-11-11:
 // an arbitrary end date is one he'd forget). The form then fills the six-month horizon and the
@@ -525,6 +528,20 @@ export function validateOrganizerEvent(
     }
     const { error } = computeRepeatDates(data);
     if (error) return error;
+  }
+  // I-198: the end date is the end of one date, never of a series. Found live 2026-12-06: a
+  // monthly jam was shared with its end date ten years out (meant as "until"), and every date the
+  // repeat generator added copied that span. A one-off jam or class runs a few hours; anything
+  // longer is a long jam or workshop, or a series entered with repeating dates. Create only, so
+  // editing an older row (a class series booked as a whole spans weeks) is never blocked.
+  if (options?.enforceMinDuration && data.startDate && data.endDate) {
+    const span = daysBetween(data.startDate, data.endDate);
+    if (data.repeat && span > MAX_DAYS_PER_DATE) {
+      return "The end date is for one date only. Put the last date under Repeat until, or in the list of dates, and keep the end date on the same day as the start (or the next day if it runs overnight).";
+    }
+    if (!data.repeat && (data.type === "jam" || data.type === "class") && span > MAX_DAYS_PER_DATE) {
+      return "A jam or class lasts a few hours. If it repeats, choose how it repeats below instead of a later end date; for several days in a row, pick Long jam, Workshop or Intensive.";
+    }
   }
   if (!data.city.trim()) return "City is required.";
   if (!data.country.trim()) return "Country is required.";

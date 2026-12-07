@@ -69,6 +69,9 @@ jobs:
       #
       # profile-invites.check.ts: a person's chat-group invites stay out of public profile links and
       # columns and go to the gated profile_invites. Same privacy reason as community-links.
+      #
+      # event-validation.check.ts (I-198): a new event's end date is the end of one date, so a
+      # repeating event or one-off jam/class can't be submitted spanning months or years.
       - name: Unit checks
         run: |
           npx --yes tsx tests/unit/url-safety.check.ts
@@ -79,3 +82,4 @@ jobs:
           npx --yes tsx tests/unit/event-features.check.ts
           npx --yes tsx tests/unit/fb-groups.check.ts
           npx --yes tsx tests/unit/profile-invites.check.ts
+          npx --yes tsx tests/unit/event-validation.check.ts
