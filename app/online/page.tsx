@@ -15,9 +15,12 @@ import { SITE_URL, SITE_OG_IMAGE } from "@/lib/site";
 // ci-treasure-hunt/docs/issues/i-191-online-listings.md.
 
 const PATH = "/online";
-const TITLE = "Online Contact Improvisation Courses & Programs";
+// "& Movement" because the page also lists related practices (somatics, Open Floor), the way
+// /water-dance is "Water Dance & Aquatic Movement". "Online dance courses" would compete for
+// ballet/salsa searches we cannot win (decided 2026-12-08).
+const TITLE = "Online Contact Improvisation & Movement Courses";
 const DESCRIPTION =
-  "Online Contact Improvisation and somatic movement programs: live courses, mentorships and self-paced courses you can join from anywhere. Reviewed by hand.";
+  "Online courses in Contact Improvisation and related practices such as somatic movement, dance improvisation and conscious dance: live courses, mentorships and self-paced courses you can join from anywhere. Reviewed by hand.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -64,9 +67,10 @@ export default async function OnlinePage() {
               <h1 className="font-serif text-4xl leading-tight tracking-tight text-white sm:text-5xl">{TITLE}</h1>
               <p className="max-w-2xl text-white/90">
                 Contact Improvisation lives in the room, between bodies. Some of its study travels well, though:
-                anatomy, solo practice, teaching, reflection, and the conversations around the dance. These are
-                online courses and mentorships, live or self-paced, run by teachers from the CI world, for when
-                the next festival is far away.
+                anatomy, solo practice, teaching, reflection, and the conversations around the dance. Here are
+                online courses and mentorships, live or self-paced, in CI and in related practices such as
+                somatic movement, dance improvisation and conscious dance. Each program shows its practice above
+                the listing.
               </p>
             </div>
           </div>
