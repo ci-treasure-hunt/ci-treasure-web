@@ -148,8 +148,10 @@ function eventSummary(e: EventListItem & { isPast?: boolean }) {
       schedule: formatClassSeriesLabel(e.classSeries),
       booking: "Whole series only, no drop-in for single dates",
     }),
-    city: e.city,
-    country: getCountryLabel(e.country),
+    // I-191: an online program has no place; say so instead of an empty city.
+    ...(e.format === "online"
+      ? { format: "Online" }
+      : { city: e.city, country: getCountryLabel(e.country), ...(e.format === "hybrid" && { format: "In person and online" }) }),
     practices: e.discipline.map(disciplineLabel),
     features: e.features.length ? featureLabels(e.features) : undefined,
     cancelled: e.cancelled || undefined,
@@ -352,7 +354,7 @@ export function registerCiTreasureHuntTools(server: McpServer) {
           e.endDate >= start &&
           (!to || e.startDate <= to) &&
           (!countryCode || e.country === countryCode) &&
-          (!city || fold(e.city) === fold(city)) &&
+          (!city || (e.city !== null && fold(e.city) === fold(city))) &&
           (!type || e.type === type) &&
           (!features?.length || features.every((f) => e.features.includes(f))) &&
           matchesText(query, e.title, e.description, e.city, getCountryLabel(e.country)),

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Clock3, ExternalLink, GraduationCap, Languages, MapPin } from "lucide-react";
+import { CalendarDays, Clock3, ExternalLink, GraduationCap, Languages, Laptop, MapPin } from "lucide-react";
 
 import { ShareButton } from "@/components/share-button";
 import { ReportButton } from "@/components/report-button";
@@ -90,6 +90,26 @@ export function EventDetailView({
     ? event.linkItems.filter((item) => item.type !== "registration")
     : event.linkItems;
 
+  const place = {
+    "@type": "Place",
+    name: event.venueName ?? event.city ?? undefined,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: event.venueAddress ?? undefined,
+      addressLocality: event.city ?? undefined,
+      addressCountry: event.country ?? undefined,
+    },
+  };
+  // I-191: where an online program happens is its own page: the registration link if there is
+  // one, else the organizer's website, else this listing.
+  const virtualLocation = {
+    "@type": "VirtualLocation",
+    url:
+      event.primaryRegistrationUrl ??
+      event.linkItems.find((item) => item.type === "website")?.url ??
+      `${SITE_URL}/events/${event.slug}`,
+  };
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Event",
@@ -98,7 +118,13 @@ export function EventDetailView({
     // without one fall back to the site's default social image, same as og:image already does.
     image: event.imageUrl ?? `${SITE_URL}/opengraph-image.jpg`,
     description: event.description ? stripMarkdown(event.description).slice(0, 200) : undefined,
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    // I-191: online and hybrid programs.
+    eventAttendanceMode:
+      event.format === "online"
+        ? "https://schema.org/OnlineEventAttendanceMode"
+        : event.format === "hybrid"
+          ? "https://schema.org/MixedEventAttendanceMode"
+          : "https://schema.org/OfflineEventAttendanceMode",
     eventStatus: event.cancelled ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
     startDate: event.startDateIso,
     endDate: event.endDateIso,
@@ -115,16 +141,7 @@ export function EventDetailView({
           scheduleTimezone: event.timezone,
         }
       : undefined,
-    location: {
-      "@type": "Place",
-      name: event.venueName ?? event.city,
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: event.venueAddress ?? undefined,
-        addressLocality: event.city,
-        addressCountry: event.country,
-      },
-    },
+    location: event.format === "online" ? virtualLocation : event.format === "hybrid" ? [place, virtualLocation] : place,
     // Credited communities (I-153) are organizers too, typed as Organization; without them a
     // community-run event like a weekly collective jam carried no organizer at all.
     organizer:
@@ -285,6 +302,13 @@ export function EventDetailView({
               <div className="grid gap-4 sm:grid-cols-2">
                 <InfoCard icon={<CalendarDays className="size-4" />} label="Dates" value={formatEventDateRange(event)} />
                 {timeRange ? <InfoCard icon={<Clock3 className="size-4" />} label="Time" value={timeRange} /> : null}
+                {event.format === "online" ? (
+                  <InfoCard
+                    icon={<Laptop className="size-4" />}
+                    label="Location"
+                    value={<span className="font-semibold text-slate-900">Online</span>}
+                  />
+                ) : (
                 <InfoCard
                   icon={<MapPin className="size-4" />}
                   label="Location"
@@ -313,6 +337,10 @@ export function EventDetailView({
                     )
                   }
                 />
+                )}
+                {event.format === "hybrid" ? (
+                  <InfoCard icon={<Laptop className="size-4" />} label="Online" value="You can also join online" />
+                ) : null}
                 {event.level ? (
                   <InfoCard icon={<GraduationCap className="size-4" />} label="Level" value={getLevelLabel(event.level)} />
                 ) : null}

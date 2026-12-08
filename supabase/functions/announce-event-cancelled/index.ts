@@ -81,7 +81,9 @@ const TYPE_EMOJI: Record<string, string> = {
 // still opens italics. Kept identical to the copy in announce-event/index.ts.
 const escapeMarkdown = (s: string) => s.replace(/\[/g, '(').replace(/\]/g, ')').replace(/([\\_*`])/g, '\\$1')
 
-function toFlag(code: string): string {
+// I-191: an online program has no country; it shows a laptop in place of a flag.
+function toFlag(code: string | null): string {
+  if (!code) return '💻'
   return [...code.toUpperCase()].map(c =>
     String.fromCodePoint(c.charCodeAt(0) + 127397),
   ).join('')
@@ -136,8 +138,8 @@ Deno.serve(async (req) => {
   // Shared location lookup (venue name + city if flagged show_in_announce, else city alone).
   // 2026-08-12: venue name is shown alongside the city, not instead of it — see
   // announce-event/index.ts for why the venue-only form was reverted.
-  let location: string = event.city
-  if (event.venue_id) {
+  let location: string = event.format === 'online' ? 'Online' : event.city
+  if (event.venue_id && event.format !== 'online') {
     const { data: venue } = await supabase
       .from('venues')
       .select('show_in_announce, name, announce_name')

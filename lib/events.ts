@@ -17,6 +17,7 @@ import {
   collapseRecurringSeries,
   disciplineLabel,
   isClassSeries,
+  normalizeEventFormat,
   summarizeClassSeries,
   upcomingClassSeriesFilter,
 } from "@/lib/event-display";
@@ -32,8 +33,11 @@ export type SupabaseEventRow = {
   start_time: string | null;
   end_time: string | null;
   timezone: string;
-  city: string;
-  country: string;
+  // Null only for online events (I-191, constraint events_place_required_unless_online).
+  city: string | null;
+  country: string | null;
+  format?: string | null;
+  listed_until?: string | null;
   cancelled: boolean;
   cancelled_text: string | null;
   image_url: string | null;
@@ -205,6 +209,7 @@ export function mapEventRow(row: SupabaseEventRow): EventListItem {
     endTime: row.end_time,
     city: row.city,
     country: row.country,
+    format: normalizeEventFormat(row.format),
     imageUrl: row.image_url,
     accentClass: mapAccent(row.type),
     lat: row.lat,
@@ -229,7 +234,7 @@ export function mapEventRow(row: SupabaseEventRow): EventListItem {
 // read for class series (DEC-8): mapEventRow() reduces it to a small summary, so the full
 // program never reaches the client (~25 KB across all upcoming events, 2026-10-17).
 const EVENT_LIST_COLUMNS =
-  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, image_url, lat, lng, discipline, features, language, cancelled, segments, series_id, event_series(series_type)";
+  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, format, image_url, lat, lng, discipline, features, language, cancelled, segments, series_id, event_series(series_type)";
 
 export const LINK_CANONICAL_ORDER: Record<string, number> = {
   // Event link order (unchanged from original)
@@ -516,6 +521,8 @@ export async function getEventsByType(type: string, today: string): Promise<{ ev
       .eq("status", "published")
       .eq("type", type)
       .contains("discipline", ["contact_improvisation"])
+      // I-191: type pages are about travelling somewhere; online programs have their own page.
+      .neq("format", "online")
       .gte("end_date", today)
       .or(upcomingClassSeriesFilter(today))
       .order("start_date", { ascending: true });
@@ -558,6 +565,7 @@ export async function getWaterEvents(today: string): Promise<{ events: EventList
       .from("events")
       .select(EVENT_LIST_COLUMNS)
       .eq("status", "published")
+      .neq("format", "online")
       .gte("end_date", today)
       .or(`discipline.ov.{${WATER_PRACTICES.join(",")}},features.cs.{${WATER_FEATURE}}`)
       .order("start_date", { ascending: true });
@@ -572,6 +580,39 @@ export async function getWaterEvents(today: string): Promise<{ events: EventList
     return {
       events: [],
       error: error instanceof Error ? `Could not load water events: ${error.message}` : "Could not load water events.",
+    };
+  }
+}
+
+// I-191: the /online page. Every published online program that hasn't ended, any practice (the
+// page labels each card's practices). Expired free listings never reach this: the daily job sets
+// hide = true once listed_until passes, and RLS drops hidden rows. Recurring series collapse like
+// on the type pages.
+export async function getOnlineEvents(today: string): Promise<{ events: EventListItem[]; error: string | null }> {
+  if (!hasSupabaseEnv()) {
+    return { events: [], error: "Supabase environment variables are missing, so this listing cannot load yet." };
+  }
+
+  try {
+    const supabase = createStaticClient();
+    const { data, error } = await supabase
+      .from("events")
+      .select(EVENT_LIST_COLUMNS)
+      .eq("status", "published")
+      .eq("format", "online")
+      .gte("end_date", today)
+      .order("start_date", { ascending: true });
+
+    if (error) return { events: [], error: `Could not load online events: ${error.message}` };
+
+    return {
+      events: collapseRecurringSeries(((data ?? []) as unknown as SupabaseEventRow[]).map(mapEventRow)),
+      error: null,
+    };
+  } catch (error) {
+    return {
+      events: [],
+      error: error instanceof Error ? `Could not load online events: ${error.message}` : "Could not load online events.",
     };
   }
 }
@@ -592,7 +633,7 @@ function getTimezoneOffset(timezone: string, date: Date) {
 }
 
 const EVENT_DETAIL_COLUMNS =
-  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, timezone, city, country, cancelled, cancelled_text, image_url, image_credit, links, price, segments, venue_id, address, has_email, has_phone_contacts, series_id, series_order, status, level, language, discipline, features, accommodation_type, event_series(title)";
+  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, timezone, city, country, format, listed_until, cancelled, cancelled_text, image_url, image_credit, links, price, segments, venue_id, address, has_email, has_phone_contacts, series_id, series_order, status, level, language, discipline, features, accommodation_type, event_series(title)";
 
 // Shared by the public event page (RLS-gated client, RPC-scoped credits) and the admin
 // pending-event preview (service-role client, direct table reads) — same output shape either

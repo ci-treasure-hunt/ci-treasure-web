@@ -72,8 +72,9 @@ Deno.serve(async (req) => {
   // suffix dropped 2026-08-10 (NLit/Fools' Valley) — that assumed a show_in_announce venue is
   // always more recognizable than its town, which broke down for venues like Dance Base/Laban
   // Building whose name doesn't place them for readers outside that local CI scene.
-  let location: string = event.city
-  if (event.venue_id) {
+  // I-191: an online program has no city (city/country are null for format = 'online').
+  let location: string = event.format === 'online' ? 'Online' : event.city
+  if (event.venue_id && event.format !== 'online') {
     const { data: venue } = await supabase
       .from('venues')
       .select('show_in_announce, name, announce_name')

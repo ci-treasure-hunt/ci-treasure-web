@@ -381,8 +381,8 @@ export async function getTeacherEvents(profileId: string): Promise<{
     return { upcoming: [], past: [] };
   }
   const supabase = createStaticClient();
-  const fields = `role, teacher_id, events (id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, image_url, lat, lng, discipline, segments, status, hide, series_id, event_series(series_type))`;
-  const orgFields = `organizer_id, events (id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, image_url, lat, lng, discipline, segments, status, hide, series_id, event_series(series_type))`;
+  const fields = `role, teacher_id, events (id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, format, image_url, lat, lng, discipline, segments, status, hide, series_id, event_series(series_type))`;
+  const orgFields = `organizer_id, events (id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, format, image_url, lat, lng, discipline, segments, status, hide, series_id, event_series(series_type))`;
 
   const [{ data: asTeacher, error: teacherError }, { data: asOrganizer, error: organizerError }] = await Promise.all([
     supabase.from("event_teachers").select(fields).eq("teacher_id", profileId),

@@ -37,8 +37,11 @@ export type EventListItem = {
   // detail page (formatTimeRange() in lib/events.ts), which also has the timezone to caption it.
   startTime: string | null;
   endTime: string | null;
-  city: string;
-  country: string;
+  // Both null only for an online event (I-191): it has no place.
+  city: string | null;
+  country: string | null;
+  // I-191: in_person | online | hybrid.
+  format: EventFormat;
   imageUrl: string | null;
   accentClass: string;
   lat: number | null;
@@ -60,6 +63,23 @@ export type EventListItem = {
   // `class` spanning more than one day, its sessions held as dated segments. See isClassSeries().
   classSeries?: ClassSeriesSummary | null;
 };
+
+// I-191: where an event happens. Online events have no place and stay off the map, country pages
+// and city lists; hybrid events have a place and are also joinable online.
+export type EventFormat = "in_person" | "online" | "hybrid";
+
+export function normalizeEventFormat(value: unknown): EventFormat {
+  return value === "online" || value === "hybrid" ? value : "in_person";
+}
+
+export function isOnlineEvent(event: { format?: string | null }) {
+  return event.format === "online";
+}
+
+// I-191: the free launch period for online listings. Every online event submitted before the paid
+// phase starts is listed for free until this date (Jan, 2026-12-08); events.listed_until carries it.
+export const ONLINE_FREE_UNTIL = "2027-03-31";
+export const ONLINE_FREE_UNTIL_LABEL = "31 March 2027";
 
 // I-171 DEC-8. A class series without drop-in is ONE row (one thing people book), its sessions
 // dated segments. Computed from the segments so nothing about the schedule is stored twice.
@@ -158,7 +178,9 @@ const COUNTRY_LABEL_OVERRIDES: Record<string, string> = {
   CZ: "Czech Republic",
 };
 
-export function getCountryLabel(country: string) {
+export function getCountryLabel(country: string | null) {
+  // I-191: an online event has no country.
+  if (!country) return "Online";
   if (/^[A-Z]{2}$/.test(country)) {
     const override = COUNTRY_LABEL_OVERRIDES[country];
     if (override) return override;
@@ -213,8 +235,10 @@ export function getTypeLabel(type: string) {
 // too short for Ahrefs' ~110-char floor across all realistic city/country lengths, so two filler
 // sentences are appended one at a time, each only kept whole if it fits under the 160-char cap —
 // never trimmed mid-sentence, which would leave a dangling clause like "the Contact Improvisation."
-export function buildEventFallbackDescription(type: string, city: string, country: string) {
-  const base = `A Contact Improvisation ${getTypeLabel(type).toLowerCase()} in ${city}, ${country}.`;
+export function buildEventFallbackDescription(type: string, city: string | null, country: string | null) {
+  // I-191: an online event has no place.
+  const where = city && country ? `in ${city}, ${country}` : "online";
+  const base = `A Contact Improvisation ${getTypeLabel(type).toLowerCase()} ${where}.`;
   const sentence1 = " Find dates, location, and event details on CI Treasure Hunt.";
   const sentence2 = " The Contact Improvisation events directory.";
   let text = base + sentence1;
@@ -263,7 +287,9 @@ export function disciplineLabel(value: string): string {
   );
 }
 
-export function getEventLocation(event: Pick<EventListItem, "city" | "country">) {
+export function getEventLocation(event: Pick<EventListItem, "city" | "country"> & { format?: string | null }) {
+  // I-191: online events have no place.
+  if (event.format === "online" || !event.city || !event.country) return "Online";
   return `${event.city}, ${getCountryLabel(event.country)}`;
 }
 
