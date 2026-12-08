@@ -61,10 +61,15 @@ export function eventLengthDays(startDate: string, endDate: string | null | unde
 }
 
 // The groups an organizer can post this event in: regional for 2+ days, international for 4+.
-export function fbGroupsForEvent(event: { country: string | null; startDate: string; endDate: string | null }) {
-  // I-191: no country means an online program. The groups are about travelling somewhere; whether
-  // long online programs may go in the international group is still open (I-191 open questions).
-  if (!event.country) return [];
+export function fbGroupsForEvent(event: {
+  country: string | null;
+  startDate: string;
+  endDate: string | null;
+  format?: string | null;
+}) {
+  // I-191: the groups are about travelling somewhere. Whether long online programs may go in the
+  // international group is still open (I-191 open questions), so none for now.
+  if (event.format === "online") return [];
   const days = eventLengthDays(event.startDate, event.endDate);
   const region = getFbRegion(event.country);
   const groups: FbGroup[] = [];

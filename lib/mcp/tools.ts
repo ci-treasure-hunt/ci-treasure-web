@@ -310,7 +310,7 @@ export function registerCiTreasureHuntTools(server: McpServer) {
     {
       title: "Search events",
       description:
-        "Find Contact Improvisation events worldwide: festivals, workshops, intensives, retreats, long jams, residencies, jams and classes. Upcoming by default; a past 'from' date also searches ended events. Use for questions like 'CI festivals in Germany this summer', 'workshops with <teacher>' or 'when was X last year'. Filter by country, city, dates, type, practice or free text. Returns up to 20 events sorted by start date, each with id and citreasurehunt.com URL, plus the total match count. Call get_event for prices, teachers and the full description.",
+        "Find Contact Improvisation events worldwide: festivals, workshops, intensives, retreats, long jams, residencies, jams and classes. Upcoming by default; a past 'from' date also searches ended events. Use for questions like 'CI festivals in Germany this summer', 'workshops with <teacher>' or 'when was X last year'. Filter by country, city, dates, type, practice or free text. Online programs (live courses, mentorships) have no city or country and carry format 'Online'; a query of 'online' finds them. Returns up to 20 events sorted by start date, each with id and citreasurehunt.com URL, plus the total match count. Call get_event for prices, teachers and the full description.",
       inputSchema: z.object({
         country: z.string().optional().describe('Country as ISO code ("PT") or English name ("Portugal").'),
         city: z.string().optional().describe("City name, e.g. Berlin."),
@@ -424,8 +424,10 @@ export function registerCiTreasureHuntTools(server: McpServer) {
           })),
         }),
         timezone: event.timezone,
-        city: event.city,
-        country: getCountryLabel(event.country),
+        // I-191: an online program has no place.
+        ...(event.format === "online"
+          ? { format: "Online" }
+          : { city: event.city, country: getCountryLabel(event.country), ...(event.format === "hybrid" && { format: "In person and online" }) }),
         venue: event.venueName
           ? {
               name: event.venueName,

@@ -1,5 +1,6 @@
 "use server";
 
+import { ONLINE_FREE_UNTIL_LABEL } from "@/lib/event-display";
 import { revalidatePath } from "next/cache";
 
 import { requireAdminUser } from "@/lib/admin-auth";
@@ -16,8 +17,8 @@ const SHARE_EMAIL_LINE =
 
 // I-189: the Facebook groups this event fits (regional 2+ days, international 4+), as email lines.
 // Empty for 1-day events and anything outside the three regions, so the email stays as it was.
-function fbGroupEmailLines(event: { country: string | null; start_date: string; end_date: string | null }) {
-  const groups = fbGroupsForEvent({ country: event.country, startDate: event.start_date, endDate: event.end_date });
+function fbGroupEmailLines(event: { country: string | null; format?: string | null; start_date: string; end_date: string | null }) {
+  const groups = fbGroupsForEvent({ country: event.country, startDate: event.start_date, endDate: event.end_date, format: event.format });
   if (groups.length === 0) return [];
   return [
     `You can also post it in our Facebook ${groups.length > 1 ? "groups" : "group"}:`,
@@ -180,7 +181,7 @@ export async function approveEvent(eventId: string): Promise<{ success: boolean;
 
   const { data: event } = await admin
     .from("events")
-    .select("title, short_id, user_id, country, start_date, end_date")
+    .select("title, short_id, user_id, country, format, start_date, end_date")
     .eq("id", eventId)
     .maybeSingle();
 
@@ -203,6 +204,10 @@ export async function approveEvent(eventId: string): Promise<{ success: boolean;
         "",
         SHARE_EMAIL_LINE,
         "",
+        // I-191: say how long a free online listing runs, from the first email on.
+        ...(event.format === "online"
+          ? [`Online listings are free during our launch period. Yours stays listed until ${ONLINE_FREE_UNTIL_LABEL}.`, ""]
+          : []),
         ...fbGroupEmailLines(event),
         "You can edit it anytime from your dashboard: https://citreasurehunt.com/dashboard",
         "",
