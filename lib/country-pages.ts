@@ -44,10 +44,6 @@ const NATIONAL_COMMUNITY_SLUGS: Record<string, string[]> = {
   // is /groups/frufestival, but the group itself is country-wide (checked 2026-12-08). Warsaw,
   // Kraków, Wrocław, Poznań and Tricity have their own city groups.
   PL: ["contact-improvisation-poland"],
-  // amsterdamjam.nl and its Facebook group: started by the people running the Saturday jam in
-  // Amsterdam, it now serves the whole Dutch scene (checked 2026-12-08). Rotterdam, Utrecht,
-  // Delft, Groningen and other cities have their own groups.
-  NL: ["contact-improvisation-in-netherlands-amsterdam"],
 };
 
 export type CountrySummary = {
