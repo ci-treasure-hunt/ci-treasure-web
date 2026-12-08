@@ -6,7 +6,7 @@ keywords: ["contact improvisation while traveling"]
 ogImage: default
 author: "Jan, who started CI Treasure Hunt"
 published: 2026-08-07
-updated: 2026-09-02
+updated: 2026-12-08
 ---
 
 # How to Find Contact Improvisation While Traveling
@@ -141,6 +141,15 @@ how a community relates to you far more than any single visit does.
 If you end up staying for good, [finding CI where you live](/guides/how-to-find-ci-where-you-live)
 covers building an ongoing practice, including what to do when you land somewhere with no scene at
 all.
+
+## When there is no CI nearby
+
+Some stretches of a trip have no scene at all: a remote coast, a long overland leg, a city where
+the last jam stopped years ago. The dance itself does not travel through a screen, but some of its
+study does: anatomy, solo practice, teaching, and reflecting on what happens in the room. [Online
+programs](/online) are courses and mentorships you can keep up from anywhere with a connection,
+some live on a schedule and some self-paced. They are no substitute for a jam, but they keep the
+practice going until the next one.
 
 ---
 

@@ -103,6 +103,14 @@ export async function EventTypeListing({ config }: { config: EventTypePageConfig
             <EventCard key={event.id} event={event} />
           ))}
         </div>
+
+        {/* I-191: for readers who scrolled the list and cannot travel to any of it. */}
+        <p className="mt-10 text-sm text-slate-600">
+          Cannot travel right now?{" "}
+          <Link href="/online" className="font-medium text-(--color-pine) hover:underline">
+            See online programs you can join from anywhere →
+          </Link>
+        </p>
       </div>
     </main>
   );

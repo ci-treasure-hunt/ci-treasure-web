@@ -317,6 +317,26 @@ export default async function CountryPage({ params }: CountryPageProps) {
           </section>
         )}
 
+        {/* I-191: a country with nothing coming up still gets an events section, pointing to the
+            online programs (joinable from anywhere) instead of leaving the reader at a dead end. */}
+        {events.length === 0 && (
+          <section className="mb-8">
+            <h2 className="mb-3 font-serif text-xl text-slate-900">Upcoming events</h2>
+            <p className="text-sm text-slate-600">
+              No upcoming events listed in {labelWithArticle} right now.{" "}
+              <Link href="/online" className="font-medium text-(--color-pine) hover:underline">
+                See online programs you can join from anywhere →
+              </Link>
+            </p>
+            <p className="mt-3 text-sm text-slate-500">
+              Know an event in {labelWithArticle}?{" "}
+              <Link href="/events/new" className="font-medium text-(--color-pine) hover:underline">
+                Add it →
+              </Link>
+            </p>
+          </section>
+        )}
+
         {events.length > 0 && (
           <section id="events" className="mb-8 scroll-mt-6">
             <h2 className="mb-3 font-serif text-xl text-slate-900">Upcoming events</h2>
