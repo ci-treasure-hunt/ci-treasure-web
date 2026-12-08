@@ -40,6 +40,10 @@ const NATIONAL_COMMUNITY_SLUGS: Record<string, string[]> = {
   // The national Facebook group (~12,300 members, 2026-10); the city and regional groups (Paris,
   // Lyon, Grand Ouest, Rhône-Alpes, ...) are listed separately.
   FR: ["dance-contact-improvisation-france"],
+  // The national Facebook group "Contact Improvisation Poland" (~2,900 members); its URL slug
+  // is /groups/frufestival, but the group itself is country-wide (checked 2026-12-08). Warsaw,
+  // Kraków, Wrocław, Poznań and Tricity have their own city groups.
+  PL: ["contact-improvisation-poland"],
 };
 
 export type CountrySummary = {
