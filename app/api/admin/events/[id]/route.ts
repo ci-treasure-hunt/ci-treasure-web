@@ -76,16 +76,19 @@ export async function PUT(
       .select("lat, lng, venue_id, image_url, address")
       .eq("id", id)
       .maybeSingle();
-    const { venue_id, address, lat, lng } = await resolveVenueLocation(
-      supabase,
-      payload.venueId ?? null,
-      payload.venueName ?? "",
-      payload.venueAddress ?? "",
-      payload.city ?? "",
-      payload.country ?? "",
-      current,
-      { source: "admin", createdBy: user.id },
-    );
+    const { venue_id, address, lat, lng } =
+      payload.format === "online"
+        ? { venue_id: null, address: null, lat: undefined, lng: undefined }
+        : await resolveVenueLocation(
+            supabase,
+            payload.venueId ?? null,
+            payload.venueName ?? "",
+            payload.venueAddress ?? "",
+            payload.city ?? "",
+            payload.country ?? "",
+            current,
+            { source: "admin", createdBy: user.id },
+          );
 
     const { error: updateError } = await supabase
       .from("events")
@@ -102,8 +105,15 @@ export async function PUT(
         ...(payload.startTime !== undefined ? { start_time: payload.startTime?.trim() || null } : {}),
         ...(payload.endTime !== undefined ? { end_time: payload.endTime?.trim() || null } : {}),
         timezone: payload.timezone,
-        city: payload.city,
-        country: payload.country,
+        // I-191: online events store no place, and are listed until listed_until.
+        ...(payload.format !== undefined ? { format: payload.format === "online" || payload.format === "hybrid" ? payload.format : "in_person" } : {}),
+        ...(payload.listedUntil !== undefined ? { listed_until: payload.listedUntil || null } : {}),
+        // I-191: a self-paced course's end date is its listing end, so extending the listing (after
+        // payment) also keeps it from being archived.
+        ...(payload.selfPaced !== undefined ? { self_paced: payload.format === "online" && Boolean(payload.selfPaced) } : {}),
+        ...(payload.format === "online" && payload.selfPaced && payload.listedUntil ? { end_date: payload.listedUntil } : {}),
+        city: payload.format === "online" ? payload.city?.trim() || null : payload.city,
+        country: payload.format === "online" ? payload.country?.trim() || null : payload.country,
         description: payload.description || null,
         image_url: imageUrl,
         cancelled: Boolean(payload.cancelled),
@@ -112,6 +122,8 @@ export async function PUT(
         venue_id,
         address,
         ...(lat != null && lng != null ? { lat, lng } : {}),
+        // I-191: an online event has no map pin.
+        ...(payload.format === "online" ? { lat: null, lng: null } : {}),
         price: buildPrice(parsePriceItems(payload.priceItems ?? []), payload.priceNotes),
         links: normalizeJsonItems(parseLinkItems(payload.linkItems ?? [])),
         updated_by: user.id,

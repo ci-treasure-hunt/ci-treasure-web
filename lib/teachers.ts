@@ -1,3 +1,4 @@
+import { SELF_SELECTABLE_PRACTICES } from "@/lib/practices";
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, SNAPSHOT_REVALIDATE_SECONDS } from "@/lib/cache-tags";
 import { createClient } from "@/lib/supabase/server";
@@ -141,6 +142,10 @@ export type ListedPerson = {
 
 const LISTED_EVENT_STATUSES = ["published", "archived"];
 
+// I-191: CI and the CI-adjacent practices (lib/practices.ts's self-select tier, plus eco_somatics,
+// which is CI-adjacent but curated-only; see docs/web/practice-tags.md).
+const CI_ADJACENT_PRACTICES = new Set<string>([...SELF_SELECTABLE_PRACTICES, "eco_somatics"]);
+
 export async function getListedPeople(): Promise<ListedPerson[]> {
   if (!hasSupabaseEnv()) return [];
   try {
@@ -168,27 +173,46 @@ const loadListedPeople = unstable_cache(
       // events have simply finished, which is exactly the audience a teacher directory is for.
       // role is fetched (not just teacher_id) so deriveRoles can tell a teaching credit from a
       // musician one, same distinction the detail page has made since I-115.
-      supabase.from("event_teachers").select("teacher_id, role, events!inner(status)").in("events.status", LISTED_EVENT_STATUSES).limit(20000),
-      supabase.from("event_organizers").select("organizer_id, events!inner(status)").in("events.status", LISTED_EVENT_STATUSES).limit(20000),
+      supabase.from("event_teachers").select("teacher_id, role, events!inner(status, format)").in("events.status", LISTED_EVENT_STATUSES).limit(20000),
+      supabase.from("event_organizers").select("organizer_id, events!inner(status, format)").in("events.status", LISTED_EVENT_STATUSES).limit(20000),
     ]);
 
     if (profileRes.error) throw new Error(profileRes.error.message);
     if (teacherLinkRes.error) throw new Error(teacherLinkRes.error.message);
     if (organizerLinkRes.error) throw new Error(organizerLinkRes.error.message);
 
+    // I-191: a credit on an online event admits a person only if their own practices include CI or a
+    // CI-adjacent tag, so a non-CI online course doesn't put its maker in the CI teacher directory.
+    // Credits on in-person and hybrid events admit as before.
+    const placeCredited = new Set<string>();
+    const onlineCredited = new Set<string>();
+    const noteCredit = (id: string, events: { format?: string | null } | null) =>
+      (events?.format === "online" ? onlineCredited : placeCredited).add(id);
+
     const teacherCredit = new Map<string, { teacher: boolean; musician: boolean }>();
-    for (const row of (teacherLinkRes.data ?? []) as { teacher_id: string; role: string | null }[]) {
+    for (const row of (teacherLinkRes.data ?? []) as unknown as {
+      teacher_id: string;
+      role: string | null;
+      events: { format?: string | null } | null;
+    }[]) {
+      noteCredit(row.teacher_id, row.events);
       const entry = teacherCredit.get(row.teacher_id) ?? { teacher: false, musician: false };
       if (row.role === "musician") entry.musician = true;
       else entry.teacher = true;
       teacherCredit.set(row.teacher_id, entry);
     }
     const organizerCredited = new Set<string>();
-    for (const row of (organizerLinkRes.data ?? []) as { organizer_id: string }[]) {
+    for (const row of (organizerLinkRes.data ?? []) as unknown as {
+      organizer_id: string;
+      events: { format?: string | null } | null;
+    }[]) {
       organizerCredited.add(row.organizer_id);
+      noteCredit(row.organizer_id, row.events);
     }
 
-    const credited = new Set<string>([...teacherCredit.keys(), ...organizerCredited]);
+    const isCreditAdmitted = (p: { id: string; discipline: string[] | null }) =>
+      placeCredited.has(p.id) ||
+      (onlineCredited.has(p.id) && (p.discipline ?? []).some((d) => CI_ADJACENT_PRACTICES.has(d)));
 
     // Admission is credit-based for organizer/musician (those roles only mean something relative to
     // a specific event), but NOT for teacher: "I teach CI" is a standing identity, not something that
@@ -201,7 +225,7 @@ const loadListedPeople = unstable_cache(
       p.is_teacher && (p.discipline?.includes("contact_improvisation") ?? false);
 
     return profileRes.data
-      .filter((p) => credited.has(p.id) || isConfirmedTeacher(p))
+      .filter((p) => isCreditAdmitted(p) || isConfirmedTeacher(p))
       .flatMap((p) => {
         const credit = teacherCredit.get(p.id) ?? { teacher: false, musician: false };
         const { isTeacher, isOrganizer, isMusician } = deriveRoles(
@@ -381,8 +405,8 @@ export async function getTeacherEvents(profileId: string): Promise<{
     return { upcoming: [], past: [] };
   }
   const supabase = createStaticClient();
-  const fields = `role, teacher_id, events (id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, image_url, lat, lng, discipline, segments, status, hide, series_id, event_series(series_type))`;
-  const orgFields = `organizer_id, events (id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, image_url, lat, lng, discipline, segments, status, hide, series_id, event_series(series_type))`;
+  const fields = `role, teacher_id, events (id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, format, self_paced, image_url, lat, lng, discipline, segments, status, hide, series_id, event_series(series_type))`;
+  const orgFields = `organizer_id, events (id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, format, self_paced, image_url, lat, lng, discipline, segments, status, hide, series_id, event_series(series_type))`;
 
   const [{ data: asTeacher, error: teacherError }, { data: asOrganizer, error: organizerError }] = await Promise.all([
     supabase.from("event_teachers").select(fields).eq("teacher_id", profileId),

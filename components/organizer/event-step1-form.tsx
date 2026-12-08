@@ -10,12 +10,19 @@ import { CountryPicker } from "@/components/shared/country-picker";
 import { compressImageForUpload } from "@/lib/client-image-compress";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload-limits";
 import { VenuePicker } from "@/components/shared/venue-picker";
-import { disciplineLabel } from "@/lib/event-display";
+import {
+  ONLINE_COUNTRY,
+  ONLINE_FREE_UNTIL_LABEL,
+  disciplineLabel,
+  looksOnline,
+  type EventFormat,
+} from "@/lib/event-display";
 import {
   EVENT_TYPE_OPTIONS,
   MAX_PUBLIC_PRACTICES,
   REPEAT_ONGOING,
   REPEAT_OPTIONS,
+  TIMEZONE_OPTIONS,
   type DropInAnswer,
   type RepeatMode,
 } from "@/lib/organizer-events";
@@ -60,6 +67,9 @@ export function EventStep1Form({ availablePractices, mode }: { availablePractice
   const [repeatUntil, setRepeatUntil] = useState("");
   const [repeatDates, setRepeatDates] = useState("");
   const [dropIn, setDropIn] = useState<DropInAnswer>("");
+  const [format, setFormat] = useState<EventFormat>("in_person");
+  const [timezone, setTimezone] = useState("");
+  const [selfPaced, setSelfPaced] = useState(false);
   const [city, setCity] = useState("");
   const [country, setCountry] = useState("");
   const [venueId, setVenueId] = useState<string | null>(null);
@@ -84,6 +94,19 @@ export function EventStep1Form({ availablePractices, mode }: { availablePractice
   const [duplicate, setDuplicate] = useState<{ title: string; slug: string } | null>(null);
   const [isSubmitting, startTransition] = useTransition();
 
+  // I-191: the country picker's "Online" entry makes the event online; any real country makes it in
+  // person again (hybrid is set by admins only).
+  function pickCountry(code: string) {
+    if (code === ONLINE_COUNTRY) {
+      setFormat("online");
+      setCountry("");
+      return;
+    }
+    setFormat("in_person");
+    setSelfPaced(false);
+    setCountry(code);
+  }
+
   const singleDay = Boolean(startDate) && (!endDate || endDate === startDate);
   const sharing = !askRole || (!organize && !teach);
 
@@ -96,6 +119,9 @@ export function EventStep1Form({ availablePractices, mode }: { availablePractice
       endDate: endDate || startDate,
       startTime,
       endTime,
+      format,
+      selfPaced: format === "online" && selfPaced,
+      timezone: format === "online" && !selfPaced ? timezone : "",
       city,
       country,
       venueId,
@@ -178,139 +204,207 @@ export function EventStep1Form({ availablePractices, mode }: { availablePractice
             ))}
           </select>
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Start date" required>
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => {
-                setStartDate(e.target.value);
-                if (!endDate || endDate < e.target.value) setEndDate(e.target.value);
-              }}
-              className={inputClassName}
-            />
-          </Field>
-          <Field label="End date" required>
-            <input type="date" value={endDate} min={startDate || undefined} onChange={(e) => setEndDate(e.target.value)} className={inputClassName} />
-          </Field>
-          {singleDay ? (
-            <>
-              <Field label="Start time" required={!sharing}>
-                <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={inputClassName} />
-              </Field>
-              <Field label="End time">
-                <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className={inputClassName} />
-              </Field>
-            </>
-          ) : null}
-        </div>
-
-        <Group label="Does this repeat?">
-          <select value={repeat} onChange={(e) => setRepeat(e.target.value as RepeatMode)} className={inputClassName}>
-            {REPEAT_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-          {repeat === "weekly" || repeat === "biweekly" ? (
-            <div className="space-y-2">
-              {/* I-171 DEC-3b: a closed class series always has a last date; everything else may keep going. */}
-              {!(type === "class" && dropIn === "no") ? (
-                <label className="flex items-center gap-2 text-sm text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={repeatUntil === REPEAT_ONGOING}
-                    onChange={(e) => setRepeatUntil(e.target.checked ? REPEAT_ONGOING : "")}
-                  />
-                  It keeps going, no end date
-                </label>
-              ) : null}
-              {repeatUntil === REPEAT_ONGOING && !(type === "class" && dropIn === "no") ? (
-                <p className="text-sm text-slate-600">
-                  We list the next six months. Before the last date we email you to ask if it is still running,
-                  and one click adds the next six months.
-                </p>
-              ) : (
-                <Field label="Repeat until">
-                  <input
-                    type="date"
-                    value={repeatUntil === REPEAT_ONGOING ? "" : repeatUntil}
-                    onChange={(e) => setRepeatUntil(e.target.value)}
-                    className={inputClassName}
-                  />
-                </Field>
-              )}
-            </div>
-          ) : null}
-          {repeat === "dates" ? (
-            <Field label="The other dates, one per line">
-              <textarea
-                value={repeatDates}
-                onChange={(e) => setRepeatDates(e.target.value)}
-                rows={3}
-                placeholder={"2026-11-07\n2026-12-12"}
-                className={`${inputClassName} font-mono`}
+        {/* I-191: a self-paced online course has no dates; its listing runs until the free-launch
+            cutoff (the server sets start and end). */}
+        <label className="flex items-center gap-2 text-sm text-slate-700">
+          <input
+            type="checkbox"
+            checked={selfPaced}
+            onChange={(e) => {
+              setSelfPaced(e.target.checked);
+              if (e.target.checked) {
+                setFormat("online");
+                setCountry("");
+              }
+            }}
+          />
+          It&apos;s a self-paced online course, people start anytime (no dates)
+        </label>
+        {selfPaced ? (
+          <p className="text-sm text-slate-600">
+            We show it as &ldquo;Self-paced, start anytime&rdquo;. It is listed for free until {ONLINE_FREE_UNTIL_LABEL},
+            after review.
+          </p>
+        ) : (
+          <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Start date" required>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => {
+                  setStartDate(e.target.value);
+                  if (!endDate || endDate < e.target.value) setEndDate(e.target.value);
+                }}
+                className={inputClassName}
               />
             </Field>
-          ) : null}
-          {repeat && type === "class" ? (
-            <fieldset className="space-y-2">
-              <legend className="text-sm font-medium text-slate-700">Can people come to single dates (drop-in)?</legend>
-              <label className="flex items-center gap-2 text-sm text-slate-700">
-                <input type="radio" name="dropIn" checked={dropIn === "yes"} onChange={() => setDropIn("yes")} />
-                Yes, drop-in is possible
-              </label>
-              <label className="flex items-center gap-2 text-sm text-slate-700">
-                <input type="radio" name="dropIn" checked={dropIn === "no"} onChange={() => setDropIn("no")} />
-                No, people book the whole series
-              </label>
-            </fieldset>
-          ) : null}
-        </Group>
+            <Field label="End date" required>
+              <input type="date" value={endDate} min={startDate || undefined} onChange={(e) => setEndDate(e.target.value)} className={inputClassName} />
+            </Field>
+            {singleDay ? (
+              <>
+                <Field label="Start time" required={!sharing}>
+                  <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className={inputClassName} />
+                </Field>
+                <Field label="End time">
+                  <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className={inputClassName} />
+                </Field>
+              </>
+            ) : null}
+          </div>
+
+          <Group label="Does this repeat?">
+            <select value={repeat} onChange={(e) => setRepeat(e.target.value as RepeatMode)} className={inputClassName}>
+              {REPEAT_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            {repeat === "weekly" || repeat === "biweekly" ? (
+              <div className="space-y-2">
+                {/* I-171 DEC-3b: a closed class series always has a last date; everything else may keep going. */}
+                {!(type === "class" && dropIn === "no") ? (
+                  <label className="flex items-center gap-2 text-sm text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={repeatUntil === REPEAT_ONGOING}
+                      onChange={(e) => setRepeatUntil(e.target.checked ? REPEAT_ONGOING : "")}
+                    />
+                    It keeps going, no end date
+                  </label>
+                ) : null}
+                {repeatUntil === REPEAT_ONGOING && !(type === "class" && dropIn === "no") ? (
+                  <p className="text-sm text-slate-600">
+                    We list the next six months. Before the last date we email you to ask if it is still running,
+                    and one click adds the next six months.
+                  </p>
+                ) : (
+                  <Field label="Repeat until">
+                    <input
+                      type="date"
+                      value={repeatUntil === REPEAT_ONGOING ? "" : repeatUntil}
+                      onChange={(e) => setRepeatUntil(e.target.value)}
+                      className={inputClassName}
+                    />
+                  </Field>
+                )}
+              </div>
+            ) : null}
+            {repeat === "dates" ? (
+              <Field label="The other dates, one per line">
+                <textarea
+                  value={repeatDates}
+                  onChange={(e) => setRepeatDates(e.target.value)}
+                  rows={3}
+                  placeholder={"2026-11-07\n2026-12-12"}
+                  className={`${inputClassName} font-mono`}
+                />
+              </Field>
+            ) : null}
+            {repeat && type === "class" ? (
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-medium text-slate-700">Can people come to single dates (drop-in)?</legend>
+                <label className="flex items-center gap-2 text-sm text-slate-700">
+                  <input type="radio" name="dropIn" checked={dropIn === "yes"} onChange={() => setDropIn("yes")} />
+                  Yes, drop-in is possible
+                </label>
+                <label className="flex items-center gap-2 text-sm text-slate-700">
+                  <input type="radio" name="dropIn" checked={dropIn === "no"} onChange={() => setDropIn("no")} />
+                  No, people book the whole series
+                </label>
+              </fieldset>
+            ) : null}
+          </Group>
+          </>
+        )}
       </div>
 
       <div className="space-y-4">
-        <Field label="City" required>
-          <input value={city} onChange={(e) => setCity(e.target.value)} className={inputClassName} maxLength={120} autoComplete="off" />
-        </Field>
+        {/* I-191: country first, with "Online" as its first entry. An online program has no place,
+            so city and venue hide and a timezone is asked instead (none for a self-paced course). */}
         <Group label="Country" required>
-          <CountryPicker value={country} onChange={setCountry} inputClassName={inputClassName} />
+          <CountryPicker
+            value={format === "online" ? ONLINE_COUNTRY : country}
+            onChange={pickCountry}
+            inputClassName={inputClassName}
+            allowOnline
+          />
         </Group>
-        {mode.signedIn ? (
-          <Group label="Venue">
-            <VenuePicker
-              venueId={venueId}
-              venueLabel={venueLabel}
-              freeText={venueName}
-              addressText={venueAddress}
-              onAddressChange={setVenueAddress}
-              onSelect={(venue) => {
-                setVenueId(venue?.id ?? null);
-                setVenueLabel(venue ? `${venue.name} — ${venue.city}, ${venue.country}` : "");
-              }}
-              onFreeTextChange={setVenueName}
-              city={city}
-              country={country}
-              inputClassName={inputClassName}
-            />
-          </Group>
+        {format === "online" ? (
+          <>
+            <p className="text-sm text-slate-600">
+              Online programs are listed for free until {ONLINE_FREE_UNTIL_LABEL}, after review. From then on, online
+              listings cost a small fee.
+            </p>
+            {!selfPaced ? (
+              <Field label="Timezone of the live sessions" required>
+                <select value={timezone} onChange={(e) => setTimezone(e.target.value)} className={inputClassName}>
+                  <option value="">Pick a timezone</option>
+                  {TIMEZONE_OPTIONS.map((tz) => (
+                    <option key={tz} value={tz}>
+                      {tz.replace(/_/g, " ")}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            ) : null}
+          </>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Place (optional)">
-              <input value={venueName} onChange={(e) => setVenueName(e.target.value)} className={inputClassName} maxLength={150} placeholder="e.g. Studio Kontakt" />
-            </Field>
-            <Field label="Street address (optional)">
-              <input
-                value={venueAddress}
-                onChange={(e) => setVenueAddress(e.target.value)}
-                className={inputClassName}
-                maxLength={300}
-                autoComplete="off"
-                name="ci-th-event-street"
+          <>
+          <Field label="City" required>
+            <input
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              onBlur={() => {
+                // "Online" or "Zoom" typed as the city: switch to online instead of geocoding it.
+                if (looksOnline(city)) {
+                  setCity("");
+                  pickCountry(ONLINE_COUNTRY);
+                }
+              }}
+              className={inputClassName}
+              maxLength={120}
+              autoComplete="off"
+            />
+          </Field>
+          {mode.signedIn ? (
+            <Group label="Venue">
+              <VenuePicker
+                venueId={venueId}
+                venueLabel={venueLabel}
+                freeText={venueName}
+                addressText={venueAddress}
+                onAddressChange={setVenueAddress}
+                onSelect={(venue) => {
+                  setVenueId(venue?.id ?? null);
+                  setVenueLabel(venue ? `${venue.name} — ${venue.city}, ${venue.country}` : "");
+                }}
+                onFreeTextChange={setVenueName}
+                city={city}
+                country={country}
+                inputClassName={inputClassName}
               />
-            </Field>
-          </div>
+            </Group>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Place (optional)">
+                <input value={venueName} onChange={(e) => setVenueName(e.target.value)} className={inputClassName} maxLength={150} placeholder="e.g. Studio Kontakt" />
+              </Field>
+              <Field label="Street address (optional)">
+                <input
+                  value={venueAddress}
+                  onChange={(e) => setVenueAddress(e.target.value)}
+                  className={inputClassName}
+                  maxLength={300}
+                  autoComplete="off"
+                  name="ci-th-event-street"
+                />
+              </Field>
+            </div>
+          )}
+          </>
         )}
       </div>
 

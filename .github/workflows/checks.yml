@@ -72,6 +72,9 @@ jobs:
       #
       # event-validation.check.ts (I-198): a new event's end date is the end of one date, so a
       # repeating event or one-off jam/class can't be submitted spanning months or years.
+      #
+      # online-events.check.ts (I-191): online programs validate without a place but with a
+      # timezone, display as "Online" and get no Facebook group.
       - name: Unit checks
         run: |
           npx --yes tsx tests/unit/url-safety.check.ts
@@ -83,3 +86,4 @@ jobs:
           npx --yes tsx tests/unit/fb-groups.check.ts
           npx --yes tsx tests/unit/profile-invites.check.ts
           npx --yes tsx tests/unit/event-validation.check.ts
+          npx --yes tsx tests/unit/online-events.check.ts

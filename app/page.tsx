@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { EventsDashboard } from "@/components/events-dashboard";
 import { getUpcomingEvents } from "@/lib/events";
-import { getCountryLabel, getCountryLabelWithArticle } from "@/lib/event-display";
+import { getCountryLabel, getCountryLabelWithArticle, isOnlineEvent } from "@/lib/event-display";
 import { getVenueCountries } from "@/lib/venues";
 import { getCommunityCountries } from "@/lib/communities";
 import { getAllCountrySummaries } from "@/lib/country-pages";
@@ -60,14 +60,19 @@ function getTodayDateKey() {
 }
 
 export default async function Home() {
-  const [{ events, error }, venues, communities, countryPages] = await Promise.all([
+  const [{ events: allEvents, error }, venues, communities, countryPages] = await Promise.all([
     getUpcomingEvents(getTodayDateKey()),
     getVenueCountries(),
     getCommunityCountries(),
     getAllCountrySummaries(),
   ]);
 
-  const countries = Array.from(new Set(events.map((event) => event.country))).sort((a, b) =>
+  // I-191: the homepage is about places (map, country filter, city list). Online programs have
+  // their own page; the snapshot keeps them for MCP search.
+  const events = allEvents.filter((event) => !isOnlineEvent(event));
+  const onlineCount = allEvents.length - events.length;
+
+  const countries = Array.from(new Set(events.map((event) => event.country).filter((c): c is string => Boolean(c)))).sort((a, b) =>
     getCountryLabel(a).localeCompare(getCountryLabel(b)),
   );
 
@@ -97,7 +102,16 @@ export default async function Home() {
               </Link>
             </h1>
             <p className="mt-3 text-base text-slate-500 sm:text-lg">
-              Browse {events.length} upcoming events across {countries.length} countries.
+              Browse {events.length} upcoming events across {countries.length} countries
+              {onlineCount > 0 ? (
+                <>
+                  , plus{" "}
+                  <Link href="/online" className="text-violet-600 underline underline-offset-4 hover:text-violet-800">
+                    {onlineCount} online {onlineCount === 1 ? "program" : "programs"}
+                  </Link>
+                </>
+              ) : null}
+              .
             </p>
             <div className="mt-5">
               <HeroAddButton href="/events/new" label="Add an event" />

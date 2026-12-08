@@ -13,7 +13,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { COUNTRIES } from "@/lib/countries";
 import { getCommunities, getCommunityBySlug, getCommunityOwnEvents } from "@/lib/communities";
-import { disciplineLabel, formatClassSeriesLabel, formatSegmentWhen, getCountryLabel, getEventHref, getTypeLabel } from "@/lib/event-display";
+import { disciplineLabel, formatClassSeriesLabel, formatSegmentWhen, getCountryLabel, getEventHref, getTypeLabel, SELF_PACED_LABEL } from "@/lib/event-display";
 import type { EventListItem } from "@/lib/event-display";
 import { EVENT_FEATURES, accommodationLabel, getFeature } from "@/lib/event-features";
 import {
@@ -142,14 +142,18 @@ function eventSummary(e: EventListItem & { isPast?: boolean }) {
     type: getTypeLabel(e.type),
     startDate: e.startDate,
     endDate: e.endDate,
+    // I-191: a self-paced course has no dates; its start and end are only the listing period.
+    ...(e.selfPaced && { schedule: SELF_PACED_LABEL }),
     // I-171 DEC-8: a class row spanning weeks is a class series booked as a whole, not an
     // 80-day event. Said explicitly so a client doesn't describe it as one.
     ...(e.classSeries && {
       schedule: formatClassSeriesLabel(e.classSeries),
       booking: "Whole series only, no drop-in for single dates",
     }),
-    city: e.city,
-    country: getCountryLabel(e.country),
+    // I-191: an online program has no place; say so instead of an empty city.
+    ...(e.format === "online"
+      ? { format: "Online" }
+      : { city: e.city, country: getCountryLabel(e.country), ...(e.format === "hybrid" && { format: "In person and online" }) }),
     practices: e.discipline.map(disciplineLabel),
     features: e.features.length ? featureLabels(e.features) : undefined,
     cancelled: e.cancelled || undefined,
@@ -308,7 +312,7 @@ export function registerCiTreasureHuntTools(server: McpServer) {
     {
       title: "Search events",
       description:
-        "Find Contact Improvisation events worldwide: festivals, workshops, intensives, retreats, long jams, residencies, jams and classes. Upcoming by default; a past 'from' date also searches ended events. Use for questions like 'CI festivals in Germany this summer', 'workshops with <teacher>' or 'when was X last year'. Filter by country, city, dates, type, practice or free text. Returns up to 20 events sorted by start date, each with id and citreasurehunt.com URL, plus the total match count. Call get_event for prices, teachers and the full description.",
+        "Find Contact Improvisation events worldwide: festivals, workshops, intensives, retreats, long jams, residencies, jams and classes. Upcoming by default; a past 'from' date also searches ended events. Use for questions like 'CI festivals in Germany this summer', 'workshops with <teacher>' or 'when was X last year'. Filter by country, city, dates, type, practice or free text. Online programs (live courses, mentorships) have no city or country and carry format 'Online'; a query of 'online' finds them. Returns up to 20 events sorted by start date, each with id and citreasurehunt.com URL, plus the total match count. Call get_event for prices, teachers and the full description.",
       inputSchema: z.object({
         country: z.string().optional().describe('Country as ISO code ("PT") or English name ("Portugal").'),
         city: z.string().optional().describe("City name, e.g. Berlin."),
@@ -352,7 +356,7 @@ export function registerCiTreasureHuntTools(server: McpServer) {
           e.endDate >= start &&
           (!to || e.startDate <= to) &&
           (!countryCode || e.country === countryCode) &&
-          (!city || fold(e.city) === fold(city)) &&
+          (!city || (e.city !== null && fold(e.city) === fold(city))) &&
           (!type || e.type === type) &&
           (!features?.length || features.every((f) => e.features.includes(f))) &&
           matchesText(query, e.title, e.description, e.city, getCountryLabel(e.country)),
@@ -412,6 +416,7 @@ export function registerCiTreasureHuntTools(server: McpServer) {
         ...(event.cancelledText && { cancellationNote: event.cancelledText }),
         startDate: event.startDate,
         endDate: event.endDate,
+        ...(event.selfPaced && { schedule: SELF_PACED_LABEL }),
         times: event.startTime || event.endTime ? formatTimeRange(event) : null,
         ...(event.classSeries && {
           schedule: formatClassSeriesLabel(event.classSeries),
@@ -422,8 +427,10 @@ export function registerCiTreasureHuntTools(server: McpServer) {
           })),
         }),
         timezone: event.timezone,
-        city: event.city,
-        country: getCountryLabel(event.country),
+        // I-191: an online program has no place.
+        ...(event.format === "online"
+          ? { format: "Online" }
+          : { city: event.city, country: getCountryLabel(event.country), ...(event.format === "hybrid" && { format: "In person and online" }) }),
         venue: event.venueName
           ? {
               name: event.venueName,

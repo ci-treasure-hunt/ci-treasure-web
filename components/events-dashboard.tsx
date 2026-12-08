@@ -173,7 +173,7 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
 
   // Extract unique countries from loaded events list for dropdown options
   const countryOptions = useMemo(() => {
-    const countries = Array.from(new Set(events.map((e) => e.country)));
+    const countries = Array.from(new Set(events.map((e) => e.country).filter((c): c is string => Boolean(c))));
     return countries
       .map((c) => ({ value: c, label: getCountryLabel(c) }))
       .sort((a, b) => a.label.localeCompare(b.label));
@@ -290,7 +290,7 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
       if (selectedCountry) {
         if (selectedCountry.startsWith("__continent_")) {
           const key = selectedCountry.slice("__continent_".length);
-          if (!CONTINENT_COUNTRIES[key]?.includes(event.country)) return false;
+          if (!event.country || !CONTINENT_COUNTRIES[key]?.includes(event.country)) return false;
         } else if (event.country !== selectedCountry) {
           return false;
         }

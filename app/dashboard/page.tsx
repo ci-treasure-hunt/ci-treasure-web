@@ -135,7 +135,7 @@ export default async function DashboardPage({
   if (submitted === "live" && submittedEventSlug) {
     const { data: submittedEvent } = await supabase
       .from("events")
-      .select("country, start_date, end_date")
+      .select("country, format, start_date, end_date")
       .eq("short_id", submittedEventSlug.split("-")[0])
       .maybeSingle();
     if (submittedEvent) {
@@ -143,6 +143,7 @@ export default async function DashboardPage({
         country: submittedEvent.country,
         startDate: submittedEvent.start_date,
         endDate: submittedEvent.end_date,
+        format: submittedEvent.format,
       });
     }
   }

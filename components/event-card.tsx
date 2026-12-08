@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { CalendarDays, Clock3, MapPin } from "lucide-react";
+import { CalendarDays, Clock3, Laptop, MapPin } from "lucide-react";
 
-import { formatCardTimeRange, formatClassSeriesLabel, formatEventDateRange, formatMoreDates, getCountryLabel, getEventHref, getTypeLabel, type EventListItem } from "@/lib/event-display";
+import { formatCardTimeRange, formatClassSeriesLabel, formatEventDateRange, formatMoreDates, getEventHref, getEventLocation, getTypeLabel, type EventListItem } from "@/lib/event-display";
 import { getMediumUrl, getSmallUrl, toCdnUrl } from "@/lib/image-url";
 
 export function EventCard({ event, compact = false }: { event: EventListItem; compact?: boolean }) {
@@ -45,7 +45,7 @@ export function EventCard({ event, compact = false }: { event: EventListItem; co
             {seriesLabel ? <p className="text-xs text-(--color-pine)">{seriesLabel}</p> : null}
             {moreDates ? <p className="text-xs text-(--color-pine)">{moreDates}</p> : null}
             {/* slate-500, not slate-400: slate-400 measured 2.63:1 on white, below WCAG's 4.5:1 minimum */}
-            <p className="text-xs text-slate-500">{event.city}, {getCountryLabel(event.country)}</p>
+            <p className="text-xs text-slate-500">{getEventLocation(event)}{event.format === "hybrid" ? " · also online" : ""}</p>
           </div>
         </article>
       </Link>
@@ -100,9 +100,15 @@ export function EventCard({ event, compact = false }: { event: EventListItem; co
               </div>
             ) : null}
             <div className="flex items-start gap-2">
-              <MapPin className="mt-0.5 size-4 text-(--color-pine)" />
+              {/* I-191: online events have no place; hybrid ones have a place and an online option. */}
+              {event.format === "online" ? (
+                <Laptop className="mt-0.5 size-4 text-(--color-pine)" />
+              ) : (
+                <MapPin className="mt-0.5 size-4 text-(--color-pine)" />
+              )}
               <dd>
-                {event.city}, {getCountryLabel(event.country)}
+                {getEventLocation(event)}
+                {event.format === "hybrid" ? <span className="block text-xs text-(--color-pine)">Also online</span> : null}
               </dd>
             </div>
           </dl>

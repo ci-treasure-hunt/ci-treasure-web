@@ -92,6 +92,12 @@ Deno.serve(async (req) => {
     return new Response('skip: past event', { status: 200 })
   }
 
+  // I-191: online programs never reach the group. Its topics (festival index, regional workshop
+  // list) are about travelling somewhere; an online program gets the channel post with #Online.
+  if (event.format === 'online') {
+    return new Response('skip: online event (group excluded)', { status: 200 })
+  }
+
   // 1-day events don't reach the group — its two topics (festival index, regional workshop
   // list) are for things people travel for. A 1-day event still gets the public channel post
   // and the website listing, just not a group thread entry. Decided 2026-09-14.

@@ -5,7 +5,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function getCountryFlag(countryCode: string) {
+export function getCountryFlag(countryCode: string | null | undefined) {
   if (!countryCode || countryCode.length !== 2) return "";
   return countryCode
     .toUpperCase()

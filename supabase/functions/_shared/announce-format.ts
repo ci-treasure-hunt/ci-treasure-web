@@ -258,7 +258,11 @@ export type RichCaptionEvent = {
   type: string
   title: string
   short_id: string
-  country: string
+  // null for an online program (I-191); format says which.
+  country: string | null
+  format?: string | null
+  // I-191: an online course without dates; its start/end are only the listing period.
+  self_paced?: boolean | null
   start_date: string
   end_date: string | null
   start_time?: string | null
@@ -285,8 +289,12 @@ export function buildRichCaption(event: RichCaptionEvent, teacherNames: string[]
 
   const lines: string[] = [
     `${TYPE_EMOJI[event.type] ?? '📌'} <a href="${eventUrl}">${escapeHtml(event.title)}</a>`,
-    `${toFlag(event.country)} ${escapeHtml(location)}`,
-    isClassSeries(event)
+    event.format === 'online' || !event.country
+      ? `💻 ${escapeHtml(location)}`
+      : `${toFlag(event.country)} ${escapeHtml(location)}`,
+    event.self_paced
+      ? '📅 Self-paced, start anytime'
+      : isClassSeries(event)
       ? `📅 ${formatDates(event.start_date, event.end_date)} · ${escapeHtml(formatClassSeries(event))}`
       : `📅 ${formatDates(event.start_date, event.end_date)}${timeOfDay ? ` · ${timeOfDay}` : ''}`,
   ]
@@ -303,8 +311,9 @@ export function buildRichCaption(event: RichCaptionEvent, teacherNames: string[]
     lines.push(`🧑‍🏫 ${escapeHtml(shown.join(', '))}${rest > 0 ? ` +${rest} more` : ''}`)
   }
 
+  // I-191: online programs are tagged #Online in place of a country.
   const hashtags: string[] = [
-    `#${countryHashtag(event.country)}`,
+    event.format === 'online' || !event.country ? '#Online' : `#${countryHashtag(event.country)}`,
   ]
   if (TYPE_HASHTAG[event.type]) hashtags.push(`#${TYPE_HASHTAG[event.type]}`)
   for (const d of (event.discipline ?? [])) {

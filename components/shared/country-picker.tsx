@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { COUNTRIES } from "@/lib/countries";
+import { ONLINE_COUNTRY } from "@/lib/event-display";
 
 /**
  * Search-and-select a country by name, mirroring VenuePicker's interaction (search-as-you-type,
@@ -16,20 +17,27 @@ import { COUNTRIES } from "@/lib/countries";
 // re-render is the "Change" button, so a pick was undone the moment it was made (reproduced
 // 2026-10-07: Denmark could not be selected). preventDefault cancels the label's forwarding; it does
 // nothing else on a type="button".
+// I-191: event forms pass allowOnline. "Online" then sits first, shown before anything is typed,
+// and picking it calls onChange(ONLINE_COUNTRY); the form turns that into format = online.
+const ONLINE_ENTRY = { code: ONLINE_COUNTRY, name: "Online" };
+
 export function CountryPicker({
   value,
   onChange,
   inputClassName,
+  allowOnline = false,
 }: {
   value: string;
   onChange: (code: string) => void;
   inputClassName: string;
+  allowOnline?: boolean;
 }) {
   const [query, setQuery] = useState("");
-  const selected = COUNTRIES.find((c) => c.code === value);
-  const matches = query.trim().length
-    ? COUNTRIES.filter((c) => c.name.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8)
-    : [];
+  const q = query.trim().toLowerCase();
+  const selected = allowOnline && value === ONLINE_COUNTRY ? ONLINE_ENTRY : COUNTRIES.find((c) => c.code === value);
+  const countryMatches = q.length ? COUNTRIES.filter((c) => c.name.toLowerCase().includes(q)).slice(0, 8) : [];
+  const showOnline = allowOnline && (!q.length || "online".includes(q) || q.includes("online"));
+  const matches = showOnline ? [ONLINE_ENTRY, ...countryMatches] : countryMatches;
 
   if (selected) {
     return (
@@ -85,7 +93,13 @@ export function CountryPicker({
               }}
               className="rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-2 text-left text-sm font-medium text-slate-900 hover:border-(--color-pine)"
             >
-              {c.name}
+              {c.code === ONLINE_COUNTRY ? (
+                <>
+                  Online <span className="font-normal text-slate-500">(a live course, mentorship or video course)</span>
+                </>
+              ) : (
+                c.name
+              )}
             </button>
           ))}
         </div>

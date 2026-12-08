@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ eventSlug
   if (!event) return {};
   const description = event.description
     ? stripMarkdown(event.description).slice(0, 160)
-    : buildEventFallbackDescription(event.type, event.city, getCountryLabel(event.country));
+    : buildEventFallbackDescription(event.type, event.city, event.country ? getCountryLabel(event.country) : null);
   return {
     title: buildEntityTitle(event.title),
     description,
@@ -80,7 +80,9 @@ export default async function EventPage({ params }: EventPageProps) {
     permanentRedirect(`/events/${event.slug}`);
   }
 
-  const countryLink = await getCountryPageLink(event.country);
+  // I-191: an online program's breadcrumb goes through /online in place of a country page.
+  const countryLink =
+    event.format === "online" ? { slug: "online", label: "Online" } : await getCountryPageLink(event.country);
 
   return <EventDetailView event={event} countryLink={countryLink} />;
 }

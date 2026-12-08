@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { ONLINE_FREE_UNTIL, looksOnline, normalizeEventFormat } from "@/lib/event-display";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildEventSlug } from "@/lib/events";
 import { addSeriesDates, createSeriesFromEvent } from "@/lib/series";
@@ -9,6 +10,7 @@ import { resolveExternalEventImage } from "@/lib/rehost-image";
 import { removeImageIfUnused } from "@/lib/upload-action";
 import { resolveVenueLocation } from "@/lib/geocode";
 import {
+  applySelfPacedDates,
   BARE_EMAIL,
   buildPrice,
   computeRepeatDates,
@@ -54,7 +56,9 @@ type ActionResult = {
 const SERIES_PROPAGATED_COLUMNS = [
   "title", "type", "start_time", "end_time", "timezone", "city", "country", "description",
   "image_url", "level", "language", "features", "accommodation_type", "discipline", "price",
-  "links", "venue_id", "address", "lat", "lng",
+  "links", "venue_id", "address", "lat", "lng", "format",
+  // I-191: switching a series to online gives every date the free-launch limit, not just this one.
+  "listed_until",
 ] as const;
 
 // Same value, ignoring object key order: jsonb hands keys back in its own order (shortest first),
@@ -122,6 +126,9 @@ function resolveEventPhoneContacts(data: OrganizerEventFormData) {
   );
 }
 
+// I-191: an online program skips geocoding and venue lookup entirely.
+const ONLINE_LOCATION = { venue_id: null, address: null, lat: undefined, lng: undefined } as const;
+
 function eventColumns(data: OrganizerEventFormData, imageUrl: string | null, timezone: string) {
   // I-184: unknown values are dropped, "jams" is dropped on a jam/long jam, and room types are
   // cleared when the event isn't residential (lib/event-features.ts).
@@ -134,8 +141,11 @@ function eventColumns(data: OrganizerEventFormData, imageUrl: string | null, tim
     start_time: data.startTime.trim() || null,
     end_time: data.endTime.trim() || null,
     timezone,
-    city: data.city.trim(),
-    country: normalizeCountry(data.country),
+    // I-191: an online program has no place (constraint events_place_required_unless_online).
+    format: data.format,
+    self_paced: data.format === "online" && data.selfPaced,
+    city: data.format === "online" ? null : data.city.trim(),
+    country: data.format === "online" ? null : normalizeCountry(data.country),
     description: data.description.trim() || null,
     image_url: imageUrl,
     level: data.level || null,
@@ -212,16 +222,19 @@ async function insertSubmittedEvent(data: OrganizerEventFormData, ctx: Submitter
   }
 
   const { imageUrl, warning } = await resolveExternalEventImage(data.imageUrl);
-  const { venue_id, address, lat, lng } = await resolveVenueLocation(
-    supabase,
-    data.venueId,
-    data.venueName,
-    data.venueAddress,
-    data.city,
-    data.country,
-    null,
-    { source: "event_form", createdBy: userId },
-  );
+  const { venue_id, address, lat, lng } =
+    data.format === "online"
+      ? ONLINE_LOCATION
+      : await resolveVenueLocation(
+          supabase,
+          data.venueId,
+          data.venueName,
+          data.venueAddress,
+          data.city,
+          data.country,
+          null,
+          { source: "event_form", createdBy: userId },
+        );
 
   const timezone = deriveTimezone(data.timezone, lat, lng);
   if (!timezone) {
@@ -263,6 +276,8 @@ async function insertSubmittedEvent(data: OrganizerEventFormData, ctx: Submitter
       venue_id,
       address,
       ...(lat != null && lng != null ? { lat, lng } : {}),
+      // I-191: free launch. Online listings run until the cutoff unless the organizer pays.
+      ...(data.format === "online" ? { listed_until: ONLINE_FREE_UNTIL } : {}),
       status: "pending",
       source: ctx.source,
       user_id: userId,
@@ -419,6 +434,9 @@ export async function updateEvent(
   data: OrganizerEventFormData,
   options: { applyToSeries?: boolean } = {},
 ): Promise<ActionResult> {
+  // I-191: a self-paced course's dates are its listing period, set here, not by the form.
+  const today = new Date().toISOString().slice(0, 10);
+  data = applySelfPacedDates(data, today, ONLINE_FREE_UNTIL);
   const validationError = validateOrganizerEvent(data);
   if (validationError) {
     return { success: false, error: validationError };
@@ -457,16 +475,23 @@ export async function updateEvent(
       image_url: string | null;
       address: unknown;
     }>();
-  const { venue_id, address, lat, lng } = await resolveVenueLocation(
-    supabase,
-    data.venueId,
-    data.venueName,
-    data.venueAddress,
-    data.city,
-    data.country,
-    current,
-    { source: "event_form", createdBy: user.id },
-  );
+  // A paid listing runs past the free cutoff; a self-paced course then ends with it.
+  if (data.selfPaced && typeof current?.listed_until === "string" && current.listed_until > ONLINE_FREE_UNTIL) {
+    data = applySelfPacedDates(data, today, current.listed_until);
+  }
+  const { venue_id, address, lat, lng } =
+    data.format === "online"
+      ? ONLINE_LOCATION
+      : await resolveVenueLocation(
+          supabase,
+          data.venueId,
+          data.venueName,
+          data.venueAddress,
+          data.city,
+          data.country,
+          current,
+          { source: "event_form", createdBy: user.id },
+        );
 
   const timezone = deriveTimezone(data.timezone, lat ?? undefined, lng ?? undefined);
   if (!timezone) {
@@ -481,6 +506,10 @@ export async function updateEvent(
     venue_id,
     address,
     ...(lat != null && lng != null ? { lat, lng } : {}),
+    // I-191: an event switched to online loses its map pin; one switched to online for the first
+    // time gets the free-launch listing limit. An existing limit (a paid one) is never shortened.
+    ...(data.format === "online" ? { lat: null, lng: null } : {}),
+    ...(data.format === "online" && current?.format !== "online" ? { listed_until: ONLINE_FREE_UNTIL } : {}),
   };
 
   // RLS (events_update) enforces that the user owns or is linked to this event.
@@ -810,6 +839,12 @@ export type EventStep1Input = {
   endDate: string;
   startTime: string;
   endTime: string;
+  /** I-191: in_person (default) | online. Hybrid is set by admins only. */
+  format?: string;
+  /** I-191: asked only for an online event, which has no place to detect it from. */
+  timezone?: string;
+  /** I-191: an online course without dates (start anytime). */
+  selfPaced?: boolean;
   city: string;
   country: string;
   venueId: string | null;
@@ -912,7 +947,13 @@ export async function submitEventStep1(input: EventStep1Input): Promise<EventSte
   }
   const pastedText = String(input.pastedText ?? "").trim().slice(0, 5000);
 
-  const data: OrganizerEventFormData = {
+  // I-191: "Online" (or Zoom, virtual...) typed as the city means an online program.
+  // Hybrid is admin-only for now (I-191), so a new submission is either online or in person.
+  const format =
+    input.selfPaced || looksOnline(String(input.city ?? "")) || normalizeEventFormat(input.format) === "online"
+      ? "online"
+      : "in_person";
+  const rawData: OrganizerEventFormData = {
     ...createEmptyOrganizerEventFormData(),
     title: String(input.title ?? "").slice(0, 200),
     type: input.type,
@@ -920,8 +961,11 @@ export async function submitEventStep1(input: EventStep1Input): Promise<EventSte
     endDate: input.endDate || input.startDate,
     startTime: input.startTime ?? "",
     endTime: input.endTime ?? "",
-    city: String(input.city ?? "").slice(0, 120),
-    country: input.country ?? "",
+    format,
+    selfPaced: format === "online" && Boolean(input.selfPaced),
+    timezone: format === "online" ? String(input.timezone ?? "").slice(0, 60) : "",
+    city: format === "online" ? "" : String(input.city ?? "").slice(0, 120),
+    country: format === "online" ? "" : input.country ?? "",
     venueId: input.venueId,
     venueLabel: input.venueLabel ?? "",
     venueName: String(input.venueName ?? "").slice(0, 150),
@@ -933,6 +977,7 @@ export async function submitEventStep1(input: EventStep1Input): Promise<EventSte
     dropIn: input.dropIn ?? "",
     linkItems: [{ type: guessLinkType(sourceUrl), url: sourceUrl }],
   };
+  const data = applySelfPacedDates(rawData, new Date().toISOString().slice(0, 10), ONLINE_FREE_UNTIL);
   if (!(EVENT_TYPE_OPTIONS as readonly string[]).includes(data.type)) {
     return { ok: false, error: "Please pick a type." };
   }

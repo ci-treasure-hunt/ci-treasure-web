@@ -9,6 +9,7 @@ import { CurrencyPicker } from "@/components/shared/currency-picker";
 import { VenuePicker } from "@/components/shared/venue-picker";
 import { PhoneContactsEditor } from "@/components/shared/phone-contacts-editor";
 import { compressImageForUpload } from "@/lib/client-image-compress";
+import { ONLINE_FREE_UNTIL } from "@/lib/event-display";
 import {
   EVENT_STATUS_OPTIONS,
   EVENT_TYPE_OPTIONS,
@@ -157,6 +158,47 @@ export function EventForm({
             <div className="flex items-center gap-4">
               <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Location</h3>
               <div className="h-px flex-1 bg-slate-100" />
+            </div>
+            {/* I-191: online events store no place; city, country and venue are ignored for them. */}
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field label="Format">
+                <select
+                  value={form.format}
+                  onChange={(event) => {
+                    const format = event.target.value;
+                    // I-191: a new online listing gets the free-launch cutoff unless one is set.
+                    setForm({
+                      ...form,
+                      format,
+                      selfPaced: format === "online" ? form.selfPaced : false,
+                      listedUntil: format === "online" && !form.listedUntil ? ONLINE_FREE_UNTIL : form.listedUntil,
+                    });
+                  }}
+                  className={inputClassName}
+                >
+                  <option value="in_person">In person</option>
+                  <option value="online">Online</option>
+                  <option value="hybrid">In person and online</option>
+                </select>
+              </Field>
+              <Field label="Listed until (online only, empty = no limit)">
+                <input
+                  type="date"
+                  value={form.listedUntil}
+                  onChange={(event) => setForm({ ...form, listedUntil: event.target.value })}
+                  className={inputClassName}
+                />
+              </Field>
+              {form.format === "online" ? (
+                <label className="flex items-center gap-2 text-sm text-slate-700 md:col-span-2">
+                  <input
+                    type="checkbox"
+                    checked={form.selfPaced}
+                    onChange={(event) => setForm({ ...form, selfPaced: event.target.checked })}
+                  />
+                  Self-paced, start anytime (shown instead of the dates; the end date follows Listed until)
+                </label>
+              ) : null}
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="City">
