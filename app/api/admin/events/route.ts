@@ -60,16 +60,19 @@ export async function POST(request: NextRequest) {
       imageUrl = resolved.imageUrl;
     }
 
-    const { venue_id, address, lat, lng } = await resolveVenueLocation(
-      supabase,
-      payload.venueId ?? null,
-      payload.venueName ?? "",
-      payload.venueAddress ?? "",
-      payload.city ?? "",
-      payload.country ?? "",
-      null,
-      { source: "admin", createdBy: user.id },
-    );
+    const { venue_id, address, lat, lng } =
+      payload.format === "online"
+        ? { venue_id: null, address: null, lat: undefined, lng: undefined }
+        : await resolveVenueLocation(
+            supabase,
+            payload.venueId ?? null,
+            payload.venueName ?? "",
+            payload.venueAddress ?? "",
+            payload.city ?? "",
+            payload.country ?? "",
+            null,
+            { source: "admin", createdBy: user.id },
+          );
 
     const { data, error } = await supabase
       .from("events")
@@ -82,8 +85,11 @@ export async function POST(request: NextRequest) {
         start_time: payload.startTime?.trim() || null,
         end_time: payload.endTime?.trim() || null,
         timezone: payload.timezone,
-        city: payload.city,
-        country: payload.country,
+        // I-191: online events store no place, and are listed until listed_until.
+        ...(payload.format !== undefined ? { format: payload.format === "online" || payload.format === "hybrid" ? payload.format : "in_person" } : {}),
+        ...(payload.listedUntil !== undefined ? { listed_until: payload.listedUntil || null } : {}),
+        city: payload.format === "online" ? payload.city?.trim() || null : payload.city,
+        country: payload.format === "online" ? payload.country?.trim() || null : payload.country,
         description: payload.description || null,
         image_url: imageUrl,
         cancelled: Boolean(payload.cancelled),

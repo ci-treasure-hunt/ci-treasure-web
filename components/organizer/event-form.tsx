@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { updateEvent } from "@/app/events/actions";
-import { disciplineLabel } from "@/lib/event-display";
+import { ONLINE_FREE_UNTIL_LABEL, disciplineLabel } from "@/lib/event-display";
 import { CountryPicker } from "@/components/shared/country-picker";
 import { CurrencyPicker } from "@/components/shared/currency-picker";
 import { VenuePicker } from "@/components/shared/venue-picker";
@@ -349,47 +349,69 @@ export function OrganizerEventForm({
 
       <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Location</h3>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <Field label="City *">
-            <input
-              value={form.city}
-              onChange={(e) => set("city", e.target.value)}
+        {/* I-191: an online program has no place; its location fields hide. */}
+        <div className="mt-4">
+          <Field label="Where does it happen?">
+            <select
+              value={form.format}
+              onChange={(e) => set("format", e.target.value as OrganizerEventFormData["format"])}
               className={inputClassName}
-              autoComplete="off"
-              name="ci-th-city"
-            />
+            >
+              <option value="in_person">In person</option>
+              <option value="online">Online</option>
+              <option value="hybrid">In person and online</option>
+            </select>
           </Field>
-          <Field label="Country *">
-            <CountryPicker value={form.country} onChange={(code) => set("country", code)} inputClassName={inputClassName} />
-          </Field>
-          <div className="md:col-span-2">
-            <Field label="Venue">
-              <VenuePicker
-                venueId={form.venueId}
-                venueLabel={form.venueLabel}
-                freeText={form.venueName}
-                addressText={form.venueAddress}
-                onAddressChange={(value) => set("venueAddress", value)}
-                onSelect={(venue) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    venueId: venue?.id ?? null,
-                    venueLabel: venue ? `${venue.name} — ${venue.city}, ${venue.country}` : "",
-                  }))
-                }
-                onFreeTextChange={(value) => set("venueName", value)}
-                city={form.city}
-                country={form.country}
-                inputClassName={inputClassName}
+          {form.format === "online" ? (
+            <p className="mt-1 text-xs text-slate-500">
+              Pick the timezone of the live sessions under Dates. Online programs are listed for free until{" "}
+              {ONLINE_FREE_UNTIL_LABEL}.
+            </p>
+          ) : null}
+        </div>
+        {form.format !== "online" ? (
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <Field label="City *">
+              <input
+                value={form.city}
+                onChange={(e) => set("city", e.target.value)}
+                className={inputClassName}
+                autoComplete="off"
+                name="ci-th-city"
               />
             </Field>
-            <p className="mt-1 text-xs text-slate-500">
-              Pick the venue if it&apos;s already listed. If not, type the place&apos;s name and its
-              street address in the two boxes: the address puts the event on the map and shows on
-              the event page.
-            </p>
+            <Field label="Country *">
+              <CountryPicker value={form.country} onChange={(code) => set("country", code)} inputClassName={inputClassName} />
+            </Field>
+            <div className="md:col-span-2">
+              <Field label="Venue">
+                <VenuePicker
+                  venueId={form.venueId}
+                  venueLabel={form.venueLabel}
+                  freeText={form.venueName}
+                  addressText={form.venueAddress}
+                  onAddressChange={(value) => set("venueAddress", value)}
+                  onSelect={(venue) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      venueId: venue?.id ?? null,
+                      venueLabel: venue ? `${venue.name} — ${venue.city}, ${venue.country}` : "",
+                    }))
+                  }
+                  onFreeTextChange={(value) => set("venueName", value)}
+                  city={form.city}
+                  country={form.country}
+                  inputClassName={inputClassName}
+                />
+              </Field>
+              <p className="mt-1 text-xs text-slate-500">
+                Pick the venue if it&apos;s already listed. If not, type the place&apos;s name and its
+                street address in the two boxes: the address puts the event on the map and shows on
+                the event page.
+              </p>
+            </div>
           </div>
-        </div>
+        ) : null}
       </section>
 
       <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">

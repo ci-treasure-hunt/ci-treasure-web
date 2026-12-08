@@ -5,6 +5,7 @@
 // OrganizerTeacherItem) since organizers otherwise had no way to add a teacher until after
 // their event already existed (found live 2026-07-22).
 
+import { type EventFormat, normalizeEventFormat } from "@/lib/event-display";
 import type { AdminLinkItem, AdminPriceItem } from "./admin-events";
 import { COUNTRIES } from "./countries";
 import { safeExternalUrl } from "./url-safety";
@@ -118,6 +119,8 @@ export type OrganizerEventFormData = {
   startTime: string;
   endTime: string;
   timezone: string;
+  // I-191: in_person | online | hybrid. Online hides the location fields and stores no place.
+  format: EventFormat;
   city: string;
   country: string;
   venueId: string | null;
@@ -238,6 +241,7 @@ export function createEmptyOrganizerEventFormData(): OrganizerEventFormData {
     startTime: "",
     endTime: "",
     timezone: "", // no default — see the blank <option> in event-form.tsx for why
+    format: "in_person",
     city: "",
     country: "",
     venueId: null,
@@ -363,6 +367,7 @@ type EventRowForForm = {
   start_time: string | null;
   end_time: string | null;
   timezone: string | null;
+  format?: string | null;
   city: string | null;
   country: string | null;
   address: { venue_name?: string; full?: string } | null;
@@ -392,6 +397,7 @@ export function eventRowToFormData(row: EventRowForForm): OrganizerEventFormData
     startTime: row.start_time?.slice(0, 5) ?? "",
     endTime: row.end_time?.slice(0, 5) ?? "",
     timezone: row.timezone ?? "Europe/Berlin",
+    format: normalizeEventFormat(row.format),
     city: row.city ?? "",
     country: row.country ?? "",
     venueId: row.venue_id ?? null,
@@ -543,14 +549,25 @@ export function validateOrganizerEvent(
       return "A jam or class lasts a few hours. If it repeats, choose how it repeats below instead of a later end date; for several days in a row, pick Long jam, Workshop or Intensive.";
     }
   }
-  if (!data.city.trim()) return "City is required.";
-  if (!data.country.trim()) return "Country is required.";
-  // Found live 2026-07-22: the old free-text "2-letter code" field let "UK" (not a real ISO
-  // code — "GB" is) straight through, since it happens to match the length check. The form
-  // now uses a country-name dropdown, but validate against the real list here too in case the
-  // API route is ever hit directly.
-  if (!COUNTRIES.some((c) => c.code === data.country.trim().toUpperCase())) {
-    return "Select a valid country from the list.";
+  // I-191: an online program has no place, but it needs a timezone for its dates and live
+  // session times (nothing to auto-detect it from).
+  if (data.format === "online") {
+    if (!data.timezone.trim()) return "Pick the timezone your live sessions run in.";
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: data.timezone.trim() });
+    } catch {
+      return "Pick a timezone from the list.";
+    }
+  } else {
+    if (!data.city.trim()) return "City is required.";
+    if (!data.country.trim()) return "Country is required.";
+    // Found live 2026-07-22: the old free-text "2-letter code" field let "UK" (not a real ISO
+    // code — "GB" is) straight through, since it happens to match the length check. The form
+    // now uses a country-name dropdown, but validate against the real list here too in case the
+    // API route is ever hit directly.
+    if (!COUNTRIES.some((c) => c.code === data.country.trim().toUpperCase())) {
+      return "Select a valid country from the list.";
+  }
   }
   // Timezone itself is no longer required here — createEvent/updateEvent auto-derive it
   // from the resolved lat/lng (tz-lookup) when the organizer leaves it blank, and only

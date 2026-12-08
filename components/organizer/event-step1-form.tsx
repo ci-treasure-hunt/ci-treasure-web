@@ -10,12 +10,13 @@ import { CountryPicker } from "@/components/shared/country-picker";
 import { compressImageForUpload } from "@/lib/client-image-compress";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload-limits";
 import { VenuePicker } from "@/components/shared/venue-picker";
-import { disciplineLabel } from "@/lib/event-display";
+import { ONLINE_FREE_UNTIL_LABEL, disciplineLabel, type EventFormat } from "@/lib/event-display";
 import {
   EVENT_TYPE_OPTIONS,
   MAX_PUBLIC_PRACTICES,
   REPEAT_ONGOING,
   REPEAT_OPTIONS,
+  TIMEZONE_OPTIONS,
   type DropInAnswer,
   type RepeatMode,
 } from "@/lib/organizer-events";
@@ -60,6 +61,8 @@ export function EventStep1Form({ availablePractices, mode }: { availablePractice
   const [repeatUntil, setRepeatUntil] = useState("");
   const [repeatDates, setRepeatDates] = useState("");
   const [dropIn, setDropIn] = useState<DropInAnswer>("");
+  const [format, setFormat] = useState<EventFormat>("in_person");
+  const [timezone, setTimezone] = useState("");
   const [city, setCity] = useState("");
   const [country, setCountry] = useState("");
   const [venueId, setVenueId] = useState<string | null>(null);
@@ -96,6 +99,8 @@ export function EventStep1Form({ availablePractices, mode }: { availablePractice
       endDate: endDate || startDate,
       startTime,
       endTime,
+      format,
+      timezone: format === "online" ? timezone : "",
       city,
       country,
       venueId,
@@ -271,46 +276,86 @@ export function EventStep1Form({ availablePractices, mode }: { availablePractice
       </div>
 
       <div className="space-y-4">
-        <Field label="City" required>
-          <input value={city} onChange={(e) => setCity(e.target.value)} className={inputClassName} maxLength={120} autoComplete="off" />
-        </Field>
-        <Group label="Country" required>
-          <CountryPicker value={country} onChange={setCountry} inputClassName={inputClassName} />
-        </Group>
-        {mode.signedIn ? (
-          <Group label="Venue">
-            <VenuePicker
-              venueId={venueId}
-              venueLabel={venueLabel}
-              freeText={venueName}
-              addressText={venueAddress}
-              onAddressChange={setVenueAddress}
-              onSelect={(venue) => {
-                setVenueId(venue?.id ?? null);
-                setVenueLabel(venue ? `${venue.name} — ${venue.city}, ${venue.country}` : "");
-              }}
-              onFreeTextChange={setVenueName}
-              city={city}
-              country={country}
-              inputClassName={inputClassName}
-            />
-          </Group>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Place (optional)">
-              <input value={venueName} onChange={(e) => setVenueName(e.target.value)} className={inputClassName} maxLength={150} placeholder="e.g. Studio Kontakt" />
-            </Field>
-            <Field label="Street address (optional)">
-              <input
-                value={venueAddress}
-                onChange={(e) => setVenueAddress(e.target.value)}
-                className={inputClassName}
-                maxLength={300}
-                autoComplete="off"
-                name="ci-th-event-street"
-              />
-            </Field>
+        {/* I-191: online programs have no place. Their location fields hide and a timezone is
+            asked instead, since there is nothing to detect it from. */}
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-slate-700">Where does it happen?</legend>
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            {(
+              [
+                ["in_person", "In person"],
+                ["online", "Online"],
+                ["hybrid", "In person and online"],
+              ] as const
+            ).map(([value, label]) => (
+              <label key={value} className="flex items-center gap-2 text-sm text-slate-700">
+                <input type="radio" name="format" checked={format === value} onChange={() => setFormat(value)} />
+                {label}
+              </label>
+            ))}
           </div>
+          {format === "online" ? (
+            <p className="text-sm text-slate-600">
+              Online programs with dates (a live course, a cohort, a series of sessions) are listed for free until{" "}
+              {ONLINE_FREE_UNTIL_LABEL}, after review. From then on, online listings cost a small fee.
+            </p>
+          ) : null}
+        </fieldset>
+        {format === "online" ? (
+          <Field label="Timezone of the live sessions" required>
+            <select value={timezone} onChange={(e) => setTimezone(e.target.value)} className={inputClassName}>
+              <option value="">Pick a timezone</option>
+              {TIMEZONE_OPTIONS.map((tz) => (
+                <option key={tz} value={tz}>
+                  {tz.replace(/_/g, " ")}
+                </option>
+              ))}
+            </select>
+          </Field>
+        ) : (
+          <>
+          <Field label="City" required>
+            <input value={city} onChange={(e) => setCity(e.target.value)} className={inputClassName} maxLength={120} autoComplete="off" />
+          </Field>
+          <Group label="Country" required>
+            <CountryPicker value={country} onChange={setCountry} inputClassName={inputClassName} />
+          </Group>
+          {mode.signedIn ? (
+            <Group label="Venue">
+              <VenuePicker
+                venueId={venueId}
+                venueLabel={venueLabel}
+                freeText={venueName}
+                addressText={venueAddress}
+                onAddressChange={setVenueAddress}
+                onSelect={(venue) => {
+                  setVenueId(venue?.id ?? null);
+                  setVenueLabel(venue ? `${venue.name} — ${venue.city}, ${venue.country}` : "");
+                }}
+                onFreeTextChange={setVenueName}
+                city={city}
+                country={country}
+                inputClassName={inputClassName}
+              />
+            </Group>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Place (optional)">
+                <input value={venueName} onChange={(e) => setVenueName(e.target.value)} className={inputClassName} maxLength={150} placeholder="e.g. Studio Kontakt" />
+              </Field>
+              <Field label="Street address (optional)">
+                <input
+                  value={venueAddress}
+                  onChange={(e) => setVenueAddress(e.target.value)}
+                  className={inputClassName}
+                  maxLength={300}
+                  autoComplete="off"
+                  name="ci-th-event-street"
+                />
+              </Field>
+            </div>
+          )}
+          </>
         )}
       </div>
 

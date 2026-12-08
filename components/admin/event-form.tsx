@@ -158,6 +158,28 @@ export function EventForm({
               <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Location</h3>
               <div className="h-px flex-1 bg-slate-100" />
             </div>
+            {/* I-191: online events store no place; city, country and venue are ignored for them. */}
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field label="Format">
+                <select
+                  value={form.format}
+                  onChange={(event) => setForm({ ...form, format: event.target.value })}
+                  className={inputClassName}
+                >
+                  <option value="in_person">In person</option>
+                  <option value="online">Online</option>
+                  <option value="hybrid">In person and online</option>
+                </select>
+              </Field>
+              <Field label="Listed until (online only, empty = no limit)">
+                <input
+                  type="date"
+                  value={form.listedUntil}
+                  onChange={(event) => setForm({ ...form, listedUntil: event.target.value })}
+                  className={inputClassName}
+                />
+              </Field>
+            </div>
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="City">
                 <input

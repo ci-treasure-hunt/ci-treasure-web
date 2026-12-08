@@ -72,6 +72,11 @@ export type AdminEventFormData = {
   startTime: string;
   endTime: string;
   timezone: string;
+  // I-191: in_person | online | hybrid. Online stores no place (city/country null).
+  format: string;
+  // I-191: last public day of an online listing (YYYY-MM-DD), "" = no limit. Admins move it when
+  // an organizer pays; the daily job hides online listings past it.
+  listedUntil: string;
   city: string;
   country: string;
   venueId: string | null;
@@ -107,6 +112,8 @@ export function createEmptyEventFormData(): AdminEventFormData {
     startTime: "",
     endTime: "",
     timezone: "Europe/Berlin",
+    format: "in_person",
+    listedUntil: "",
     city: "",
     country: "",
     venueId: null,
