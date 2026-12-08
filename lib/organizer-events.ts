@@ -121,6 +121,9 @@ export type OrganizerEventFormData = {
   timezone: string;
   // I-191: in_person | online | hybrid. Online hides the location fields and stores no place.
   format: EventFormat;
+  // I-191: an online course without dates (start anytime). Online only; the server sets its dates
+  // to the listing period (applySelfPacedDates).
+  selfPaced: boolean;
   city: string;
   country: string;
   venueId: string | null;
@@ -242,6 +245,7 @@ export function createEmptyOrganizerEventFormData(): OrganizerEventFormData {
     endTime: "",
     timezone: "", // no default — see the blank <option> in event-form.tsx for why
     format: "in_person",
+    selfPaced: false,
     city: "",
     country: "",
     venueId: null,
@@ -368,6 +372,7 @@ type EventRowForForm = {
   end_time: string | null;
   timezone: string | null;
   format?: string | null;
+  self_paced?: boolean | null;
   city: string | null;
   country: string | null;
   address: { venue_name?: string; full?: string } | null;
@@ -398,6 +403,7 @@ export function eventRowToFormData(row: EventRowForForm): OrganizerEventFormData
     endTime: row.end_time?.slice(0, 5) ?? "",
     timezone: row.timezone ?? "Europe/Berlin",
     format: normalizeEventFormat(row.format),
+    selfPaced: normalizeEventFormat(row.format) === "online" && Boolean(row.self_paced),
     city: row.city ?? "",
     country: row.country ?? "",
     venueId: row.venue_id ?? null,
@@ -545,18 +551,21 @@ export function validateOrganizerEvent(
     if (data.repeat && span > MAX_DAYS_PER_DATE) {
       return "The end date is for one date only. Put the last date under Repeat until, or in the list of dates, and keep the end date on the same day as the start (or the next day if it runs overnight).";
     }
-    if (!data.repeat && (data.type === "jam" || data.type === "class") && span > MAX_DAYS_PER_DATE) {
+    if (!data.repeat && !data.selfPaced && (data.type === "jam" || data.type === "class") && span > MAX_DAYS_PER_DATE) {
       return "A jam or class lasts a few hours. If it repeats, choose how it repeats below instead of a later end date; for several days in a row, pick Long jam, Workshop or Intensive.";
     }
   }
   // I-191: an online program has no place, but it needs a timezone for its dates and live
   // session times (nothing to auto-detect it from).
+  // A self-paced course has no live sessions, so no timezone either (applySelfPacedDates sets UTC).
   if (data.format === "online") {
-    if (!data.timezone.trim()) return "Pick the timezone your live sessions run in.";
-    try {
-      new Intl.DateTimeFormat("en", { timeZone: data.timezone.trim() });
-    } catch {
-      return "Pick a timezone from the list.";
+    if (!data.selfPaced && !data.timezone.trim()) return "Pick the timezone your live sessions run in.";
+    if (data.timezone.trim()) {
+      try {
+        new Intl.DateTimeFormat("en", { timeZone: data.timezone.trim() });
+      } catch {
+        return "Pick a timezone from the list.";
+      }
     }
   } else {
     if (!data.city.trim()) return "City is required.";
@@ -567,7 +576,7 @@ export function validateOrganizerEvent(
     // API route is ever hit directly.
     if (!COUNTRIES.some((c) => c.code === data.country.trim().toUpperCase())) {
       return "Select a valid country from the list.";
-  }
+    }
   }
   // Timezone itself is no longer required here — createEvent/updateEvent auto-derive it
   // from the resolved lat/lng (tz-lookup) when the organizer leaves it blank, and only
@@ -592,4 +601,24 @@ export function validateOrganizerEvent(
 // Normalize a 2-letter country code to uppercase for storage.
 export function normalizeCountry(value: string) {
   return value.trim().toUpperCase();
+}
+
+// I-191: a self-paced online course has no dates of its own. Its row still needs a start and an end
+// (every listing, date filter and the archive job run on them), so they become the listing period:
+// from the day it is submitted (or its existing start, if earlier) to listedUntil. No times, no
+// repeats; the timezone only matters for live sessions, so UTC unless one was given.
+export function applySelfPacedDates(data: OrganizerEventFormData, today: string, listedUntil: string): OrganizerEventFormData {
+  if (data.format !== "online" || !data.selfPaced) return { ...data, selfPaced: false };
+  const start = data.startDate && data.startDate <= today ? data.startDate : today;
+  return {
+    ...data,
+    startDate: start,
+    endDate: listedUntil > start ? listedUntil : start,
+    startTime: "",
+    endTime: "",
+    repeat: "",
+    repeatUntil: "",
+    repeatDates: "",
+    timezone: data.timezone.trim() || "UTC",
+  };
 }

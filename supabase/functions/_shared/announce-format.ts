@@ -261,6 +261,8 @@ export type RichCaptionEvent = {
   // null for an online program (I-191); format says which.
   country: string | null
   format?: string | null
+  // I-191: an online course without dates; its start/end are only the listing period.
+  self_paced?: boolean | null
   start_date: string
   end_date: string | null
   start_time?: string | null
@@ -290,7 +292,9 @@ export function buildRichCaption(event: RichCaptionEvent, teacherNames: string[]
     event.format === 'online' || !event.country
       ? `💻 ${escapeHtml(location)}`
       : `${toFlag(event.country)} ${escapeHtml(location)}`,
-    isClassSeries(event)
+    event.self_paced
+      ? '📅 Self-paced, start anytime'
+      : isClassSeries(event)
       ? `📅 ${formatDates(event.start_date, event.end_date)} · ${escapeHtml(formatClassSeries(event))}`
       : `📅 ${formatDates(event.start_date, event.end_date)}${timeOfDay ? ` · ${timeOfDay}` : ''}`,
   ]

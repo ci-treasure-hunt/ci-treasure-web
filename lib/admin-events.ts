@@ -77,6 +77,8 @@ export type AdminEventFormData = {
   // I-191: last public day of an online listing (YYYY-MM-DD), "" = no limit. Admins move it when
   // an organizer pays; the daily job hides online listings past it.
   listedUntil: string;
+  // I-191: online course without dates. Its end date follows listedUntil on save.
+  selfPaced: boolean;
   city: string;
   country: string;
   venueId: string | null;
@@ -114,6 +116,7 @@ export function createEmptyEventFormData(): AdminEventFormData {
     timezone: "Europe/Berlin",
     format: "in_person",
     listedUntil: "",
+    selfPaced: false,
     city: "",
     country: "",
     venueId: null,

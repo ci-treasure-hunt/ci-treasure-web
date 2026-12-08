@@ -108,6 +108,10 @@ export async function PUT(
         // I-191: online events store no place, and are listed until listed_until.
         ...(payload.format !== undefined ? { format: payload.format === "online" || payload.format === "hybrid" ? payload.format : "in_person" } : {}),
         ...(payload.listedUntil !== undefined ? { listed_until: payload.listedUntil || null } : {}),
+        // I-191: a self-paced course's end date is its listing end, so extending the listing (after
+        // payment) also keeps it from being archived.
+        ...(payload.selfPaced !== undefined ? { self_paced: payload.format === "online" && Boolean(payload.selfPaced) } : {}),
+        ...(payload.format === "online" && payload.selfPaced && payload.listedUntil ? { end_date: payload.listedUntil } : {}),
         city: payload.format === "online" ? payload.city?.trim() || null : payload.city,
         country: payload.format === "online" ? payload.country?.trim() || null : payload.country,
         description: payload.description || null,

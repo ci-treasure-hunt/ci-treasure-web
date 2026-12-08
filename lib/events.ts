@@ -38,6 +38,7 @@ export type SupabaseEventRow = {
   country: string | null;
   format?: string | null;
   listed_until?: string | null;
+  self_paced?: boolean | null;
   cancelled: boolean;
   cancelled_text: string | null;
   image_url: string | null;
@@ -210,6 +211,7 @@ export function mapEventRow(row: SupabaseEventRow): EventListItem {
     city: row.city,
     country: row.country,
     format: normalizeEventFormat(row.format),
+    ...(row.self_paced ? { selfPaced: true } : {}),
     imageUrl: row.image_url,
     accentClass: mapAccent(row.type),
     lat: row.lat,
@@ -234,7 +236,7 @@ export function mapEventRow(row: SupabaseEventRow): EventListItem {
 // read for class series (DEC-8): mapEventRow() reduces it to a small summary, so the full
 // program never reaches the client (~25 KB across all upcoming events, 2026-10-17).
 const EVENT_LIST_COLUMNS =
-  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, format, image_url, lat, lng, discipline, features, language, cancelled, segments, series_id, event_series(series_type)";
+  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, format, self_paced, image_url, lat, lng, discipline, features, language, cancelled, segments, series_id, event_series(series_type)";
 
 export const LINK_CANONICAL_ORDER: Record<string, number> = {
   // Event link order (unchanged from original)
@@ -605,8 +607,10 @@ export async function getOnlineEvents(today: string): Promise<{ events: EventLis
 
     if (error) return { events: [], error: `Could not load online events: ${error.message}` };
 
+    // Programs with dates first, by start date; self-paced courses (no dates) after them.
+    const events = collapseRecurringSeries(((data ?? []) as unknown as SupabaseEventRow[]).map(mapEventRow));
     return {
-      events: collapseRecurringSeries(((data ?? []) as unknown as SupabaseEventRow[]).map(mapEventRow)),
+      events: [...events.filter((e) => !e.selfPaced), ...events.filter((e) => e.selfPaced)],
       error: null,
     };
   } catch (error) {
@@ -633,7 +637,7 @@ function getTimezoneOffset(timezone: string, date: Date) {
 }
 
 const EVENT_DETAIL_COLUMNS =
-  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, timezone, city, country, format, listed_until, cancelled, cancelled_text, image_url, image_credit, links, price, segments, venue_id, address, has_email, has_phone_contacts, series_id, series_order, status, level, language, discipline, features, accommodation_type, event_series(title)";
+  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, timezone, city, country, format, listed_until, self_paced, cancelled, cancelled_text, image_url, image_credit, links, price, segments, venue_id, address, has_email, has_phone_contacts, series_id, series_order, status, level, language, discipline, features, accommodation_type, event_series(title)";
 
 // Shared by the public event page (RLS-gated client, RPC-scoped credits) and the admin
 // pending-event preview (service-role client, direct table reads) — same output shape either

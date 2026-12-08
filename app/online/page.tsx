@@ -7,15 +7,17 @@ import { getOnlineEvents } from "@/lib/events";
 import { ONLINE_FREE_UNTIL_LABEL, disciplineLabel } from "@/lib/event-display";
 import { SITE_URL, SITE_OG_IMAGE } from "@/lib/site";
 
-// I-191 (2026-12-08): online programs with dates (live courses, cohorts, series of sessions). They
-// have no place, so they stay off the map, the country pages and the homepage and live here
-// instead. Same listing-page pattern as /water-dance. Free to list until the launch cutoff
-// (ONLINE_FREE_UNTIL); spec: ci-treasure-hunt/docs/issues/i-191-online-listings.md.
+// I-191 (2026-12-08): online programs, with dates (live courses, cohorts, mentorships) or
+// self-paced (start anytime). They have no place, so they stay off the map, the country pages and
+// the homepage list and live here instead; the homepage links here with a count. Same listing-page
+// pattern as /water-dance. Not in the Explore menu or footer until there are about 8 listings
+// (decided 2026-12-08). Free to list until the launch cutoff (ONLINE_FREE_UNTIL); spec:
+// ci-treasure-hunt/docs/issues/i-191-online-listings.md.
 
 const PATH = "/online";
 const TITLE = "Online Contact Improvisation Courses & Programs";
 const DESCRIPTION =
-  "Online Contact Improvisation and somatic movement programs with dates: live courses, mentorships and series of sessions you can join from anywhere. Reviewed by hand.";
+  "Online Contact Improvisation and somatic movement programs: live courses, mentorships and self-paced courses you can join from anywhere. Reviewed by hand.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -62,8 +64,9 @@ export default async function OnlinePage() {
               <h1 className="font-serif text-4xl leading-tight tracking-tight text-white sm:text-5xl">{TITLE}</h1>
               <p className="max-w-2xl text-white/90">
                 Contact Improvisation lives in the room, between bodies. Some of its study travels well, though:
-                anatomy, solo practice, reflection, and the conversations around the dance. These are online
-                programs with dates, run by teachers from the CI world, for when the next festival is far away.
+                anatomy, solo practice, teaching, reflection, and the conversations around the dance. These are
+                online courses and mentorships, live or self-paced, run by teachers from the CI world, for when
+                the next festival is far away.
               </p>
             </div>
           </div>

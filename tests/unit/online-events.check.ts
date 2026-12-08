@@ -8,12 +8,16 @@
  * Same shape as event-validation.check.ts, and run by the same "Unit checks" step in checks.yml.
  */
 import {
+  SELF_PACED_LABEL,
   buildEventFallbackDescription,
+  formatEventDateRange,
   getEventLocation,
+  looksOnline,
   normalizeEventFormat,
 } from "@/lib/event-display";
 import { fbGroupsForEvent } from "@/lib/fb-groups";
 import {
+  applySelfPacedDates,
   createEmptyOrganizerEventFormData,
   validateOrganizerEvent,
   type OrganizerEventFormData,
@@ -81,6 +85,34 @@ check(
   buildEventFallbackDescription("training", null, null).startsWith("A Contact Improvisation training online."),
   true,
 );
+
+console.log("--- self-paced ---");
+const sp = applySelfPacedDates(
+  form({ format: "online", selfPaced: true, type: "class", startDate: "", endDate: "", startTime: "18:00" }),
+  "2026-12-08",
+  "2027-03-31",
+);
+check("self-paced runs from today to the listing end", [sp.startDate, sp.endDate], ["2026-12-08", "2027-03-31"]);
+check("self-paced drops times and repeats", [sp.startTime, sp.endTime, sp.repeat], ["", "", ""]);
+check("self-paced gets UTC when no timezone is given", sp.timezone, "UTC");
+check("self-paced class spanning months is accepted (no timezone asked)", validateOrganizerEvent(sp, create), null);
+check(
+  "self-paced keeps an earlier start on edit",
+  applySelfPacedDates(form({ format: "online", selfPaced: true, startDate: "2026-12-01" }), "2026-12-20", "2027-03-31").startDate,
+  "2026-12-01",
+);
+check(
+  "self-paced is ignored for an in-person event",
+  applySelfPacedDates(form({ format: "in_person", selfPaced: true }), "2026-12-08", "2027-03-31").selfPaced,
+  false,
+);
+check(
+  "self-paced shows a label instead of dates",
+  formatEventDateRange({ startDate: "2026-12-08", endDate: "2027-03-31", selfPaced: true }),
+  SELF_PACED_LABEL,
+);
+check("'Online' typed as a city means online", [looksOnline("Online"), looksOnline(" zoom "), looksOnline("on line")], [true, true, true]);
+check("a real city is not online", [looksOnline("Berlin"), looksOnline("Online Studio Berlin")], [false, false]);
 
 console.log("--- facebook groups ---");
 check(

@@ -144,13 +144,6 @@ export default async function RootLayout({
                   Water Dance &amp; Aquatic Movement
                 </Link>
               </span>
-              {/* I-191: online programs, same reasoning as water dance. */}
-              <span>
-                <span className="mr-2 text-slate-300">|</span>
-                <Link href="/online" className="hover:text-slate-800 hover:underline">
-                  Online Programs
-                </Link>
-              </span>
             </div>
           </nav>
           {countryLinks.length > 0 && (

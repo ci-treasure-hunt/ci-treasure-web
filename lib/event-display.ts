@@ -42,6 +42,9 @@ export type EventListItem = {
   country: string | null;
   // I-191: in_person | online | hybrid.
   format: EventFormat;
+  // I-191: an online course with no dates (start anytime). Its start/end are the listing period,
+  // so cards and pages show SELF_PACED_LABEL instead of dates.
+  selfPaced?: boolean;
   imageUrl: string | null;
   accentClass: string;
   lat: number | null;
@@ -80,6 +83,18 @@ export function isOnlineEvent(event: { format?: string | null }) {
 // phase starts is listed for free until this date (Jan, 2026-12-08); events.listed_until carries it.
 export const ONLINE_FREE_UNTIL = "2027-03-31";
 export const ONLINE_FREE_UNTIL_LABEL = "31 March 2027";
+
+// I-191: shown in place of dates for a self-paced online course.
+export const SELF_PACED_LABEL = "Self-paced, start anytime";
+
+// I-191: the country picker's "Online" entry. Never stored: picking it sets format = online and
+// leaves country empty.
+export const ONLINE_COUNTRY = "ONLINE";
+
+// I-191: what organizers type as a city when they mean online (Claire wrote "Online", 2026-12).
+export function looksOnline(city: string) {
+  return /^\s*(online|zoom|virtual|on ?line|internet|remote|livestream|webinar)\s*$/i.test(city);
+}
 
 // I-171 DEC-8. A class series without drop-in is ONE row (one thing people book), its sessions
 // dated segments. Computed from the segments so nothing about the schedule is stored twice.
@@ -293,7 +308,8 @@ export function getEventLocation(event: Pick<EventListItem, "city" | "country"> 
   return `${event.city}, ${getCountryLabel(event.country)}`;
 }
 
-export function formatEventDateRange(event: Pick<EventListItem, "startDate" | "endDate">) {
+export function formatEventDateRange(event: Pick<EventListItem, "startDate" | "endDate"> & { selfPaced?: boolean }) {
+  if (event.selfPaced) return SELF_PACED_LABEL;
   const start = new Date(`${event.startDate}T12:00:00`);
   const end = new Date(`${event.endDate}T12:00:00`);
   const sameDay = event.startDate === event.endDate;

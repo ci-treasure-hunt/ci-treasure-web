@@ -30,8 +30,6 @@ const EXPLORE_LINKS = [
   { label: "Countries", href: "/countries" },
   { label: "FAQ", href: "/faq" },
   { label: "Guides", href: "/guides" },
-  // I-191: online programs, off the map and the homepage.
-  { label: "Online", href: "/online" },
 ];
 
 // Small "New" pill for recently-added nav items — remove the isNew flag above once it's

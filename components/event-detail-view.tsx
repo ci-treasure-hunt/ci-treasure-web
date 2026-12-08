@@ -179,7 +179,9 @@ export function EventDetailView({
 
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-8 text-slate-900 sm:px-8 lg:px-10">
-      {!preview && (
+      {/* I-191: no Event markup for a self-paced course: its dates are only the listing period, and
+          search engines would show them as event dates. */}
+      {!preview && !event.selfPaced && (
         <script
           type="application/ld+json"
           // jsonLd embeds organizer-controlled free text (title, description, names) —

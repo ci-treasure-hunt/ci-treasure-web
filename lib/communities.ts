@@ -586,7 +586,7 @@ export async function getCommunityOwnEvents(communityId: string) {
   const supabase = createStaticClient();
   const today = new Date().toISOString().split("T")[0];
 
-  const EVENT_COLS = "id, short_id, title, description, type, start_date, end_date, start_time, end_time, timezone, city, country, format, cancelled, cancelled_text, image_url, links, price, segments, venue_id, lat, lng, status, series_id, event_series(series_type)";
+  const EVENT_COLS = "id, short_id, title, description, type, start_date, end_date, start_time, end_time, timezone, city, country, format, self_paced, cancelled, cancelled_text, image_url, links, price, segments, venue_id, lat, lng, status, series_id, event_series(series_type)";
 
   const { data, error } = await supabase
     .from("event_organizers")
@@ -618,7 +618,7 @@ export async function getCommunityEventsByCountry(countryIso: string | null) {
   const supabase = createStaticClient();
   const today = new Date().toISOString().split("T")[0];
 
-  const EVENT_COLS = "id, short_id, title, description, type, start_date, end_date, start_time, end_time, timezone, city, country, format, cancelled, cancelled_text, image_url, links, price, segments, venue_id, lat, lng, series_id, event_series(series_type)";
+  const EVENT_COLS = "id, short_id, title, description, type, start_date, end_date, start_time, end_time, timezone, city, country, format, self_paced, cancelled, cancelled_text, image_url, links, price, segments, venue_id, lat, lng, series_id, event_series(series_type)";
 
   const { data, error } = await supabase
     .from("events")

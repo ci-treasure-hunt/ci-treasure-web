@@ -13,7 +13,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { COUNTRIES } from "@/lib/countries";
 import { getCommunities, getCommunityBySlug, getCommunityOwnEvents } from "@/lib/communities";
-import { disciplineLabel, formatClassSeriesLabel, formatSegmentWhen, getCountryLabel, getEventHref, getTypeLabel } from "@/lib/event-display";
+import { disciplineLabel, formatClassSeriesLabel, formatSegmentWhen, getCountryLabel, getEventHref, getTypeLabel, SELF_PACED_LABEL } from "@/lib/event-display";
 import type { EventListItem } from "@/lib/event-display";
 import { EVENT_FEATURES, accommodationLabel, getFeature } from "@/lib/event-features";
 import {
@@ -142,6 +142,8 @@ function eventSummary(e: EventListItem & { isPast?: boolean }) {
     type: getTypeLabel(e.type),
     startDate: e.startDate,
     endDate: e.endDate,
+    // I-191: a self-paced course has no dates; its start and end are only the listing period.
+    ...(e.selfPaced && { schedule: SELF_PACED_LABEL }),
     // I-171 DEC-8: a class row spanning weeks is a class series booked as a whole, not an
     // 80-day event. Said explicitly so a client doesn't describe it as one.
     ...(e.classSeries && {
@@ -414,6 +416,7 @@ export function registerCiTreasureHuntTools(server: McpServer) {
         ...(event.cancelledText && { cancellationNote: event.cancelledText }),
         startDate: event.startDate,
         endDate: event.endDate,
+        ...(event.selfPaced && { schedule: SELF_PACED_LABEL }),
         times: event.startTime || event.endTime ? formatTimeRange(event) : null,
         ...(event.classSeries && {
           schedule: formatClassSeriesLabel(event.classSeries),

@@ -21,7 +21,7 @@ export default async function AdminEditEventPage({
     await Promise.all([
       supabase
         .from("events")
-        .select("id, title, type, status, start_date, end_date, start_time, end_time, timezone, format, listed_until, city, country, address, venue_id, venues(id, name, city, country), description, image_url, cancelled, cancelled_text, hide, price, links")
+        .select("id, title, type, status, start_date, end_date, start_time, end_time, timezone, format, listed_until, self_paced, city, country, address, venue_id, venues(id, name, city, country), description, image_url, cancelled, cancelled_text, hide, price, links")
         .eq("id", id)
         .single(),
       supabase
@@ -91,6 +91,7 @@ export default async function AdminEditEventPage({
     timezone: event.timezone,
     format: event.format ?? "in_person",
     listedUntil: event.listed_until ?? "",
+    selfPaced: Boolean(event.self_paced),
     city: event.city ?? "",
     country: event.country ?? "",
     venueId: event.venue_id ?? null,

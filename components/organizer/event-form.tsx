@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { updateEvent } from "@/app/events/actions";
-import { ONLINE_FREE_UNTIL_LABEL, disciplineLabel } from "@/lib/event-display";
+import { ONLINE_COUNTRY, ONLINE_FREE_UNTIL_LABEL, SELF_PACED_LABEL, disciplineLabel } from "@/lib/event-display";
 import { CountryPicker } from "@/components/shared/country-picker";
 import { CurrencyPicker } from "@/components/shared/currency-picker";
 import { VenuePicker } from "@/components/shared/venue-picker";
@@ -191,28 +191,37 @@ export function OrganizerEventForm({
               ))}
             </select>
           </Field>
-          <Field label="Start date *">
-            <input type="date" value={form.startDate} onChange={(e) => set("startDate", e.target.value)} className={inputClassName} />
-          </Field>
-          <Field label="End date *">
-            <input type="date" value={form.endDate} onChange={(e) => set("endDate", e.target.value)} className={inputClassName} />
-          </Field>
-          {showTimeFields ? (
+          {/* I-191: a self-paced course has no dates; its listing period is set when it is saved. */}
+          {form.selfPaced ? (
+            <p className="text-sm text-slate-600 md:col-span-2">
+              Dates: {SELF_PACED_LABEL}. Listed until {ONLINE_FREE_UNTIL_LABEL} during the free launch period.
+            </p>
+          ) : (
             <>
-              <Field label={isSingleDay ? "Start time *" : "Start time (first day)"}>
-                <input type="time" value={form.startTime} onChange={(e) => set("startTime", e.target.value)} className={inputClassName} />
-              </Field>
-              <Field label={isSingleDay ? "End time" : "End time (last day)"}>
-                <input type="time" value={form.endTime} onChange={(e) => set("endTime", e.target.value)} className={inputClassName} />
-              </Field>
-              {isSingleDay ? (
-                <p className="-mt-2 text-xs text-slate-500 md:col-span-2">
-                  A start time is required for a single-day event: it&apos;s what makes it show up
-                  properly instead of just a bare date.
-                </p>
-              ) : null}
+            <Field label="Start date *">
+              <input type="date" value={form.startDate} onChange={(e) => set("startDate", e.target.value)} className={inputClassName} />
+            </Field>
+            <Field label="End date *">
+              <input type="date" value={form.endDate} onChange={(e) => set("endDate", e.target.value)} className={inputClassName} />
+            </Field>
+            {showTimeFields ? (
+              <>
+                <Field label={isSingleDay ? "Start time *" : "Start time (first day)"}>
+                  <input type="time" value={form.startTime} onChange={(e) => set("startTime", e.target.value)} className={inputClassName} />
+                </Field>
+                <Field label={isSingleDay ? "End time" : "End time (last day)"}>
+                  <input type="time" value={form.endTime} onChange={(e) => set("endTime", e.target.value)} className={inputClassName} />
+                </Field>
+                {isSingleDay ? (
+                  <p className="-mt-2 text-xs text-slate-500 md:col-span-2">
+                    A start time is required for a single-day event: it&apos;s what makes it show up
+                    properly instead of just a bare date.
+                  </p>
+                ) : null}
+              </>
+            ) : null}
             </>
-          ) : null}
+          )}
           <Field label="Timezone">
             <select value={form.timezone} onChange={(e) => set("timezone", e.target.value)} className={inputClassName}>
               {/* Left blank, the timezone is auto-detected server-side from the event's
@@ -349,24 +358,37 @@ export function OrganizerEventForm({
 
       <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Location</h3>
-        {/* I-191: an online program has no place; its location fields hide. */}
+        {/* I-191: country first, with "Online" as its first entry. An online program has no place,
+            so city and venue hide. Hybrid is set by admins only and survives a country change. */}
         <div className="mt-4">
-          <Field label="Where does it happen?">
-            <select
-              value={form.format}
-              onChange={(e) => set("format", e.target.value as OrganizerEventFormData["format"])}
-              className={inputClassName}
-            >
-              <option value="in_person">In person</option>
-              <option value="online">Online</option>
-              <option value="hybrid">In person and online</option>
-            </select>
+          <Field label="Country *">
+            <CountryPicker
+              value={form.format === "online" ? ONLINE_COUNTRY : form.country}
+              onChange={(code) =>
+                setForm((prev) =>
+                  code === ONLINE_COUNTRY
+                    ? { ...prev, format: "online", country: "" }
+                    : { ...prev, format: prev.format === "hybrid" ? "hybrid" : "in_person", selfPaced: false, country: code },
+                )
+              }
+              inputClassName={inputClassName}
+              allowOnline
+            />
           </Field>
           {form.format === "online" ? (
-            <p className="mt-1 text-xs text-slate-500">
-              Pick the timezone of the live sessions under Dates. Online programs are listed for free until{" "}
-              {ONLINE_FREE_UNTIL_LABEL}.
-            </p>
+            <div className="mt-3 space-y-2">
+              <label className="flex items-center gap-2 text-sm text-slate-700">
+                <input type="checkbox" checked={form.selfPaced} onChange={(e) => set("selfPaced", e.target.checked)} />
+                It&apos;s a self-paced course, people start anytime (no dates)
+              </label>
+              <p className="text-xs text-slate-500">
+                {form.selfPaced ? "" : "Pick the timezone of the live sessions under General. "}
+                Online programs are listed for free until {ONLINE_FREE_UNTIL_LABEL}.
+              </p>
+            </div>
+          ) : null}
+          {form.format === "hybrid" ? (
+            <p className="mt-1 text-xs text-slate-500">People can also join this event online.</p>
           ) : null}
         </div>
         {form.format !== "online" ? (
@@ -379,9 +401,6 @@ export function OrganizerEventForm({
                 autoComplete="off"
                 name="ci-th-city"
               />
-            </Field>
-            <Field label="Country *">
-              <CountryPicker value={form.country} onChange={(code) => set("country", code)} inputClassName={inputClassName} />
             </Field>
             <div className="md:col-span-2">
               <Field label="Venue">
