@@ -141,6 +141,9 @@ function SubmissionInfo({ submission }: { submission: PendingSubmission | null }
     <div className="mt-2 space-y-1 text-sm text-slate-600">
       <p>
         <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">{who}</span>{" "}
+        {submission.viaAssistant ? (
+          <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-800">via AI assistant</span>
+        ) : null}{" "}
         {submission.signedIn ? "signed in" : "signed out"}
         {submission.email ? ` · ${submission.email}` : ""}
       </p>
@@ -154,7 +157,7 @@ function SubmissionInfo({ submission }: { submission: PendingSubmission | null }
       ) : null}
       {submission.pastedText ? (
         <details>
-          <summary className="cursor-pointer text-(--color-pine)">Pasted text</summary>
+          <summary className="cursor-pointer text-(--color-pine)">{submission.viaAssistant ? "Assistant's notes" : "Pasted text"}</summary>
           <p className="mt-1 whitespace-pre-wrap rounded-lg bg-(--color-mist) p-2 text-xs text-slate-700">{submission.pastedText}</p>
         </details>
       ) : null}

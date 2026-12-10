@@ -111,6 +111,9 @@ export type PendingSubmission = {
   email: string | null;
   sourceUrl: string | null;
   pastedText: string | null;
+  // I-141 B0: sent through the MCP connector (events.source = 'agent'); pastedText is then the
+  // assistant's notes for the reviewer.
+  viaAssistant: boolean;
 };
 
 export async function getPendingEvents(): Promise<PendingEvent[]> {
@@ -120,7 +123,7 @@ export async function getPendingEvents(): Promise<PendingEvent[]> {
   const { data } = await admin
     .from("events")
     .select(
-      "id, title, start_date, city, country, series_id, event_series(title), event_organizers(role, profiles(id, name, is_trusted, user_id))",
+      "id, title, start_date, city, country, source, series_id, event_series(title), event_organizers(role, profiles(id, name, is_trusted, user_id))",
     )
     .eq("status", "pending")
     .order("start_date", { ascending: true });
@@ -141,6 +144,7 @@ export async function getPendingEvents(): Promise<PendingEvent[]> {
         email: (r.email as string) ?? null,
         sourceUrl: (r.source_url as string) ?? null,
         pastedText: (r.pasted_text as string) ?? null,
+        viaAssistant: false,
       } satisfies PendingSubmission,
     ]),
   );
@@ -170,7 +174,10 @@ export async function getPendingEvents(): Promise<PendingEvent[]> {
             title: ((event.event_series as unknown as { title?: string } | null)?.title ?? event.title) as string,
           }
         : null,
-      submission: submissions.get(event.id as string) ?? null,
+      submission: (() => {
+        const s = submissions.get(event.id as string);
+        return s ? { ...s, viaAssistant: event.source === "agent" } : null;
+      })(),
     };
   });
 }

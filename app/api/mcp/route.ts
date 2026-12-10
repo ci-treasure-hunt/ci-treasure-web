@@ -5,13 +5,19 @@
 // through Supabase Auth's OAuth server (lib/mcp/auth.ts).
 import { createMcpHandler } from "mcp-handler";
 import { withOptionalSignIn } from "@/lib/mcp/auth";
+import { registerSubmitTools } from "@/lib/mcp/submit";
 import { MCP_INSTRUCTIONS, registerCiTreasureHuntTools } from "@/lib/mcp/tools";
 
 // No call takes more than a few seconds. Without a cap, anything that holds a request open runs
 // to Vercel's 300 s default and is billed for all of it (2026-10-20: ~20 such requests an hour).
 export const maxDuration = 60;
 
-const handler = createMcpHandler(registerCiTreasureHuntTools, {
+// registerCiTreasureHuntTools first: it installs the usage log on registerTool, which the submit
+// tools then go through as well.
+const handler = createMcpHandler((server) => {
+  registerCiTreasureHuntTools(server);
+  registerSubmitTools(server);
+}, {
   serverInfo: { name: "ci-treasure-hunt", version: "1.4.0" },
   instructions: MCP_INSTRUCTIONS,
   // The tool list is fixed per deploy, so there is nothing to announce. Advertising listChanged

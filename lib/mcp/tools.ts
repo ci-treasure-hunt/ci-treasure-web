@@ -56,7 +56,7 @@ const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: 
 
 // ---------- helpers ----------
 
-function siteUrl(path: string): string {
+export function siteUrl(path: string): string {
   const url = new URL(path, SITE_URL);
   url.searchParams.set("utm_source", "mcp");
   url.searchParams.set("utm_medium", "agent");
@@ -95,7 +95,7 @@ function truncate(text: string | null, max = MAX_DESCRIPTION): string | null {
   return text.length <= max ? text : `${text.slice(0, max).trimEnd()}… (truncated, full text on the page)`;
 }
 
-function json(value: unknown) {
+export function json(value: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }] };
 }
 
@@ -103,7 +103,7 @@ function notFound(what: string, hint: string) {
   return toolError(`No public ${what} found. ${hint}`);
 }
 
-function toolError(text: string) {
+export function toolError(text: string) {
   return { content: [{ type: "text" as const, text }], isError: true };
 }
 
@@ -303,7 +303,8 @@ How the data works:
 - Regular weekly jams and classes are mostly run by local communities: for "where can I dance CI in <city>", use search_communities and search_venues as well as search_events.
 - Dates are ISO (YYYY-MM-DD). search_events looks ahead from today by default; pass a past "from" date for history (ended events are marked "ended": true). Prices, teachers and full descriptions come from get_event, which also works for ended events.
 - Give the user the citreasurehunt.com URL from each result, and only URLs the tools returned: do not construct citreasurehunt.com links yourself. For "see all", use the browseUrl a search returns. Registration links, organizer contacts and group chat invites are on those pages and deliberately not in this API, so do not guess them.
-- Results include imageUrl where the listing has its own photo or flyer; prefer it over images from elsewhere.`;
+- Results include imageUrl where the listing has its own photo or flyer; prefer it over images from elsewhere.
+- Adding events: submit_event sends an event for review; nothing is published until a person has checked it, so tell the user it is in review, not live. It needs the user to sign in to citreasurehunt.com (the first call asks). First call check_listed, and search_venues / search_teachers to reuse listed places and teachers by id. Send only what the source states: descriptions in English, prices only if published, no guessed teachers. Put doubts and unlisted teachers in notes.`;
 
 export function registerCiTreasureHuntTools(server: McpServer) {
   withUsageLog(server);

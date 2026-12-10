@@ -5,41 +5,39 @@ import { revalidatePath } from "next/cache";
 import { ONLINE_FREE_UNTIL, looksOnline, normalizeEventFormat } from "@/lib/event-display";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildEventSlug } from "@/lib/events";
-import { addSeriesDates, createSeriesFromEvent } from "@/lib/series";
 import { resolveExternalEventImage } from "@/lib/rehost-image";
 import { removeImageIfUnused } from "@/lib/upload-action";
 import { resolveVenueLocation } from "@/lib/geocode";
 import {
   applySelfPacedDates,
   BARE_EMAIL,
-  buildPrice,
-  computeRepeatDates,
-  isOngoingRepeat,
-  recurrenceRuleFor,
   createEmptyOrganizerEventFormData,
   EVENT_TYPE_OPTIONS,
   MAX_PUBLIC_PRACTICES,
-  isClosedClassSeries,
-  normalizeCountry,
-  normalizeJsonItems,
-  parseLanguages,
-  parseLinkItems,
-  parsePriceItems,
   validateOrganizerEvent,
   type OrganizerEventFormData,
 } from "@/lib/organizer-events";
 import { createClient } from "@/lib/supabase/server";
-import { sanitizeAccommodation, sanitizeFeatures } from "@/lib/event-features";
-import tzlookup from "tz-lookup";
 
 import { getEntityEmail, setEntityEmail } from "@/lib/entity-email";
 import { getEntityPhoneContacts, setEntityPhoneContacts } from "@/lib/entity-phone-contacts";
-import { phoneContactsErrorMessage, resolvePhoneContacts } from "@/lib/phone-contacts";
+import { phoneContactsErrorMessage } from "@/lib/phone-contacts";
 import { uniqueProfileSlug } from "@/lib/profile-slug";
 import { createEventFlyerTicket, createEventSubmitTicket, verifyEventSubmitTicket } from "@/lib/event-submit-ticket";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { safeExternalUrl } from "@/lib/url-safety";
 import { subscribeToNewsletter } from "@/lib/newsletter";
+import {
+  deriveTimezone,
+  eventColumns,
+  findListedEvents,
+  guessLinkType,
+  insertSubmittedEvent,
+  ONLINE_LOCATION,
+  resolveContactEmail,
+  resolveEventPhoneContacts,
+  type SubmitterRole,
+} from "@/lib/event-submit";
 type ActionResult = {
   success: boolean;
   error?: string;
@@ -93,306 +91,6 @@ function normalizeForCompare(key: string, value: unknown): unknown {
 
 function sameValue(key: string, a: unknown, b: unknown) {
   return stableJson(normalizeForCompare(key, a)) === stableJson(normalizeForCompare(key, b));
-}
-
-// Columns written from the organizer form. Status is handled separately so an
-// organizer can never set it directly. imageUrl is resolved separately (see
-// resolveExternalEventImage, I-126) rather than read straight off data.imageUrl, since a
-// pasted external URL needs to be rehosted first.
-// timezone is resolved by the caller (auto-derived from lat/lng via tz-lookup when the
-// organizer leaves the dropdown blank, see createEvent/updateEvent) rather than read off
-// data.timezone directly.
-// A bare email typed into a Links URL field ("cicopenhagen@gmail.com" instead of a website)
-// is routed to the protected email store instead of stored as a link — found live 2026-08-18, 3 of 4
-// submissions from one organizer did this. `links` renders as a plain, public <a> tag on the
-// event page; the address is Turnstile-gated + rate-limited (lib/protected-email-action.ts,
-// email_reveal_log). Storing the email as a link would silently defeat that protection, so it
-// only ever fills the address when that field was left blank — never overwrites a real one.
-//
-// I-165 F3: resolved separately from eventColumns, because the address no longer lives on the
-// events row. It goes to entity_emails via setEntityEmail once the row id is known.
-function resolveContactEmail(data: OrganizerEventFormData): string | null {
-  const bareEmailInLinks = (data.linkItems ?? []).find((i) => BARE_EMAIL.test(i.url.trim()))?.url.trim();
-  return data.contactEmail.trim() || bareEmailInLinks || null;
-}
-
-// Gated phone/WhatsApp contacts: the form's own rows plus any phone link the organizer pasted into
-// Links instead (parseLinkItems keeps those out of the public `links`; this is where they land).
-// Resolved before any write so an unusable number is reported without leaving a half-saved event.
-function resolveEventPhoneContacts(data: OrganizerEventFormData) {
-  return resolvePhoneContacts(
-    data.phoneContacts,
-    (data.linkItems ?? []).map((i) => i.url),
-  );
-}
-
-// I-191: an online program skips geocoding and venue lookup entirely.
-const ONLINE_LOCATION = { venue_id: null, address: null, lat: undefined, lng: undefined } as const;
-
-function eventColumns(data: OrganizerEventFormData, imageUrl: string | null, timezone: string) {
-  // I-184: unknown values are dropped, "jams" is dropped on a jam/long jam, and room types are
-  // cleared when the event isn't residential (lib/event-features.ts).
-  const features = sanitizeFeatures(data.features, data.type);
-  return {
-    title: data.title.trim(),
-    type: data.type,
-    start_date: data.startDate,
-    end_date: data.endDate,
-    start_time: data.startTime.trim() || null,
-    end_time: data.endTime.trim() || null,
-    timezone,
-    // I-191: an online program has no place (constraint events_place_required_unless_online).
-    format: data.format,
-    self_paced: data.format === "online" && data.selfPaced,
-    city: data.format === "online" ? null : data.city.trim(),
-    country: data.format === "online" ? null : normalizeCountry(data.country),
-    description: data.description.trim() || null,
-    image_url: imageUrl,
-    level: data.level || null,
-    language: parseLanguages(data.languages, data.languagesOther),
-    features,
-    accommodation_type: sanitizeAccommodation(data.accommodationType, features),
-    // Real, user-controlled field (checkbox picker, validated non-empty) — safe to share
-    // between create and edit, unlike a silent auto-default would be.
-    discipline: data.discipline,
-    cancelled: data.cancelled,
-    cancelled_text: data.cancelled ? data.cancelledText.trim() || "" : null,
-    price: buildPrice(parsePriceItems(data.priceItems ?? []), data.priceNotes),
-    links: normalizeJsonItems(parseLinkItems(data.linkItems ?? [])),
-    // venue_id/address/lat/lng are resolved by the caller (createEvent/updateEvent) — a
-    // linked venue takes its coordinates from the venues table and skips both the free-text
-    // address and a redundant geocode.
-  };
-}
-
-// Auto-derive from the resolved lat/lng (tz-lookup, offline IANA boundary data) when the
-// organizer left the dropdown blank — most organizers have no reason to know their own UTC
-// offset, and we already geocode every submission for the map pin. Only asks explicitly when
-// geocoding itself came up empty (no city/country match at all).
-function deriveTimezone(explicit: string, lat: number | undefined, lng: number | undefined): string | null {
-  const trimmed = explicit.trim();
-  if (trimmed) return trimmed;
-  if (lat == null || lng == null) return null;
-  try {
-    return tzlookup(lat, lng);
-  } catch {
-    return null;
-  }
-}
-
-// createEvent (the long form's create mode) was removed with I-192 stage 3 (2026-11-04): new
-// events start with submitEventStep1 below and the long form is edit-only. Its write half lives
-// on as insertSubmittedEvent, shared with step 1.
-
-type SubmitterRole = "organizer" | "teacher";
-
-// I-192 stage 3: who is submitting and how the rows get written. `db` is the user's own client
-// (RLS, events.user_id = them) for an organizer or teacher who is signed in, and the admin client
-// for a sharer or a signed-out submission (no owner; the private event_submissions row records
-// who sent it). Callers have already validated, rate-limited and authorized.
-type SubmitterContext = {
-  // Either Supabase client; same reason as resolveVenueLocation's untyped parameter.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  db: any;
-  userId: string | null;
-  profile: { id: string; is_trusted: boolean } | null;
-  roles: SubmitterRole[];
-  source: string;
-  // A flyer follows from step 1 (app/api/events/flyer): a trusted organizer's event is published
-  // there, after the image, so the Telegram announcement carries it.
-  deferPublish?: boolean;
-};
-
-type InsertResult =
-  | { ok: true; eventId: string; slug: string; title: string; warning?: string; published: boolean }
-  | { ok: false; error: string };
-
-// The write half of createEvent, shared with the I-192 step-1 flow (app/events/new/actions.ts):
-// venue + timezone, the pending row, organizer/teacher links by role, repeating dates, and
-// auto-publish for a trusted organizer. Not exported as an action on purpose: "use server" makes
-// every export callable from the browser, and this trusts its context.
-async function insertSubmittedEvent(data: OrganizerEventFormData, ctx: SubmitterContext): Promise<InsertResult> {
-  const { db: supabase, userId, profile, roles } = ctx;
-  const isOrganizer = roles.includes("organizer") && Boolean(profile);
-  const isTeacher = roles.includes("teacher") && Boolean(profile);
-
-  const phoneContacts = resolveEventPhoneContacts(data);
-  if (phoneContacts.invalid.length) {
-    return { ok: false, error: phoneContactsErrorMessage(phoneContacts.invalid) };
-  }
-
-  const { imageUrl, warning } = await resolveExternalEventImage(data.imageUrl);
-  const { venue_id, address, lat, lng } =
-    data.format === "online"
-      ? ONLINE_LOCATION
-      : await resolveVenueLocation(
-          supabase,
-          data.venueId,
-          data.venueName,
-          data.venueAddress,
-          data.city,
-          data.country,
-          null,
-          { source: "event_form", createdBy: userId },
-        );
-
-  const timezone = deriveTimezone(data.timezone, lat, lng);
-  if (!timezone) {
-    return {
-      ok: false,
-      error: "We couldn't auto-detect a timezone for this location — please pick one from the Timezone dropdown.",
-    };
-  }
-
-  // I-171 DEC-8: a repeating class without drop-in is ONE listing, booked as a whole. Its dates
-  // become dated sessions (segments) on this row, which then spans first to last date; no series
-  // rows are created below. Each session carries the form's times.
-  const { dates: repeatDates } = computeRepeatDates(data);
-  const closedSeries = isClosedClassSeries(data) && repeatDates.length > 0;
-  const sessionDates = closedSeries ? [data.startDate, ...repeatDates] : [];
-  const closedSeriesColumns = closedSeries
-    ? {
-        end_date: sessionDates[sessionDates.length - 1],
-        segments: {
-          items: sessionDates.map((date, index) => ({
-            title: `Session ${index + 1}`,
-            start_date: date,
-            end_date: date,
-            ...(data.startTime.trim() ? { start_time: data.startTime.trim() } : {}),
-            ...(data.endTime.trim() ? { end_time: data.endTime.trim() } : {}),
-          })),
-        },
-      }
-    : {};
-
-  // Insert as pending. short_id is filled by the generate_short_id() DB trigger. Status, hide and
-  // editors are fixed here and never come from the form (the admin client skips the RLS insert
-  // check that enforces the same for signed-in users).
-  const { data: inserted, error: insertError } = await supabase
-    .from("events")
-    .insert({
-      ...eventColumns(data, imageUrl, timezone),
-      ...closedSeriesColumns,
-      venue_id,
-      address,
-      ...(lat != null && lng != null ? { lat, lng } : {}),
-      // I-191: free launch. Online listings run until the cutoff unless the organizer pays.
-      ...(data.format === "online" ? { listed_until: ONLINE_FREE_UNTIL } : {}),
-      status: "pending",
-      source: ctx.source,
-      user_id: userId,
-      updated_by: userId,
-    })
-    .select("id, short_id, title")
-    .single();
-  if (insertError || !inserted) {
-    return { ok: false, error: insertError?.message ?? "Could not create event." };
-  }
-
-  // I-165 F3. Ownership is already established: this row was just inserted under this context.
-  await setEntityEmail("event", inserted.id, resolveContactEmail(data));
-  await setEntityPhoneContacts("event", inserted.id, phoneContacts.contacts);
-
-  // The submitter's own profile, by role: lead organizer (roles are always 'lead'), teacher, or
-  // both (I-192: someone can organize and teach). Non-fatal: the event exists and is in the admin
-  // queue either way; admin can fix a link.
-  if (isOrganizer && profile) {
-    const { error: linkError } = await supabase.from("event_organizers").insert({
-      event_id: inserted.id,
-      organizer_id: profile.id,
-      role: "lead",
-    });
-    if (linkError) console.error("event_organizers link failed:", linkError.message);
-  }
-
-  // Teachers picked in the create form (PersonPicker) — can only be written now, since
-  // event_teachers needs the real id this insert just produced. The submitter teaching (I-192)
-  // joins them unless they already picked themselves.
-  let teacherWarning: string | undefined;
-  const teacherRows = (data.teachers ?? []).map((t) => ({ event_id: inserted.id, teacher_id: t.profileId, role: t.role }));
-  if (isTeacher && profile && !teacherRows.some((t) => t.teacher_id === profile.id)) {
-    teacherRows.push({ event_id: inserted.id, teacher_id: profile.id, role: "teacher" });
-  }
-  if (teacherRows.length) {
-    const { error: teacherError } = await supabase.from("event_teachers").insert(teacherRows);
-    if (teacherError) {
-      console.error("event_teachers link failed:", teacherError.message);
-      teacherWarning = "Event created, but teachers couldn't be linked — add them from the edit page.";
-    }
-  }
-
-  // Additional organizers picked in the create form, added 2026-09-19 alongside the same
-  // PersonPicker teachers use. Filter out the submitter's own profile when they are linked as
-  // lead above: event_organizers has a UNIQUE(event_id, organizer_id) that a re-add would trip.
-  // Always 'lead' regardless of whatever role the item carries.
-  let organizerWarning: string | undefined;
-  const extraOrganizers = (data.organizers ?? []).filter((o) => !(isOrganizer && o.profileId === profile?.id));
-  if (extraOrganizers.length) {
-    const { error: organizerError } = await supabase.from("event_organizers").insert(
-      extraOrganizers.map((o) => ({ event_id: inserted.id, organizer_id: o.profileId, role: "lead" })),
-    );
-    if (organizerError) {
-      console.error("event_organizers extra link failed:", organizerError.message);
-      organizerWarning = "Event created, but the extra organizers couldn't be linked — add them from the edit page.";
-    }
-  }
-
-  // I-171 Stage 4: a repeating jam/class (or anything else that repeats). The row above is the
-  // first date; it becomes a recurring series and the generator adds the rest from it, with the
-  // same teachers, organizers and contacts. Non-fatal like the links above: the first date
-  // exists either way, and the series can be completed from /admin/series.
-  const repeatIds: string[] = [];
-  let repeatWarning: string | undefined;
-  if (repeatDates.length && !closedSeries) {
-    try {
-      const seriesId = await createSeriesFromEvent({
-        eventId: inserted.id,
-        title: data.title.trim(),
-        seriesType: "recurring",
-        createdBy: userId,
-        recurrenceRule: isOngoingRepeat(data) ? recurrenceRuleFor(data.repeat) : null,
-      });
-      const result = await addSeriesDates({
-        seriesId,
-        dates: repeatDates,
-        copyTeachers: true,
-        updatedBy: userId,
-        source: ctx.source,
-      });
-      repeatIds.push(...result.created.map((c) => c.id));
-      if (result.skipped.length) {
-        repeatWarning = `Event created, but these dates couldn't be added: ${result.skipped.map((s) => s.date).join(", ")}. Email hello@citreasurehunt.com and we'll add them.`;
-      }
-    } catch (error) {
-      console.error("repeat dates failed:", error instanceof Error ? error.message : error);
-      repeatWarning = "Event created, but the repeating dates couldn't be added. Email hello@citreasurehunt.com and we'll add them.";
-    }
-  }
-
-  // Trusted organizers auto-publish. The announce Edge Function fires on the
-  // pending→published UPDATE (not on INSERT), so publish via a follow-up update. All dates of a
-  // repeating event publish together; the announce series guard posts only the earliest
-  // (_shared/series-guard.ts), so a weekly jam doesn't post once per week. Only for the organizer
-  // role: a teacher or a sharer is not the one vouching for the event (I-192).
-  const published = isOrganizer && Boolean(profile?.is_trusted) && !ctx.deferPublish;
-  if (published) {
-    const admin = createAdminClient();
-    await admin.from("events").update({ status: "published" }).in("id", [inserted.id, ...repeatIds]);
-    revalidatePath("/");
-  } else {
-    const who = isOrganizer ? (isTeacher ? "organizer + teacher" : "organizer") : isTeacher ? "teacher" : userId ? "shared, signed in" : "shared";
-    notifyAdminNewEvent(`${inserted.title} (${who})`).catch(() => {});
-  }
-
-  revalidatePath("/dashboard");
-  return {
-    ok: true,
-    eventId: inserted.id,
-    slug: buildEventSlug(inserted.short_id, inserted.title),
-    title: inserted.title,
-    warning: teacherWarning ?? organizerWarning ?? repeatWarning ?? warning,
-    published,
-  };
 }
 
 // Mirrors the events_update RLS policy exactly: owner, listed editor, admin or moderator role, or
@@ -785,34 +483,6 @@ async function notifyAdminNewPersonSuggestion(name: string, kind: "teacher" | "o
   });
 }
 
-// Admin group topic for pending-event submissions (env-overridable).
-const EVENT_THREAD_ID = Number(process.env.TELEGRAM_EVENT_THREAD_ID ?? 685);
-
-// No submitter email here by design, same reasoning as the claims and report notifiers: a nudge
-// to go look, not a record of who did what. Keeps account holders' email addresses out of
-// Telegram entirely (I-159) — the review page shows who submitted it.
-async function notifyAdminNewEvent(title: string) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
-  if (!token || !chatId) return;
-
-  const text = [
-    `🆕 New event submitted: ${title}`,
-    `Review: https://citreasurehunt.com/admin/events/pending`,
-  ].join("\n");
-
-  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      chat_id: chatId,
-      message_thread_id: EVENT_THREAD_ID,
-      text,
-      link_preview_options: { is_disabled: true },
-    }),
-  });
-}
-
 // I-166 F3: notifyAdminTeacherAdded moved to lib/notify.ts. It was exported from this module,
 // which carries "use server", and every export in such a module is a callable endpoint whose
 // caller's authorization does not protect it. It is server-only, so it now lives in a plain
@@ -881,17 +551,6 @@ const ANONYMOUS_EVENTS_PER_DAY = 30;
 // fill the review queue (and the admin pings, and hidden venues) with no Turnstile in the way.
 // Real use peaks at one a day; trusted organizers are exempt (I-165 November delta review).
 const SIGNED_IN_EVENTS_PER_DAY = 10;
-
-// The source link becomes the event's first link, typed by the link rules
-// (docs/web/link-types.md): forms → registration, a Facebook event → facebook_event, else website.
-function guessLinkType(url: string): string {
-  const u = url.toLowerCase();
-  if (/forms\.gle|docs\.google\.com\/forms|typeform\.com|tally\.so|jotform/.test(u)) return "registration";
-  if (/facebook\.com\/events|fb\.me\/e\//.test(u)) return "facebook_event";
-  if (/(^|\/\/|\.)t\.me\//.test(u)) return "telegram";
-  if (/instagram\.com/.test(u)) return "instagram";
-  return "website";
-}
 
 export async function submitEventStep1(input: EventStep1Input): Promise<EventStep1Result> {
   const supabase = await createClient();
@@ -993,28 +652,12 @@ export async function submitEventStep1(input: EventStep1Input): Promise<EventSte
   // Already listed? Same link, or same title on the same start date. Shown once; the submitter can
   // go ahead anyway (a second edition, a different event behind the same Facebook page).
   if (!input.confirmDuplicate) {
-    const { data: byLink } = await admin
-      .from("events")
-      .select("short_id, title")
-      .contains("links", { items: [{ url: sourceUrl }] })
-      .in("status", ["published", "pending"])
-      .limit(1);
-    let match = byLink?.[0];
-    if (!match) {
-      const { data: byTitle } = await admin
-        .from("events")
-        .select("short_id, title")
-        .ilike("title", data.title.trim().replace(/[%_]/g, ""))
-        .eq("start_date", data.startDate)
-        .in("status", ["published", "pending"])
-        .limit(1);
-      match = byTitle?.[0];
-    }
+    const [match] = await findListedEvents({ sourceUrl, title: data.title, startDate: data.startDate });
     if (match) {
       return {
         ok: false,
         error: "This event may already be listed.",
-        duplicate: { title: match.title, slug: buildEventSlug(match.short_id, match.title) },
+        duplicate: { title: match.title, slug: match.slug },
       };
     }
   }

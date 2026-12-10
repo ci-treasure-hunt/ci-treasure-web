@@ -13,7 +13,7 @@ export const MCP_RESOURCE_URL = `${SITE_URL}/api/mcp`;
 export const MCP_RESOURCE_METADATA_URL = `${SITE_URL}/.well-known/oauth-protected-resource/api/mcp`;
 
 // Tools that need a signed-in user. Everything else stays anonymous, as in Stage A.
-export const SIGN_IN_TOOLS = new Set(["get_me"]);
+export const SIGN_IN_TOOLS = new Set(["get_me", "submit_event"]);
 
 export function authIssuer(): string {
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1`;
