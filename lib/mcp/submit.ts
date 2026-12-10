@@ -18,6 +18,8 @@ import { mcpUser } from "@/lib/mcp/auth";
 import { json, siteUrl, toolError } from "@/lib/mcp/tools";
 import { createEmptyOrganizerEventFormData, LEVEL_OPTIONS, validateOrganizerEvent, type OrganizerEventFormData } from "@/lib/organizer-events";
 import { SELF_SELECTABLE_PRACTICES } from "@/lib/practices";
+import { getTeacherBySlug } from "@/lib/teachers";
+import { getVenueBySlug } from "@/lib/venues";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { safeExternalUrl } from "@/lib/url-safety";
 
@@ -47,7 +49,7 @@ const submitInput = z.object({
   timezone: z.string().max(60).optional().describe("IANA timezone, required for online events (e.g. Europe/Berlin). In-person events get it from the place."),
   city: z.string().max(120).optional().describe("Required for in-person events."),
   country: z.string().max(60).optional().describe('ISO code ("DE") or English name. Required for in-person events.'),
-  venue_id: z.string().uuid().optional().describe("A venue id from search_venues, if the place is listed. Preferred over venue_name."),
+  venue_slug: z.string().max(200).optional().describe("The venue's slug from search_venues (e.g. 'dock-11-berlin'), if the place is listed. Preferred over venue_name."),
   venue_name: z.string().max(150).optional().describe("Name of the place, if it is not listed."),
   venue_address: z.string().max(300).optional().describe("Street address of the place, if known."),
   practices: z.array(z.enum(SELF_SELECTABLE_PRACTICES)).min(1).max(3).default(["contact_improvisation"]).describe("Up to 3. contact_improvisation unless the event is clearly another practice."),
@@ -73,7 +75,7 @@ const submitInput = z.object({
   level: z.enum(LEVEL_OPTIONS.filter(Boolean) as unknown as [string, ...string[]]).optional(),
   languages: z.array(z.string().regex(/^[a-z]{2}$/)).max(6).optional().describe("ISO 639-1 codes of the teaching languages, e.g. ['en', 'de']."),
   image_url: z.string().max(1000).optional().describe("Direct link to the event's flyer or photo, if it has one. Never a portrait found elsewhere."),
-  teacher_profile_ids: z.array(z.string().uuid()).max(30).optional().describe("Teacher ids from search_teachers, for teachers already listed. Teachers not listed go in notes, by name."),
+  teacher_slugs: z.array(z.string().max(200)).max(30).optional().describe("Slugs from search_teachers (e.g. 'charlie-morrissey') for teachers already listed. Teachers not listed go in notes, by name."),
   notes: z.string().max(3000).optional().describe("For the reviewer: anything uncertain, teachers not yet listed, why you think it is not a duplicate."),
   idempotency_key: z.string().min(8).max(100).describe("A unique id you generate per event, e.g. a UUID. Send the same key again if you retry, so the event is not saved twice."),
   confirm_not_duplicate: z.boolean().optional().describe("Set true only after submit_event reported possible duplicates and you checked they are different events."),
@@ -81,7 +83,13 @@ const submitInput = z.object({
 
 type SubmitInput = z.infer<typeof submitInput>;
 
-function toFormData(input: SubmitInput, sourceUrl: string, extraLinks: Array<{ type: string; url: string }>): OrganizerEventFormData {
+function toFormData(
+  input: SubmitInput,
+  sourceUrl: string,
+  extraLinks: Array<{ type: string; url: string }>,
+  venueId: string | null,
+  teacherIds: string[],
+): OrganizerEventFormData {
   const online = input.format === "online";
   return {
     ...createEmptyOrganizerEventFormData(),
@@ -95,7 +103,7 @@ function toFormData(input: SubmitInput, sourceUrl: string, extraLinks: Array<{ t
     timezone: online ? (input.timezone ?? "") : "",
     city: online ? "" : (input.city ?? "").trim(),
     country: online ? "" : (input.country ?? "").trim(),
-    venueId: online ? null : (input.venue_id ?? null),
+    venueId: online ? null : venueId,
     venueName: online ? "" : (input.venue_name ?? "").trim(),
     venueAddress: online ? "" : (input.venue_address ?? "").trim(),
     description: (input.description ?? "").trim(),
@@ -112,7 +120,7 @@ function toFormData(input: SubmitInput, sourceUrl: string, extraLinks: Array<{ t
     })),
     priceNotes: input.price_notes ?? "",
     linkItems: [{ type: guessLinkType(sourceUrl), url: sourceUrl }, ...extraLinks],
-    teachers: (input.teacher_profile_ids ?? []).map((id) => ({ profileId: id, name: "", role: "teacher" })),
+    teachers: teacherIds.map((id) => ({ profileId: id, name: "", role: "teacher" })),
   };
 }
 
@@ -147,7 +155,7 @@ export function registerSubmitTools(server: McpServer) {
     {
       title: "Send an event for review",
       description:
-        "Send a Contact Improvisation event (or a related practice) to CI Treasure Hunt for review. It is not published right away: a person checks every submission first. Needs the person to be signed in to citreasurehunt.com; the first call asks them to. Before calling, use check_listed, and search_venues / search_teachers to pass ids of places and teachers that are already listed. Only send facts the source states, descriptions in English, prices only if published. Use notes for anything uncertain. Refuses likely duplicates unless confirm_not_duplicate is true.",
+        "Send a Contact Improvisation event (or a related practice) to CI Treasure Hunt for review. It is not published right away: a person checks every submission first. Needs the person to be signed in to citreasurehunt.com; the first call asks them to. Before calling, use check_listed, and search_venues / search_teachers to pass the slugs of places and teachers that are already listed. Only send facts the source states, descriptions in English, prices only if published. Use notes for anything uncertain. Refuses likely duplicates unless confirm_not_duplicate is true.",
       inputSchema: submitInput,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
@@ -193,27 +201,33 @@ export function registerSubmitTools(server: McpServer) {
         if (!url) return toolError(`Link is not a public http(s) URL: ${link.url.slice(0, 100)}`);
         if (url !== sourceUrl) extraLinks.push({ type: link.type, url });
       }
-      if (input.format === "in_person" && (!input.city?.trim() || !input.country?.trim()) && !input.venue_id) {
-        return toolError("In-person events need city and country (or a venue_id from search_venues).");
+      if (input.format === "in_person" && (!input.city?.trim() || !input.country?.trim()) && !input.venue_slug) {
+        return toolError("In-person events need city and country (or a venue_slug from search_venues).");
       }
 
-      // Ids from search_venues / search_teachers only: unknown ones are refused, not guessed.
-      if (input.venue_id) {
-        const { data: venue } = await admin.from("venues").select("id, city, country").eq("id", input.venue_id).maybeSingle<{ id: string; city: string | null; country: string | null }>();
-        if (!venue) return toolError("venue_id not found. Use an id from search_venues, or venue_name and venue_address instead.");
+      // Slugs from search_venues / search_teachers, resolved through the same public lookups the
+      // read tools use (only listed, public venues and profiles). Unknown ones are refused, not
+      // guessed, so the assistant falls back to venue_name or notes.
+      let venueId: string | null = null;
+      if (input.venue_slug) {
+        const venue = await getVenueBySlug(input.venue_slug.trim().toLowerCase());
+        if (!venue) return toolError("venue_slug not found. Use a slug from search_venues, or venue_name and venue_address instead.");
+        venueId = venue.id;
         input.city ||= venue.city ?? "";
         input.country ||= venue.country ?? "";
       }
-      if (input.teacher_profile_ids?.length) {
-        const ids = [...new Set(input.teacher_profile_ids)];
-        const { data: found } = await admin.from("profiles").select("id").in("id", ids);
-        const known = new Set((found ?? []).map((p: { id: string }) => p.id));
-        const unknown = ids.filter((id) => !known.has(id));
-        if (unknown.length) return toolError(`Unknown teacher ids: ${unknown.join(", ")}. Use ids from search_teachers; put teachers who are not listed in notes.`);
-        input.teacher_profile_ids = ids;
+      const teacherIds: string[] = [];
+      const unknownTeachers: string[] = [];
+      for (const slug of [...new Set((input.teacher_slugs ?? []).map((t) => t.trim().toLowerCase()))]) {
+        const profile = await getTeacherBySlug(slug);
+        if (profile) teacherIds.push(profile.id);
+        else unknownTeachers.push(slug);
+      }
+      if (unknownTeachers.length) {
+        return toolError(`Unknown teacher slugs: ${unknownTeachers.join(", ")}. Use slugs from search_teachers; put teachers who are not listed in notes, by name.`);
       }
 
-      const data = toFormData(input, sourceUrl, extraLinks);
+      const data = toFormData(input, sourceUrl, extraLinks, venueId, teacherIds);
       const validationError = validateOrganizerEvent(data, { enforceMinDuration: true, optionalSingleDayTime: true });
       if (validationError) return toolError(validationError);
 
