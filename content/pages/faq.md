@@ -75,8 +75,9 @@ on the site.
 
 **Can I ask my AI assistant about events?**
 Yes. Claude, ChatGPT, Grok, Gemini and other assistants can connect to the directory directly and
-answer from the live listings, with links back here. It is read-only and needs no account.
-[How to connect it](/agents).
+answer from the live listings, with links back here. Searching needs no account. Your assistant
+can also send in a new event for you; that asks you to sign in once, and a person checks the event
+before it is listed. [How to connect it](/agents).
 
 **Can I list my weekly jam or class?**
 Yes. Sign in, go to [citreasurehunt.com/events/new](/events/new), choose jam or class, enter the

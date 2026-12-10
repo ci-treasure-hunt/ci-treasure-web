@@ -1,7 +1,7 @@
 ---
 slug: agents
 title: Use CI Treasure Hunt from your AI assistant
-description: Connect Claude, ChatGPT, Grok, Gemini or any MCP-capable AI agent to CI Treasure Hunt and ask it about contact improvisation events, teachers, venues and communities.
+description: Connect Claude, ChatGPT, Grok, Gemini or any MCP-capable AI agent to CI Treasure Hunt to ask about contact improvisation events, teachers, venues and communities, and to send in new events.
 keywords: contact improvisation mcp server, ci treasure hunt ai assistant, contact improvisation events chatgpt, claude connector contact improvisation
 ogImage: /opengraph-image.jpg
 ---
@@ -14,9 +14,9 @@ directly instead of guessing from the web. Once it is connected, you can ask thi
 Breitenbush jam?" or "Where can I dance CI in Lisbon?" and get answers from the live listings,
 with links back to the pages here.
 
-The connection is read-only and needs no account. It sees what this website shows publicly and
-nothing else: no email addresses, no phone numbers, no group invite links. Those stay on the
-event and community pages.
+Searching needs no account. The connection sees what this website shows publicly and nothing
+else: no email addresses, no phone numbers, no group invite links. Those stay on the event and
+community pages. Adding an event is the one thing that asks you to sign in (see below).
 
 ## The address
 
@@ -56,8 +56,20 @@ directly.
 Contact improvisation is the default. Events in related practices are included when you ask
 for them.
 
+- Send an event for review: "Add this festival to CI Treasure Hunt" with a link (see below)
+
+## Adding an event
+
+You can ask your assistant to add an event, for example "Add this workshop to CI Treasure Hunt"
+with a link to its page. The first time, it asks you to sign in to CI Treasure Hunt (with Google
+or an email link) and to allow the connection. Your assistant then checks that the event is not
+listed yet, fills in the details from the event's own page and sends it in.
+
+Nothing goes live right away. Every event sent this way is checked by a person before it is
+listed, the same as one sent through [the submission form](/events/new).
+You can disconnect your assistant at any time in its connector settings.
+
 ## What it cannot do
 
-It does not book places or send messages, and it cannot add or change listings. To list an
-event, use [the submission form](/events/new). To fix something, write to
-hello@citreasurehunt.com.
+It does not book places or send messages, and it cannot change or remove listings. To fix
+something, write to hello@citreasurehunt.com.
