@@ -20,7 +20,7 @@ export const revalidate = 86400;
 
 const TITLE = "CI Treasure Hunt — Contact Improvisation Events Worldwide";
 const DESCRIPTION =
-  "A living map of Contact Improvisation events, communities, teachers & venues worldwide — find jams, festivals, workshops and intensives near you.";
+  "A living map of Contact Improvisation events, communities, teachers & venues worldwide. Find jams, festivals, workshops and intensives near you.";
 
 export const metadata: Metadata = {
   title: TITLE,

@@ -4,7 +4,8 @@ import { CalendarDays } from "lucide-react";
 import { EventCard } from "@/components/event-card";
 import { FbGroupLinks } from "@/components/fb-group-links";
 import { FB_INTERNATIONAL_GROUP, FB_REGIONAL_GROUPS, FB_REGION_PHRASE } from "@/lib/fb-groups";
-import { getEventsByType, mapAccent } from "@/lib/events";
+import { getEventsByType } from "@/lib/events";
+import { mapAccent } from "@/lib/event-display";
 import type { EventTypePageConfig } from "@/lib/event-type-pages";
 
 // Same Europe/Berlin "today" key used by the homepage (app/page.tsx's getTodayDateKey) —

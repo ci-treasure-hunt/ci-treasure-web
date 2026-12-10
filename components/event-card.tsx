@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarDays, Clock3, Laptop, MapPin } from "lucide-react";
 
-import { formatCardTimeRange, formatClassSeriesLabel, formatEventDateRange, formatMoreDates, getEventHref, getEventLocation, getTypeLabel, type EventListItem } from "@/lib/event-display";
+import { formatCardTimeRange, formatClassSeriesLabel, formatEventDateRange, formatMoreDates, getEventHref, getEventLocation, getTypeLabel, mapAccent, type EventListItem } from "@/lib/event-display";
 import { getMediumUrl, getSmallUrl, toCdnUrl } from "@/lib/image-url";
 
 export function EventCard({ event, compact = false }: { event: EventListItem; compact?: boolean }) {
@@ -20,7 +20,7 @@ export function EventCard({ event, compact = false }: { event: EventListItem; co
         className="group block overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:shadow-md"
       >
         <article className="flex items-start gap-3 p-3">
-          <div className={`h-12 w-12 shrink-0 rounded-md border border-(--color-sand-strong) overflow-hidden ${!renderImage ? event.accentClass : ""}`}>
+          <div className={`h-12 w-12 shrink-0 rounded-md border border-(--color-sand-strong) overflow-hidden ${!renderImage ? mapAccent(event.type) : ""}`}>
             {renderImage && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={toCdnUrl(getSmallUrl(imageUrl))} alt={event.title} className="h-full w-full object-cover" />
@@ -64,7 +64,7 @@ export function EventCard({ event, compact = false }: { event: EventListItem; co
             <img src={toCdnUrl(getMediumUrl(imageUrl))} alt={event.title} className="h-full w-full object-cover" />
           </div>
         ) : (
-          <div className={`h-44 border-b border-(--color-sand-strong) ${event.accentClass}`} />
+          <div className={`h-44 border-b border-(--color-sand-strong) ${mapAccent(event.type)}`} />
         )}
         <div className="space-y-5 p-5">
           <div className="space-y-3">

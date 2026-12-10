@@ -46,7 +46,6 @@ export type EventListItem = {
   // so cards and pages show SELF_PACED_LABEL instead of dates.
   selfPaced?: boolean;
   imageUrl: string | null;
-  accentClass: string;
   lat: number | null;
   lng: number | null;
   discipline: string[];
@@ -174,6 +173,32 @@ export function upcomingClassSeriesFilter(today: string) {
 // --color-sand) rather than an unrelated palette — see I-123/design.md D-02 for the trial
 // and decision history.
 export const GENERIC_ACCENT_GRADIENT = "bg-[linear-gradient(135deg,#1e0c30_0%,#472278_50%,#f3e8ff_100%)]";
+
+// Client-safe since 2026-12-10: EventCard derives its gradient from event.type instead of every
+// list item carrying the class string (7 distinct values, ~60 KB of homepage RSC payload).
+// Revised 2026-09-02 (I-167): festival/retreat/workshop originally all pivoted through nearly the
+// same dark teal mid-stop and read as near-duplicates side by side. Reassigned each to a distinct
+// association instead — festival: fire/sunset, retreat: forest/dawn, workshop: studio/paper — and
+// added intensive (heat/immersion) and long_jam (night/lamplight) so every type page gets its own
+// hero identity, not just a fallback to GENERIC_ACCENT_GRADIENT.
+export function mapAccent(type: string) {
+  const palette: Record<string, string> = {
+    festival:
+      "bg-[radial-gradient(circle_at_15%_20%,rgba(255,140,90,0.45),transparent_22%),linear-gradient(135deg,#17313b_0%,#e0563a_52%,#ffcf5c_100%)]",
+    retreat:
+      "bg-[radial-gradient(circle_at_80%_20%,rgba(250,222,150,0.4),transparent_26%),linear-gradient(135deg,#1f4a3d_0%,#7a9c52_50%,#f6e2b8_100%)]",
+    training:
+      "bg-[radial-gradient(circle_at_50%_10%,rgba(255,255,255,0.3),transparent_22%),linear-gradient(135deg,#2d2748_0%,#875c52_52%,#f0c38e_100%)]",
+    workshop:
+      "bg-[radial-gradient(circle_at_22%_18%,rgba(255,255,255,0.3),transparent_18%),linear-gradient(135deg,#2f3550_0%,#5b6fa8_55%,#ede3cf_100%)]",
+    intensive:
+      "bg-[radial-gradient(circle_at_25%_15%,rgba(242,90,90,0.35),transparent_22%),linear-gradient(135deg,#2b0f1f_0%,#8c2f3a_50%,#f4a259_100%)]",
+    long_jam:
+      "bg-[radial-gradient(circle_at_75%_15%,rgba(255,255,255,0.3),transparent_24%),linear-gradient(135deg,#141b2e_0%,#2f4d6b_50%,#e2b26b_100%)]",
+  };
+
+  return palette[type] ?? GENERIC_ACCENT_GRADIENT;
+}
 
 export function getEventHref(event: Pick<EventListItem, "slug">) {
   return `/events/${event.slug}`;
