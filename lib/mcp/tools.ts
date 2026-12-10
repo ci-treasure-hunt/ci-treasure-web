@@ -28,6 +28,7 @@ import {
 } from "@/lib/events";
 import { toCdnUrl } from "@/lib/image-url";
 import { SITE_URL } from "@/lib/site";
+import { mcpUser } from "@/lib/mcp/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { deriveRoles, getListedPeople, getTeacherBySlug, getTeacherEvents } from "@/lib/teachers";
 import { getVenueBySlug, getVenueEvents, getVenues } from "@/lib/venues";
@@ -724,6 +725,32 @@ export function registerCiTreasureHuntTools(server: McpServer) {
         venues: community.associatedVenues.map((v) => ({ name: v.name, url: siteUrl(`/venues/${v.slug}`) })),
         url: siteUrl(`/communities/${community.slug}`),
       });
+    },
+  );
+
+  // ---------- signed-in tools (Stage B0) ----------
+  // Listed in SIGN_IN_TOOLS (lib/mcp/auth.ts): called without a valid token, the route answers 401
+  // and the client opens the CI Treasure Hunt sign-in before this runs.
+
+  server.registerTool(
+    "get_me",
+    {
+      title: "Show my CI Treasure Hunt account",
+      description:
+        "Show which CI Treasure Hunt account this assistant is signed in with: the email address and, if the person has one, the name on their profile. The first call asks the person to sign in to citreasurehunt.com. Use when the person asks who they are signed in as, or to check the connection works.",
+      inputSchema: z.object({}),
+      annotations: READ_ONLY,
+    },
+    async (_args, ctx) => {
+      const user = mcpUser(ctx.http?.authInfo);
+      if (!user) return { isError: true, content: [{ type: "text" as const, text: "Not signed in. Sign in to CI Treasure Hunt and try again." }] };
+      const { data: profile } = await createAdminClient()
+        .from("profiles")
+        .select("name")
+        .eq("user_id", user.userId)
+        .limit(1)
+        .maybeSingle<{ name: string }>();
+      return json({ signedInAs: user.email, profileName: profile?.name ?? null, dashboard: siteUrl("/dashboard") });
     },
   );
 }

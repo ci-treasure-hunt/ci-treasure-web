@@ -1,7 +1,10 @@
 // I-141 Stage A: public, read-only MCP server (Streamable HTTP, stateless).
 // Agents connect with the full URL, https://citreasurehunt.com/api/mcp. Tools live in
 // lib/mcp/tools.ts. /api/ is disallowed in robots.ts on purpose: MCP clients are not crawlers.
+// Stage B0 (2026-12-10): read tools stay anonymous; a tool in SIGN_IN_TOOLS asks for sign-in
+// through Supabase Auth's OAuth server (lib/mcp/auth.ts).
 import { createMcpHandler } from "mcp-handler";
+import { withOptionalSignIn } from "@/lib/mcp/auth";
 import { MCP_INSTRUCTIONS, registerCiTreasureHuntTools } from "@/lib/mcp/tools";
 
 // No call takes more than a few seconds. Without a cap, anything that holds a request open runs
@@ -9,7 +12,7 @@ import { MCP_INSTRUCTIONS, registerCiTreasureHuntTools } from "@/lib/mcp/tools";
 export const maxDuration = 60;
 
 const handler = createMcpHandler(registerCiTreasureHuntTools, {
-  serverInfo: { name: "ci-treasure-hunt", version: "1.3.0" },
+  serverInfo: { name: "ci-treasure-hunt", version: "1.4.0" },
   instructions: MCP_INSTRUCTIONS,
   // The tool list is fixed per deploy, so there is nothing to announce. Advertising listChanged
   // made 2026-07-28 clients open a `subscriptions/listen` SSE stream that a serverless function
@@ -19,4 +22,6 @@ const handler = createMcpHandler(registerCiTreasureHuntTools, {
   maxSubscriptions: 0,
 });
 
-export { handler as GET, handler as POST, handler as DELETE };
+const withSignIn = withOptionalSignIn(handler);
+
+export { withSignIn as GET, withSignIn as POST, withSignIn as DELETE };
