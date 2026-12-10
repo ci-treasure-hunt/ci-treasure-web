@@ -14,6 +14,8 @@ import { isAdminEmail } from "@/lib/admin-emails";
 import { EVENT_TYPE_OPTIONS, LINK_TYPE_OPTIONS } from "@/lib/admin-events";
 import { EVENT_FEATURES } from "@/lib/event-features";
 import { findListedEvents, guessLinkType, insertSubmittedEvent } from "@/lib/event-submit";
+import { GUIDE_VERSION, SUBMISSION_GUIDE } from "@/lib/mcp/submission-guide";
+import { findPageImage } from "@/lib/rehost-image";
 import { mcpUser } from "@/lib/mcp/auth";
 import { json, siteUrl, toolError } from "@/lib/mcp/tools";
 import { createEmptyOrganizerEventFormData, LEVEL_OPTIONS, validateOrganizerEvent, type OrganizerEventFormData } from "@/lib/organizer-events";
@@ -39,7 +41,8 @@ const checkListedInput = z.object({
 
 const submitInput = z.object({
   source_url: z.string().min(8).max(500).describe("Where the event is announced: its website, Facebook event or a public post. Required; it becomes the event's first link and is what the reviewer checks."),
-  title: z.string().min(2).max(200).describe("Short title as the organizer uses it, e.g. 'Contact Festival Freiburg'. No dates or city in the title."),
+  guide_version: z.string().describe("The version get_submission_guide returned. Call get_submission_guide first and follow it."),
+  title: z.string().min(2).max(200).describe("The event's own name, following the guide's title rules, e.g. 'Contact Festival Freiburg 2027' or 'Surface Technologies with Andrew Wass'."),
   type: z.enum(EVENT_TYPE_OPTIONS as unknown as [string, ...string[]]).describe("Event type. festival = multi-day gathering; workshop = teacher-led course, often a weekend; intensive = several full days of training; retreat = residential, often rural; long_jam = extended open practice; jam/class = a single session."),
   start_date: DATE,
   end_date: DATE.optional().describe("Last day. Omit for a one-day event."),
@@ -52,6 +55,7 @@ const submitInput = z.object({
   venue_slug: z.string().max(200).optional().describe("The venue's slug from search_venues (e.g. 'dock-11-berlin'), if the place is listed. Preferred over venue_name."),
   venue_name: z.string().max(150).optional().describe("Name of the place, if it is not listed."),
   venue_address: z.string().max(300).optional().describe("Street address of the place, if known."),
+  venue_website: z.string().max(500).optional().describe("The place's own website, if it is not listed and the source links it."),
   practices: z.array(z.enum(SELF_SELECTABLE_PRACTICES)).min(1).max(3).default(["contact_improvisation"]).describe("Up to 3. contact_improvisation unless the event is clearly another practice."),
   description: z.string().max(5000).optional().describe("In English, in your own words from the source. Translate if the source is in another language. No invented details."),
   prices: z
@@ -74,8 +78,23 @@ const submitInput = z.object({
   features: z.array(z.enum(FEATURE_SLUGS)).max(15).optional().describe("Only features the source clearly states."),
   level: z.enum(LEVEL_OPTIONS.filter(Boolean) as unknown as [string, ...string[]]).optional(),
   languages: z.array(z.string().regex(/^[a-z]{2}$/)).max(6).optional().describe("ISO 639-1 codes of the teaching languages, e.g. ['en', 'de']."),
-  image_url: z.string().max(1000).optional().describe("Direct link to the event's flyer or photo, if it has one. Never a portrait found elsewhere."),
-  teacher_slugs: z.array(z.string().max(200)).max(30).optional().describe("Slugs from search_teachers (e.g. 'charlie-morrissey') for teachers already listed. Teachers not listed go in notes, by name."),
+  image_url: z.string().max(1000).optional().describe("Direct link to the event's own flyer or photo from its page. Never a portrait found elsewhere. Required unless no_image_reason is given."),
+  no_image_reason: z.string().max(300).optional().describe("Why there is no image_url, e.g. 'the page has no flyer or photo'. The server then tries the page's own preview image."),
+  no_registration_reason: z.string().max(300).optional().describe("Why links has no registration link, e.g. 'registration opens in March', 'register by email', 'the event page is the registration page'."),
+  teacher_slugs: z.array(z.string().max(200)).max(30).optional().describe("Slugs from search_teachers (e.g. 'charlie-morrissey') for teachers already listed."),
+  organizer_slugs: z.array(z.string().max(200)).max(10).optional().describe("Slugs from search_teachers for listed people the event names as its organizers."),
+  unlisted_people: z
+    .array(
+      z.object({
+        name: z.string().min(2).max(120).describe("Full name of one person. Never a group, studio or collective."),
+        role: z.enum(["teacher", "musician", "facilitator", "guest", "organizer"]),
+        website: z.string().max(500).optional().describe("Their own website, only if the event page links it."),
+        bio: z.string().max(3000).optional().describe("Their bio text copied from the event page, if it has one. Never written or summarized by you."),
+      }),
+    )
+    .max(30)
+    .optional()
+    .describe("People the event names who are not listed yet (search_teachers found nothing). An editor creates their profiles."),
   notes: z.string().max(3000).optional().describe("For the reviewer: anything uncertain, teachers not yet listed, why you think it is not a duplicate."),
   idempotency_key: z.string().min(8).max(100).describe("A unique id you generate per event, e.g. a UUID. Send the same key again if you retry, so the event is not saved twice."),
   confirm_not_duplicate: z.boolean().optional().describe("Set true only after submit_event reported possible duplicates and you checked they are different events."),
@@ -89,6 +108,7 @@ function toFormData(
   extraLinks: Array<{ type: string; url: string }>,
   venueId: string | null,
   teacherIds: string[],
+  organizerIds: string[],
 ): OrganizerEventFormData {
   const online = input.format === "online";
   return {
@@ -121,10 +141,38 @@ function toFormData(
     priceNotes: input.price_notes ?? "",
     linkItems: [{ type: guessLinkType(sourceUrl), url: sourceUrl }, ...extraLinks],
     teachers: teacherIds.map((id) => ({ profileId: id, name: "", role: "teacher" })),
+    organizers: organizerIds.map((id) => ({ profileId: id, name: "", role: "lead" })),
   };
 }
 
+// Title and description rules the server can check without refusing good titles (the rest, like
+// "no padding" or capitalization, is judgment and stays in the guide: "Au bout du monde: Summer
+// Contact Improvisation Workshop 2026" is a correct title, and some brands are all caps).
+// Returns the first problem as a sentence the assistant can act on.
+function styleProblem(title: string, description: string): string | null {
+  if (/[\u2013\u2014]/.test(title) || /\s-\s/.test(title)) return "Title: no dashes as separators. Keep the event's name, e.g. 'Brand with Teacher'.";
+  if (/\p{Extended_Pictographic}/u.test(title)) return "Title: no emoji.";
+  if (/\b(19|20)\d\d-\d\d-\d\d\b|\b\d{1,2}\.\d{1,2}\.(\d{2,4})?\b/.test(title)) return "Title: no dates in the title; dates have their own fields.";
+  if (/\u2014/.test(description)) return "Description: no em dashes. Use a comma, colon or semicolon.";
+  if (/\+?\d[\d ()-]{8,}\d/.test(description) || /[\w.+-]+@[\w-]+\.[\w.]+/.test(description)) {
+    return "Description: no phone numbers or email addresses.";
+  }
+  return null;
+}
+
 export function registerSubmitTools(server: McpServer) {
+  server.registerTool(
+    "get_submission_guide",
+    {
+      title: "Get the event submission guide",
+      description:
+        "The rules for sending an event with submit_event: workflow, structure, type, title and description style, practices, prices, links, image, people and places. Call it once before the first submit_event of a conversation and follow it; submit_event needs the guide_version it returns.",
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async () => json({ guideVersion: GUIDE_VERSION, guide: SUBMISSION_GUIDE }),
+  );
+
   server.registerTool(
     "check_listed",
     {
@@ -155,13 +203,16 @@ export function registerSubmitTools(server: McpServer) {
     {
       title: "Send an event for review",
       description:
-        "Send a Contact Improvisation event (or a related practice) to CI Treasure Hunt for review. It is not published right away: a person checks every submission first. Needs the person to be signed in to citreasurehunt.com; the first call asks them to. Before calling, use check_listed, and search_venues / search_teachers to pass the slugs of places and teachers that are already listed. Only send facts the source states, descriptions in English, prices only if published. Use notes for anything uncertain. Refuses likely duplicates unless confirm_not_duplicate is true.",
+        "Send a Contact Improvisation event (or a related practice) to CI Treasure Hunt for review. It is not published right away: a person checks every submission first. Needs the person to be signed in to citreasurehunt.com; the first call asks them to. Call get_submission_guide first and follow it (guide_version is required). Before calling, use check_listed, and search_venues / search_teachers to pass the slugs of places and people that are already listed; unlisted people go in unlisted_people. Use notes for anything uncertain. Refuses likely duplicates unless confirm_not_duplicate is true.",
       inputSchema: submitInput,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async (input, ctx) => {
       const user = mcpUser(ctx.http?.authInfo);
       if (!user) return toolError("Not signed in. Sign in to CI Treasure Hunt and try again.");
+      if (input.guide_version !== GUIDE_VERSION) {
+        return toolError(`Call get_submission_guide first and follow it, then send guide_version "${GUIDE_VERSION}". The rules may have changed since your copy.`);
+      }
       const admin = createAdminClient();
 
       // A retry of a call that was already saved returns the first result.
@@ -201,6 +252,15 @@ export function registerSubmitTools(server: McpServer) {
         if (!url) return toolError(`Link is not a public http(s) URL: ${link.url.slice(0, 100)}`);
         if (url !== sourceUrl) extraLinks.push({ type: link.type, url });
       }
+      const style = styleProblem(input.title, input.description ?? "");
+      if (style) return toolError(style);
+      if (!input.image_url && !input.no_image_reason?.trim()) {
+        return toolError("Add image_url (the event's own flyer or photo from its page), or no_image_reason if it has none.");
+      }
+      const hasRegistration = guessLinkType(sourceUrl) === "registration" || extraLinks.some((l) => l.type === "registration");
+      if (!hasRegistration && !input.no_registration_reason?.trim()) {
+        return toolError("Add the registration link (links, type registration), or no_registration_reason if none is published.");
+      }
       if (input.format === "in_person" && (!input.city?.trim() || !input.country?.trim()) && !input.venue_slug) {
         return toolError("In-person events need city and country (or a venue_slug from search_venues).");
       }
@@ -223,11 +283,26 @@ export function registerSubmitTools(server: McpServer) {
         if (profile) teacherIds.push(profile.id);
         else unknownTeachers.push(slug);
       }
+      const organizerIds: string[] = [];
+      for (const slug of [...new Set((input.organizer_slugs ?? []).map((t) => t.trim().toLowerCase()))]) {
+        const profile = await getTeacherBySlug(slug);
+        if (profile) organizerIds.push(profile.id);
+        else unknownTeachers.push(slug);
+      }
       if (unknownTeachers.length) {
-        return toolError(`Unknown teacher slugs: ${unknownTeachers.join(", ")}. Use slugs from search_teachers; put teachers who are not listed in notes, by name.`);
+        return toolError(`Unknown slugs: ${unknownTeachers.join(", ")}. Use slugs from search_teachers; put people who are not listed in unlisted_people.`);
       }
 
-      const data = toFormData(input, sourceUrl, extraLinks, venueId, teacherIds);
+      const data = toFormData(input, sourceUrl, extraLinks, venueId, teacherIds, organizerIds);
+      // No image sent: the event page's own preview image, rehosted like any other (insertSubmittedEvent).
+      let imageSource: "sent" | "page_preview" | "none" = data.imageUrl ? "sent" : "none";
+      if (!data.imageUrl) {
+        const preview = await findPageImage(sourceUrl);
+        if (preview) {
+          data.imageUrl = preview;
+          imageSource = "page_preview";
+        }
+      }
       const validationError = validateOrganizerEvent(data, { enforceMinDuration: true, optionalSingleDayTime: true });
       if (validationError) return toolError(validationError);
 
@@ -266,6 +341,17 @@ export function registerSubmitTools(server: McpServer) {
         pasted_text: input.notes?.trim() || null,
         claimed_at: new Date().toISOString(),
         idempotency_key: input.idempotency_key,
+        agent_details: {
+          guideVersion: GUIDE_VERSION,
+          imageSource,
+          noImageReason: input.no_image_reason?.trim() || undefined,
+          noRegistrationReason: input.no_registration_reason?.trim() || undefined,
+          unlistedPeople: input.unlisted_people?.length ? input.unlisted_people : undefined,
+          unlistedVenue:
+            !venueId && input.venue_name?.trim()
+              ? { name: input.venue_name.trim(), address: input.venue_address?.trim() || undefined, website: input.venue_website?.trim() || undefined }
+              : undefined,
+        },
       });
       if (submissionError) console.error("[mcp] event_submissions insert failed:", submissionError.message);
 
@@ -274,6 +360,7 @@ export function registerSubmitTools(server: McpServer) {
         id: result.slug.split("-")[0],
         title: result.title,
         message: "Saved for review. It appears on citreasurehunt.com once a person has checked it; it is not public yet.",
+        image: imageSource === "page_preview" ? "Took the event page's preview image." : imageSource === "none" ? "No image found; the reviewer will look for one." : undefined,
         warning: result.warning,
       });
     },

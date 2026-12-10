@@ -114,6 +114,16 @@ export type PendingSubmission = {
   // I-141 B0: sent through the MCP connector (events.source = 'agent'); pastedText is then the
   // assistant's notes for the reviewer.
   viaAssistant: boolean;
+  // I-141 B0: what the assistant could not link itself (event_submissions.agent_details).
+  agentDetails: AgentDetails | null;
+};
+
+export type AgentDetails = {
+  imageSource?: "sent" | "page_preview" | "none";
+  noImageReason?: string;
+  noRegistrationReason?: string;
+  unlistedPeople?: Array<{ name: string; role: string; website?: string; bio?: string }>;
+  unlistedVenue?: { name: string; address?: string; website?: string };
 };
 
 export async function getPendingEvents(): Promise<PendingEvent[]> {
@@ -132,7 +142,7 @@ export async function getPendingEvents(): Promise<PendingEvent[]> {
   const { data: submissionRows } = ids.length
     ? await admin
         .from("event_submissions")
-        .select("event_id, roles, user_id, email, source_url, pasted_text")
+        .select("event_id, roles, user_id, email, source_url, pasted_text, agent_details")
         .in("event_id", ids)
     : { data: [] };
   const submissions = new Map(
@@ -145,6 +155,7 @@ export async function getPendingEvents(): Promise<PendingEvent[]> {
         sourceUrl: (r.source_url as string) ?? null,
         pastedText: (r.pasted_text as string) ?? null,
         viaAssistant: false,
+        agentDetails: (r.agent_details as AgentDetails | null) ?? null,
       } satisfies PendingSubmission,
     ]),
   );

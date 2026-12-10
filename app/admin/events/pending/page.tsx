@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { requireAdminUser } from "@/lib/admin-auth";
 
-import { getPendingEvents, type PendingEvent, type PendingSubmission } from "./actions";
+import { getPendingEvents, type AgentDetails, type PendingEvent, type PendingSubmission } from "./actions";
 import { EventReviewActions } from "./review-actions";
 
 // A single pending event, or (I-171) all pending dates of one series, reviewed together.
@@ -155,10 +155,45 @@ function SubmissionInfo({ submission }: { submission: PendingSubmission | null }
           </a>
         </p>
       ) : null}
+      {submission.agentDetails ? <AgentDetailsInfo details={submission.agentDetails} /> : null}
       {submission.pastedText ? (
         <details>
           <summary className="cursor-pointer text-(--color-pine)">{submission.viaAssistant ? "Assistant's notes" : "Pasted text"}</summary>
           <p className="mt-1 whitespace-pre-wrap rounded-lg bg-(--color-mist) p-2 text-xs text-slate-700">{submission.pastedText}</p>
+        </details>
+      ) : null}
+    </div>
+  );
+}
+
+// I-141 B0: the parts an assistant could not link itself. /reviewagent creates these profiles and
+// the venue through the normal rules; shown here so a review in the browser sees them too.
+function AgentDetailsInfo({ details }: { details: AgentDetails }) {
+  const people = details.unlistedPeople ?? [];
+  return (
+    <div className="space-y-1">
+      {details.imageSource === "page_preview" ? <p>Image: taken from the page&apos;s preview image, check it.</p> : null}
+      {details.imageSource === "none" ? <p>Image: none found{details.noImageReason ? ` (${details.noImageReason})` : ""}.</p> : null}
+      {details.noRegistrationReason ? <p>No registration link: {details.noRegistrationReason}</p> : null}
+      {details.unlistedVenue ? (
+        <p>
+          Venue not listed: {details.unlistedVenue.name}
+          {details.unlistedVenue.address ? `, ${details.unlistedVenue.address}` : ""}
+          {details.unlistedVenue.website ? ` (${details.unlistedVenue.website})` : ""}
+        </p>
+      ) : null}
+      {people.length ? (
+        <details>
+          <summary className="cursor-pointer text-(--color-pine)">Not listed yet: {people.map((p) => `${p.name} (${p.role})`).join(", ")}</summary>
+          <ul className="mt-1 space-y-2 rounded-lg bg-(--color-mist) p-2 text-xs text-slate-700">
+            {people.map((p) => (
+              <li key={p.name}>
+                <strong>{p.name}</strong>, {p.role}
+                {p.website ? ` · ${p.website}` : ""}
+                {p.bio ? <p className="mt-1 whitespace-pre-wrap">{p.bio}</p> : <p className="mt-1 italic">No bio on the event page.</p>}
+              </li>
+            ))}
+          </ul>
         </details>
       ) : null}
     </div>

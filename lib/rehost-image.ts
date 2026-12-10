@@ -167,6 +167,7 @@ export async function assertPublicUrl(rawUrl: string): Promise<{ error: string }
 // "Could not fetch image URL", losing the diagnostic that actually tells an admin what happened.
 async function fetchFollowingSafeRedirects(
   startUrl: string,
+  accept = "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
 ): Promise<{ response: Response } | { error: string }> {
   // ONE deadline for the whole chain, created outside the loop. Creating the signal per hop would
   // give a malicious chain MAX_REDIRECTS + 1 full timeouts (60s) and hold a serverless function
@@ -195,7 +196,7 @@ async function fetchFollowingSafeRedirects(
         headers: {
           "User-Agent":
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-          Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+          Accept: accept,
         },
       });
     } catch {
@@ -222,6 +223,61 @@ async function fetchFollowingSafeRedirects(
   }
 
   return { error: "Too many redirects" };
+}
+
+// I-141 B0: the image an event page itself offers for link previews (og:image, else
+// twitter:image), for submissions that came without one. Same SSRF-guarded fetch as the image
+// itself; reads the HTML only up to </head>, where these tags live, and never more than 2 MB
+// (Wix pages carry ~530 KB of inline CSS before their og:image, found 2026-12-10). Returns null on
+// any failure: a missing image is reported to the reviewer, never an error.
+const MAX_PAGE_BYTES = 2 * 1024 * 1024;
+
+export async function findPageImage(pageUrl: string): Promise<string | null> {
+  const result = await fetchFollowingSafeRedirects(pageUrl, "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5");
+  if ("error" in result) return null;
+  const { response } = result;
+  if (!response.ok || !(response.headers.get("content-type") ?? "").includes("html") || !response.body) {
+    await response.body?.cancel().catch(() => {});
+    return null;
+  }
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (size < MAX_PAGE_BYTES) {
+      const { done, value } = await reader.read();
+      if (done || !value) break;
+      chunks.push(value);
+      size += value.length;
+      // A chunk boundary can split the tag; looking at the last chunk plus a little of the one
+      // before covers that.
+      const tail = Buffer.from(value).toString("latin1");
+      if (tail.includes("</head>") || (chunks.length > 1 && Buffer.from(chunks[chunks.length - 2].slice(-8)).toString("latin1").concat(tail.slice(0, 8)).includes("</head>"))) break;
+    }
+  } catch {
+    return null;
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+  const html = Buffer.concat(chunks).toString("utf8");
+  const tag = (name: string) => {
+    // name is one of the fixed tag names below; none contains a regex special character.
+    const attr = new RegExp(String.raw`(?:property|name)\s*=\s*["']` + name + `["']`, "i");
+    for (const m of html.matchAll(/<meta\b[^>]*>/gi)) {
+      if (!attr.test(m[0])) continue;
+      const content = /content\s*=\s*["']([^"']+)["']/i.exec(m[0])?.[1];
+      if (content) return content;
+    }
+    return null;
+  };
+  const found = tag("og:image") ?? tag("og:image:url") ?? tag("twitter:image");
+  if (!found) return null;
+  try {
+    const url = new URL(found.replace(/&amp;/g, "&"), response.url || pageUrl);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
