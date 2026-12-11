@@ -1,4 +1,5 @@
 import { createClient as createStaticClient } from "@/lib/supabase/static";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { getVenueCountries } from "@/lib/venues";
 import { getCommunityCountries } from "@/lib/communities";
 import { getListedPeople } from "@/lib/teachers";
@@ -39,7 +40,10 @@ export async function getSiteStats(): Promise<SiteStats> {
       // (past) are both real, publicly-visible events; draft/rejected are not. Matches the
       // sitemap's hide=false filter, but deliberately includes archived where the sitemap
       // (an SEO decision, not a data-quality one) does not.
-      supabase.from("events").select("country").in("status", ["published", "archived"]).eq("hide", false),
+      // Paged: past the API's 1000-row cap, which held this count at 1000 (I-150, 2026-12-11).
+      fetchAllRows((from, to) =>
+        supabase.from("events").select("country").in("status", ["published", "archived"]).eq("hide", false).order("id").range(from, to),
+      ),
       // The same function /teachers lists from, so the count and the list can never disagree.
       //
       // This used to be its own count query filtered on show_in_list, under a comment claiming it

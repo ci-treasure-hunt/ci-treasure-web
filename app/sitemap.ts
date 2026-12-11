@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { SITE_URL } from "@/lib/site";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { getAllCountrySummaries } from "@/lib/country-pages";
 import { EVENT_TYPE_PAGES } from "@/lib/event-type-pages";
 import { getAllGuides } from "@/lib/guides";
@@ -74,23 +75,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // already crawls these pages, and a stable lastModified on a page that no longer changes
       // is the strongest available signal to stop re-crawling it. Listing them also keeps the
       // rankings past editions have accumulated, which real queries land on.
-      supabase
-        .from("events")
-        .select("short_id, title, updated_at, status")
-        .in("status", ["published", "archived"])
-        .eq("hide", false),
-      supabase
-        .from("venues")
-        .select("slug, updated_at")
-        .eq("visibility", "public"),
-      supabase
-        .from("profiles")
-        .select("slug, updated_at")
-        .eq("visibility", "public"),
-      supabase
-        .from("communities")
-        .select("slug, updated_at")
-        .is("deleted_at", null),
+      // fetchAllRows: each of these can pass the API's 1000-row cap, which cut events and
+      // profiles off silently until 2026-12-11 (I-150).
+      fetchAllRows((from, to) =>
+        supabase
+          .from("events")
+          .select("short_id, title, updated_at, status")
+          .in("status", ["published", "archived"])
+          .eq("hide", false)
+          .order("id")
+          .range(from, to),
+      ),
+      fetchAllRows((from, to) =>
+        supabase.from("venues").select("slug, updated_at").eq("visibility", "public").order("id").range(from, to),
+      ),
+      fetchAllRows((from, to) =>
+        supabase.from("profiles").select("slug, updated_at").eq("visibility", "public").order("id").range(from, to),
+      ),
+      fetchAllRows((from, to) =>
+        supabase.from("communities").select("slug, updated_at").is("deleted_at", null).order("id").range(from, to),
+      ),
       // I-132 Step 2: a country only shows up here once it has a reviewed row in
       // country_summaries — same gate getCountryPageData() itself enforces, so a country never
       // appears in the sitemap before it has a real page to match.

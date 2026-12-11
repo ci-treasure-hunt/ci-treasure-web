@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, SNAPSHOT_REVALIDATE_SECONDS } from "@/lib/cache-tags";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createStaticClient } from "@/lib/supabase/static";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { type SupabaseEventRow, mapEventRow } from "./events";
 import { type EventListItem, isUpcomingListing } from "./event-display";
 import { getContinent, getContinentCountries } from "./entity-continents";
@@ -163,18 +164,38 @@ const loadListedPeople = unstable_cache(
     const supabase = createStaticClient();
 
     const [profileRes, teacherLinkRes, organizerLinkRes] = await Promise.all([
-      supabase
-        .from("profiles")
-        .select("id, slug, name, city, country, bio, discipline, is_nomadic, is_teacher, is_organizer, is_musician, image_url, image_status, website, instagram, facebook, user_id")
-        .eq("visibility", "public")
-        .limit(5000),
+      // Paged: the API cuts every response at 1000 rows and ignored the .limit(5000) /
+      // .limit(20000) these used to carry, so until 2026-12-11 the directory was built from 1000
+      // of 1101 profiles and 1000 of 1787 / 1575 credits (I-150).
+      fetchAllRows((from, to) =>
+        supabase
+          .from("profiles")
+          .select("id, slug, name, city, country, bio, discipline, is_nomadic, is_teacher, is_organizer, is_musician, image_url, image_status, website, instagram, facebook, user_id")
+          .eq("visibility", "public")
+          .order("id")
+          .range(from, to),
+      ),
       // published AND archived: an event is archived when it ends, not deleted (past events stay
       // online as an evergreen record). Filtering to published alone dropped 178 people whose
       // events have simply finished, which is exactly the audience a teacher directory is for.
       // role is fetched (not just teacher_id) so deriveRoles can tell a teaching credit from a
       // musician one, same distinction the detail page has made since I-115.
-      supabase.from("event_teachers").select("teacher_id, role, events!inner(status, format)").in("events.status", LISTED_EVENT_STATUSES).limit(20000),
-      supabase.from("event_organizers").select("organizer_id, events!inner(status, format)").in("events.status", LISTED_EVENT_STATUSES).limit(20000),
+      fetchAllRows((from, to) =>
+        supabase
+          .from("event_teachers")
+          .select("teacher_id, role, events!inner(status, format)")
+          .in("events.status", LISTED_EVENT_STATUSES)
+          .order("id")
+          .range(from, to),
+      ),
+      fetchAllRows((from, to) =>
+        supabase
+          .from("event_organizers")
+          .select("organizer_id, events!inner(status, format)")
+          .in("events.status", LISTED_EVENT_STATUSES)
+          .order("id")
+          .range(from, to),
+      ),
     ]);
 
     if (profileRes.error) throw new Error(profileRes.error.message);
@@ -476,15 +497,17 @@ export type TeacherRingItem = RingEntity & { city: string | null; imageUrl: stri
 async function fetchTeacherRingPool(countryIsos: string[] | null): Promise<TeacherRingItem[]> {
   if (!hasSupabaseEnv()) return [];
   const supabase = createStaticClient();
-  let query = supabase
-    .from("profiles")
-    .select("slug, name, city, image_url, image_status")
-    .eq("is_teacher", true)
-    .eq("visibility", "public");
-  if (countryIsos) query = query.in("country", countryIsos);
-
-  const { data, error } = await query;
-  if (error || !data) return [];
+  // Paged: the global tier is close to the API's 1000-row cap (896 teachers, 2026-12-11).
+  const { data, error } = await fetchAllRows((from, to) => {
+    let query = supabase
+      .from("profiles")
+      .select("slug, name, city, image_url, image_status")
+      .eq("is_teacher", true)
+      .eq("visibility", "public");
+    if (countryIsos) query = query.in("country", countryIsos);
+    return query.order("id").range(from, to);
+  });
+  if (error) return [];
   return data.map((row) => ({
     slug: row.slug,
     name: row.name,
@@ -527,13 +550,11 @@ export async function getAllPublicTeacherSlugs(): Promise<string[]> {
     return [];
   }
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("slug")
-    .eq("is_teacher", true)
-    .eq("visibility", "public");
+  const { data, error } = await fetchAllRows((from, to) =>
+    supabase.from("profiles").select("slug").eq("is_teacher", true).eq("visibility", "public").order("id").range(from, to),
+  );
 
-  if (error || !data) {
+  if (error) {
     return [];
   }
 

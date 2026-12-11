@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, DETAIL_REVALIDATE_SECONDS, SNAPSHOT_REVALIDATE_SECONDS, eventTag } from "@/lib/cache-tags";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createStaticClient } from "@/lib/supabase/static";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { safeExternalUrl } from "@/lib/url-safety";
 import { getEntityEmail } from "@/lib/entity-email";
@@ -439,16 +440,19 @@ export async function getUpcomingEvents(today: string): Promise<{ events: EventL
 const loadPublicEventsInRange = unstable_cache(
   async (from: string, to: string | null): Promise<Array<EventListItem & { isPast: boolean }>> => {
     const supabase = createStaticClient();
-    let query = supabase
-      .from("events")
-      .select(`${EVENT_LIST_COLUMNS}, status`)
-      .in("status", ["published", "archived"])
-      .eq("hide", false)
-      .gte("end_date", from)
-      .order("start_date", { ascending: true });
-    if (to) query = query.lte("start_date", to);
-
-    const { data, error } = await query;
+    // Paged: a wide window (a year back already matches 1040 rows) passes the API's 1000-row cap.
+    const { data, error } = await fetchAllRows((rangeFrom, rangeTo) => {
+      let query = supabase
+        .from("events")
+        .select(`${EVENT_LIST_COLUMNS}, status`)
+        .in("status", ["published", "archived"])
+        .eq("hide", false)
+        .gte("end_date", from)
+        .order("start_date", { ascending: true })
+        .order("id");
+      if (to) query = query.lte("start_date", to);
+      return query.range(rangeFrom, rangeTo);
+    });
     if (error) throw new Error(error.message);
     return ((data ?? []) as unknown as Array<SupabaseEventRow & { status: string }>).map((row) => ({
       ...mapEventRow(row),
@@ -896,7 +900,10 @@ export async function getKnownDisciplines(): Promise<string[]> {
     // gating, and events_select_public RLS already restricts this to public
     // (hide=false, status published/archived) rows — same condition, no bypass needed.
     const supabase = await createClient();
-    const { data } = await supabase.from("events").select("discipline").not("discipline", "is", null);
+    // Paged: over the API's 1000-row cap since 2026-12 (I-150).
+    const { data } = await fetchAllRows((from, to) =>
+      supabase.from("events").select("discipline").not("discipline", "is", null).order("id").range(from, to),
+    );
     const all = new Set<string>(["contact_improvisation"]);
     for (const row of data ?? []) {
       for (const d of (row.discipline as string[] | null) ?? []) all.add(d);
