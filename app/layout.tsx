@@ -65,7 +65,9 @@ export const metadata: Metadata = {
   openGraph: {
     title: "CI Treasure Hunt",
     description: "A living map of contact improvisation events, communities, teachers & venues worldwide.",
-    url: SITE_URL,
+    // No `url` here on purpose: every page without its own openGraph block inherited it, so
+    // /events/new, /venues/new and /newsletter all declared themselves the homepage in shares
+    // (Ahrefs "OG URL not matching canonical", I-150, 2026-12). Pages that matter set their own.
     siteName: "CI Treasure Hunt",
     locale: "en_US",
     type: "website",
