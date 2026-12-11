@@ -172,7 +172,12 @@ export default function robots(): MetadataRoute.Robots {
         // Trailing slashes removed from /admin and /dashboard as well. "/dashboard/" never matched
         // the URL /dashboard, which is why Facebook fetched that one happily while /events/new
         // came back 403; the pair of results is what identified the bug.
-        disallow: ["/admin", "/dashboard", "/events/*/edit", "/api/"],
+        //
+        // /support (2026-12-10): a click counter that 302s to Buy Me a Coffee (I-173), linked from
+        // the footer of every page. Crawled, it was a sitewide "links to redirect" in the
+        // 2026-12-07 Ahrefs audit (I-150) and every crawler fetch logged a fake footer click in
+        // support_clicks.
+        disallow: ["/admin", "/dashboard", "/events/*/edit", "/api/", "/support"],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
