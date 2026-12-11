@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.citreasurehunt/directory",
   "title": "CI Treasure Hunt",
-  "description": "Contact Improvisation events, teachers, venues and communities worldwide. Read-only.",
-  "version": "1.0.0",
+  "description": "Contact Improvisation events, teachers, venues and communities worldwide. Sign in to add events.",
+  "version": "1.4.0",
   "websiteUrl": "https://citreasurehunt.com/agents",
   "repository": {
     "url": "https://github.com/ci-treasure-hunt/ci-treasure-web",
