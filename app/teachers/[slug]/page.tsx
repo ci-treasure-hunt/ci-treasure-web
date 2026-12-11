@@ -431,11 +431,14 @@ function ClaimCta({ teacher }: { teacher: { id: string; user_id: string | null; 
   if (teacher.claim_pending_user_id) {
     return <p className="ml-auto text-sm text-slate-500">Claim pending review</p>;
   }
-  const next = `/dashboard/claim?profile=${teacher.id}`;
+  // Straight to /dashboard/claim, not /auth?next=..., same as the event claim CTAs: the proxy
+  // sends a signed-out visitor to /auth with this next anyway, but a direct /auth link gave
+  // crawlers one noindex sign-in URL per unclaimed profile (973 in the 2026-12-07 Ahrefs crawl,
+  // I-150), while /dashboard is disallowed in robots.ts.
   return (
     <div className="ml-auto flex flex-wrap justify-end gap-2">
       <Link
-        href={`/auth?next=${encodeURIComponent(next)}`}
+        href={`/dashboard/claim?profile=${teacher.id}`}
         className="rounded-full bg-(--color-pine) px-4 py-1.5 text-sm font-semibold text-white transition hover:opacity-90"
       >
         This is me
