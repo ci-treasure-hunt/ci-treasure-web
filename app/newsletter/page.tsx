@@ -1,12 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllIssues, issueLabel } from "@/lib/newsletter-issues";
+import { SITE_OG_IMAGE, SITE_URL } from "@/lib/site";
 import { NewsletterForm } from "./newsletter-form";
 
+const DESCRIPTION =
+  "Occasional updates on new Contact Improvisation events and news from the CI world, delivered straight to your inbox. Free to subscribe, unsubscribe any time.";
+
+// Own canonical and og:url: without them the page inherited the layout's og:url (the homepage),
+// so a shared /newsletter link previewed as the homepage (Ahrefs "OG URL not matching canonical",
+// 2026-12-07, I-150).
 export const metadata: Metadata = {
   title: "Newsletter — CI Treasure Hunt",
-  description:
-    "Occasional updates on new Contact Improvisation events and news from the CI world, delivered straight to your inbox. Free to subscribe, unsubscribe any time.",
+  description: DESCRIPTION,
+  alternates: { canonical: `${SITE_URL}/newsletter` },
+  openGraph: {
+    title: "Newsletter",
+    description: DESCRIPTION,
+    url: `${SITE_URL}/newsletter`,
+    type: "website",
+    images: [SITE_OG_IMAGE],
+  },
 };
 
 export default async function NewsletterPage() {
