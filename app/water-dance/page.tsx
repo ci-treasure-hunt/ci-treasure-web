@@ -17,7 +17,7 @@ import { SITE_URL, SITE_OG_IMAGE } from "@/lib/site";
 const PATH = "/water-dance";
 const TITLE = "Water Dance & Aquatic Movement Events Worldwide";
 const DESCRIPTION =
-  "Water dance, aquatic bodywork and Contact Improvisation in water: retreats, festivals and workshops worldwide, in lakes, lagoons, pools and the sea. Updated daily.";
+  "Water dance, aquatic bodywork and Contact Improvisation in water: retreats, festivals and workshops worldwide, in lakes, lagoons, pools and the sea.";
 
 export const metadata: Metadata = {
   title: TITLE,

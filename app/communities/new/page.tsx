@@ -5,7 +5,7 @@ import { CommunitySubmitForm } from "./community-submit-form";
 export const metadata: Metadata = {
   title: "Add a community — CI Treasure Hunt",
   description:
-    "Add a Contact Improvisation community, jam series, festival or collective to the CI Treasure Hunt directory. No account needed; every submission is reviewed by hand.",
+    "Add a Contact Improvisation community, jam series, festival or collective to the directory. No account needed; every submission is reviewed by hand.",
 };
 
 export default function NewCommunityPage() {

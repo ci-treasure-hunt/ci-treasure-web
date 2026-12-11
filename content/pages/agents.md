@@ -1,7 +1,7 @@
 ---
 slug: agents
 title: Use CI Treasure Hunt from your AI assistant
-description: Connect Claude, ChatGPT, Grok, Gemini or any MCP-capable AI agent to CI Treasure Hunt to ask about contact improvisation events, teachers, venues and communities, and to send in new events.
+description: Ask Claude, ChatGPT, Grok, Gemini or any MCP-capable AI agent about Contact Improvisation events, teachers, venues and communities, and send in new events.
 keywords: contact improvisation mcp server, ci treasure hunt ai assistant, contact improvisation events chatgpt, claude connector contact improvisation
 ogImage: /opengraph-image.jpg
 ---
