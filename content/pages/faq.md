@@ -60,9 +60,9 @@ someone on another continent.
 
 ---
 
-# Frequently asked questions
+## Frequently asked questions
 
-## Using the site
+### Using the site
 
 **Do I need an account?**
 No. Browsing events, communities, venues and teacher profiles needs no account and no sign-in. An
@@ -105,7 +105,7 @@ and [a quick email](mailto:hello@citreasurehunt.com) gets it fixed here.
 Not yet. Everything is written in English because the audience is international. Dates, places and
 prices are readable without much English. Dancers are of course invited to have their browser translate the website into their favorite or local language.
 
-## Signing in and profiles
+### Signing in and profiles
 
 **How do I sign in? I never set a password.**
 There is no password. You enter your email address on the [sign-in page](/auth) and we email you a
@@ -157,7 +157,7 @@ you when it is done. Emailing
 [hello@citreasurehunt.com](mailto:hello@citreasurehunt.com) works just as well. No justification
 needed either way.
 
-## For organizers
+### For organizers
 
 **How do I get my event listed?**
 Two ways. Submit it yourself at [citreasurehunt.com/events/new](/events/new) after signing in, or
@@ -240,7 +240,7 @@ There is no paid placement on the site today. Ordering is by date, not by who as
 changes, paid placement will be visibly marked as paid. See [About](/about) for the full version of
 that answer.
 
-## Data and corrections
+### Data and corrections
 
 **Where does your event data come from?**
 Mostly from the organizer's own public announcement: their website, their festival page, their

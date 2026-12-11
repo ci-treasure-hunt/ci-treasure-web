@@ -74,17 +74,18 @@ export async function getFaqEntries(): Promise<FaqEntry[]> {
   const raw = await readContentFile("faq");
   const { content } = matter(raw);
 
-  const faqSection = content.split(/^# Frequently asked questions$/m)[1];
+  // An h2 since 2026-12-11 (the page had two h1s, Ahrefs I-150); its categories are h3s.
+  const faqSection = content.split(/^## Frequently asked questions$/m)[1];
   if (!faqSection) return [];
 
-  // Strip the trailing "---" section rule and HTML build-notes comment, and the "## Category"
+  // Strip the trailing "---" section rule and HTML build-notes comment, and the "### Category"
   // subheadings, then split into **Question** / answer-paragraph pairs.
   const body = faqSection.split(/^---$/m)[0];
   const entries: FaqEntry[] = [];
   const blocks = body.split(/\n\*\*(.+?)\*\*\n/).slice(1);
   for (let i = 0; i < blocks.length; i += 2) {
     const question = blocks[i].trim();
-    const answer = stripMarkdown((blocks[i + 1] ?? "").split(/\n##\s/)[0]);
+    const answer = stripMarkdown((blocks[i + 1] ?? "").split(/\n#{2,3}\s/)[0]);
     if (question && answer) entries.push({ question, answer });
   }
   return entries;
