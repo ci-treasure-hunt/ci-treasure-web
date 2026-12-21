@@ -1,3 +1,4 @@
+import { disciplineLabel } from "@/lib/event-display";
 import Link from "next/link";
 
 import { requireAdminUser } from "@/lib/admin-auth";
@@ -45,9 +46,9 @@ export default async function AdminPendingCommunitiesPage() {
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
-                {c.focus.length || c.languages.length ? (
+                {c.discipline.length || c.focus.length || c.languages.length ? (
                   <p className="text-slate-500">
-                    {[c.focus.join(", "), c.languages.join(", ")].filter(Boolean).join(" · ")}
+                    {[c.discipline.map(disciplineLabel).join(", "), c.focus.join(", "), c.languages.join(", ")].filter(Boolean).join(" · ")}
                   </p>
                 ) : null}
                 {c.description ? <p className="whitespace-pre-line text-slate-700">{c.description}</p> : null}

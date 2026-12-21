@@ -81,6 +81,9 @@ jobs:
       #
       # event-availability.check.ts (I-199): which sold-out badge shows, how a recurring series with one
       # full date collapses, and that new or copied dates never inherit the status.
+      #
+      # community-practices.check.ts (I-197): community practice tags stay inside the vocabulary and
+      # are never empty (CI default).
       - name: Unit checks
         run: |
           npx --yes tsx tests/unit/url-safety.check.ts
@@ -96,3 +99,4 @@ jobs:
           npx --yes tsx tests/unit/listed-match.check.ts
           npx --yes tsx tests/unit/community-credits.check.ts
           npx --yes tsx tests/unit/event-availability.check.ts
+          npx --yes tsx tests/unit/community-practices.check.ts

@@ -23,6 +23,7 @@ import { setEntityPhoneContacts } from "@/lib/entity-phone-contacts";
 import { phoneContactsErrorMessage, resolvePhoneContacts } from "@/lib/phone-contacts";
 import { geocodeAddress } from "@/lib/geocode";
 import { slugify } from "@/lib/slug";
+import { sanitizeCommunityPractices } from "@/lib/practices";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { removeImageIfUnused } from "@/lib/upload-action";
 
@@ -191,6 +192,12 @@ export async function saveCommunity(
   }
   const { region, continent } = deriveCommunityLocation(worldwide ? null : country, orNull(payload.region));
 
+  // I-197: keep any curated-only tag the row already has (set in SQL), on top of the self-select list.
+  const { data: storedPractices } = id
+    ? await supabase.from("communities").select("discipline").eq("id", id).maybeSingle()
+    : { data: null };
+  const discipline = sanitizeCommunityPractices(payload.discipline, storedPractices?.discipline ?? []);
+
   // ---- Row -------------------------------------------------------------------------------------
   const row = {
     name,
@@ -198,6 +205,7 @@ export async function saveCommunity(
     status,
     activity_level: activityLevel || null,
     focus: (payload.focus ?? []).filter((f) => (FOCUS_OPTIONS as readonly string[]).includes(f)),
+    discipline,
     languages: parseLanguages(str(payload.languages)),
     description: orNull(payload.description),
     city,

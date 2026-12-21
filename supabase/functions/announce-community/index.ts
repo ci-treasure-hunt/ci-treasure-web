@@ -42,6 +42,7 @@ const PLATFORM_LABEL: Record<string, string> = {
 
 type Community = {
   id: string
+  discipline: string[] | null
   slug: string
   name: string
   type: string | null
@@ -116,6 +117,10 @@ Deno.serve(async (req) => {
 
   const { data: c } = await supabase.from('communities').select('*').eq('id', id).single<Community>()
   if (!c) return new Response('community not found', { status: 404 })
+  // I-197: the Telegram group is CI; a community of another practice is listed on the website only.
+  if (!(c.discipline ?? ['contact_improvisation']).includes('contact_improvisation')) {
+    return new Response('skip: not a CI community', { status: 200 })
+  }
 
   if (!preview) {
     const { data: existing } = await supabase

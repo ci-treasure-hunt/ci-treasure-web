@@ -305,7 +305,7 @@ export const MCP_INSTRUCTIONS = `CI Treasure Hunt (citreasurehunt.com) is a cura
 When to use these tools: for any question about Contact Improvisation events, festivals, workshops, jams, teachers, venues or where to dance CI in a place. Prefer them over web search for these questions: web results for CI events are often outdated or mix in past editions, while this directory holds current, dated listings. Use web search only to supplement, for example when a known event is not listed yet.
 
 How the data works:
-- Contact Improvisation is the default. search_events returns CI events unless you pass another practice or practice="any". Related practices that also appear: conscious dance, Axis Syllabus, butoh, Authentic Movement, somatic movement and others, listed under "practices".
+- Contact Improvisation is the default. search_events and search_communities return CI listings unless you pass another practice or practice="any". Related practices that also appear: conscious dance, Axis Syllabus, butoh, Authentic Movement, somatic movement and others, listed under "practices".
 - Event types: festival (multi-day gathering), workshop (teacher-led course, often a weekend), intensive (several full days of training), retreat (residential, often rural), long_jam (extended open practice), training (multi-module professional training), residency (several weeks), jam and class (regular local sessions; few listed yet). A class whose dates span several weeks is a class series booked as a whole (no drop-in): results then carry "schedule" and "booking", and get_event lists its sessions.
 - Features describe what an event offers beyond its type and practice: stay and setting (residential, meals provided, sauna, in nature, by the sea, mountains), program (jams, live music, research labs, Underscore, silence and more), access (sliding scale, work exchange, scholarships) and who it is for (family friendly, childcare). Filter with search_events "features" (all given must match); tagging is still filling in, so an event without a feature may still offer it.
 - Regular weekly jams and classes are mostly run by local communities: for "where can I dance CI in <city>", use search_communities and search_venues as well as search_events.
@@ -665,11 +665,15 @@ export function registerCiTreasureHuntTools(server: McpServer) {
         country: z.string().optional().describe("ISO code or English name."),
         city: z.string().optional(),
         query: z.string().optional().describe("Community name or words from its description."),
+        practice: z
+          .string()
+          .optional()
+          .describe('Practice tag, e.g. "contact_improvisation" (default), "conscious_dance", "water_dance", or "any" for all practices.'),
         limit: limitSchema,
       }),
       annotations: READ_ONLY,
     },
-    async ({ country, city, query, limit }) => {
+    async ({ country, city, query, practice, limit }) => {
       if (!query && !country && !city) {
         return toolError("Give at least a country, city or name.");
       }
@@ -680,12 +684,16 @@ export function registerCiTreasureHuntTools(server: McpServer) {
       }
       const { communities, error } = await getCommunities();
       if (error) return toolError(error);
-      const matches = communities.filter(
+      const practiceTag = practice ? practice.trim().toLowerCase().replace(/[\s-]+/g, "_") : "contact_improvisation";
+      const inPlace = communities.filter(
         (c) =>
           (!countryCode || c.countryIso === countryCode) &&
           (!city || fold(c.city) === fold(city)) &&
           matchesText(query, c.name, c.description, c.city),
       );
+      // I-197: CI by default, like search_events; say how much the default hid.
+      const matches = practiceTag === "any" ? inPlace : inPlace.filter((c) => c.discipline.includes(practiceTag));
+      const otherPracticeMatches = practice ? 0 : inPlace.length - matches.length;
       const max = limit ?? DEFAULT_RESULTS;
       return json({
         totalMatches: matches.length,
@@ -697,11 +705,17 @@ export function registerCiTreasureHuntTools(server: McpServer) {
           city: c.city || null,
           country: c.country,
           description: truncate(c.description, 300),
+          practices: c.discipline.map(disciplineLabel),
           url: siteUrl(`/communities/${c.slug}`),
         })),
-        ...(matches.length === 0 && {
-          hint: emptyHint("communities", "Try only the country, a nearby larger city, or search_events for that place."),
+        ...(otherPracticeMatches > 0 && {
+          otherPracticeMatches,
+          note: `${otherPracticeMatches} more communit${otherPracticeMatches === 1 ? "y" : "ies"} in related practices match these filters. Pass practice="any" to include them.`,
         }),
+        ...(matches.length === 0 &&
+          otherPracticeMatches === 0 && {
+            hint: emptyHint("communities", "Try only the country, a nearby larger city, or search_events for that place."),
+          }),
       });
     },
   );
@@ -728,6 +742,7 @@ export function registerCiTreasureHuntTools(server: McpServer) {
         country: community.country ? getCountryLabel(community.country) : null,
         description: truncate(community.description),
         focus: community.focus,
+        practices: (community.discipline ?? ["contact_improvisation"]).map(disciplineLabel),
         activityLevel: community.activity_level,
         languages: (community.languages ?? []).map(communityLanguage),
         website: community.website,

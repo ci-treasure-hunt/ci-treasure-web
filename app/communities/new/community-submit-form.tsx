@@ -17,6 +17,8 @@ import {
 } from "@/lib/admin-communities";
 import type { CommunityLinkInput } from "@/lib/community-links";
 import { submitCommunity } from "@/lib/community-submit-action";
+import { SELF_SELECTABLE_PRACTICES } from "@/lib/practices";
+import { disciplineLabel } from "@/lib/event-display";
 import type { PhoneContactInput } from "@/lib/phone-contacts";
 
 const TOP_LANGUAGES = LANGUAGE_OPTIONS.slice(0, 8);
@@ -45,6 +47,8 @@ export function CommunitySubmitForm() {
   const [city, setCity] = useState("");
   const [activityLevel, setActivityLevel] = useState("");
   const [focus, setFocus] = useState<string[]>([]);
+  // I-197: CI pre-ticked, since nearly every submission is a CI group.
+  const [discipline, setDiscipline] = useState<string[]>(["contact_improvisation"]);
   const [languages, setLanguages] = useState<string[]>([]);
   const [description, setDescription] = useState("");
   const [links, setLinks] = useState<CommunityLinkInput>({});
@@ -113,6 +117,7 @@ export function CommunitySubmitForm() {
         city,
         activityLevel,
         focus,
+        discipline,
         languages,
         description,
         links,
@@ -221,6 +226,19 @@ export function CommunitySubmitForm() {
               <label key={f} className="flex items-center gap-2 text-sm text-slate-800">
                 <input type="checkbox" checked={focus.includes(f)} onChange={(e) => setFocus(toggle(focus, f, e.target.checked))} />
                 {f}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-slate-700">Practice</legend>
+          <p className="text-xs text-slate-500">What the group practices. Tick more than one if it does several.</p>
+          <div className="flex flex-wrap gap-4">
+            {SELF_SELECTABLE_PRACTICES.map((d) => (
+              <label key={d} className="flex items-center gap-2 text-sm text-slate-800">
+                <input type="checkbox" checked={discipline.includes(d)} onChange={(e) => setDiscipline(toggle(discipline, d, e.target.checked))} />
+                {disciplineLabel(d)}
               </label>
             ))}
           </div>

@@ -67,6 +67,8 @@ export type AdminCommunityFormData = {
   status: CommunityStatus;
   activityLevel: string;
   focus: string[];
+  /** I-197: practice tags (communities.discipline). Never empty; CI by default. */
+  discipline: string[];
   /** Comma-separated in the form, text[] in the DB. */
   languages: string;
   description: string;
@@ -123,6 +125,7 @@ export function createEmptyCommunityFormData(): AdminCommunityFormData {
     status: "published",
     activityLevel: "",
     focus: [],
+    discipline: ["contact_improvisation"],
     languages: "",
     description: "",
     imageUrl: "",

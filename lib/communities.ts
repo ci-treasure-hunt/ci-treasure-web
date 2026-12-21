@@ -88,6 +88,7 @@ type CommunityRow = {
   has_whatsapp_invite: boolean;
   has_signal_invite: boolean;
   has_line_invite: boolean;
+  discipline: string[] | null;
 };
 
 export type Community = {
@@ -117,6 +118,8 @@ export type Community = {
   hasWhatsappInvite: boolean;
   hasSignalInvite: boolean;
   hasLineInvite: boolean;
+  /** I-197: practice tags, same vocabulary as events/profiles. Always non-empty (DB default CI). */
+  discipline: string[];
 };
 
 export type CommunitiesResponse = {
@@ -140,6 +143,8 @@ export type CommunityDetail = {
   lng: number | null;
   description: string | null;
   focus: string[] | null;
+  /** I-197 */
+  discipline: string[] | null;
   activity_level: string | null;
   languages: string[] | null;
   website: string | null;
@@ -231,6 +236,7 @@ function toCommunity(row: CommunityRow): Community {
     hasWhatsappInvite: row.has_whatsapp_invite,
     hasSignalInvite: row.has_signal_invite,
     hasLineInvite: row.has_line_invite,
+    discipline: row.discipline?.length ? row.discipline : ["contact_improvisation"],
   };
 }
 
@@ -318,7 +324,7 @@ export async function getCommunityCountries(): Promise<{ count: number; countrie
 }
 
 const COMMUNITY_LIST_COLUMNS =
-  "id,name,slug,type,city,country,continent,address_for_map,lat,lng,description,website,instagram,facebook_group,facebook_page,telegram_group,telegram_channel,whatsapp_channel,youtube,calendar,newsletter,other_resource,has_invites,has_telegram_invite,has_whatsapp_invite,has_signal_invite,has_line_invite";
+  "id,name,slug,type,city,country,continent,address_for_map,lat,lng,description,website,instagram,facebook_group,facebook_page,telegram_group,telegram_channel,whatsapp_channel,youtube,calendar,newsletter,other_resource,has_invites,has_telegram_invite,has_whatsapp_invite,has_signal_invite,has_line_invite,discipline";
 
 // I-175: cached snapshot tagged `communities` (lib/cache-tags.ts), shared by /communities, the
 // country pages and the MCP search_communities tool. Throws on a query error so a failure is not
@@ -337,7 +343,7 @@ const loadCommunityList = unstable_cache(
     if (error) throw new Error(error.message);
     return sortCommunities((data as unknown as CommunityRow[]).map(toCommunity));
   },
-  ["community-list-v1"],
+  ["community-list-v2"],
   { tags: [CACHE_TAGS.communities], revalidate: SNAPSHOT_REVALIDATE_SECONDS },
 );
 
@@ -353,6 +359,9 @@ export async function getCommunitiesInCountry(countryIso: string): Promise<Commu
     .from("communities")
     .select(COMMUNITY_LIST_COLUMNS)
     .eq("country", countryIso)
+    // I-197: country pages answer "where can I dance CI in X", so they list CI communities only;
+    // groups of other practices show on /communities under their own practice filter.
+    .contains("discipline", ["contact_improvisation"])
     .is("deleted_at", null)
     .order("name");
   if (error) {
@@ -420,7 +429,7 @@ export async function getCommunityBySlug(slug: string): Promise<CommunityDetail 
     // anon SELECT grant in the Supabase-authoritative migration, so they must not be selected here.
     .select(`
       id, name, slug, type, city, country, region, continent,
-      lat, lng, description, focus, activity_level, languages,
+      lat, lng, description, focus, discipline, activity_level, languages,
       website, instagram, facebook_group,
       facebook_page, telegram_group, telegram_channel, whatsapp_channel,
       youtube, calendar, newsletter, other_resource, other_resource_label,

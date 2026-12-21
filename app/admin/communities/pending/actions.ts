@@ -19,6 +19,7 @@ export type PendingCommunity = {
   country: string | null;
   activityLevel: string | null;
   focus: string[];
+  discipline: string[];
   languages: string[];
   description: string | null;
   links: Array<{ label: string; url: string }>;
@@ -53,7 +54,7 @@ export async function getPendingCommunities(): Promise<PendingCommunity[]> {
   const { data, error } = await admin
     .from("communities")
     .select(
-      "id, name, slug, type, city, country, activity_level, focus, languages, description, website, newsletter, instagram, facebook_group, facebook_page, telegram_group, telegram_channel, whatsapp_channel, youtube, calendar, other_resource, has_email, has_phone_contacts, links_consent, submitter_contact, created_at, community_invites(platform), community_photo_submissions(image_url, status)",
+      "id, name, slug, type, city, country, activity_level, focus, discipline, languages, description, website, newsletter, instagram, facebook_group, facebook_page, telegram_group, telegram_channel, whatsapp_channel, youtube, calendar, other_resource, has_email, has_phone_contacts, links_consent, submitter_contact, created_at, community_invites(platform), community_photo_submissions(image_url, status)",
     )
     .eq("status", "pending")
     .is("deleted_at", null)
@@ -77,6 +78,7 @@ export async function getPendingCommunities(): Promise<PendingCommunity[]> {
         country: c.country,
         activityLevel: c.activity_level,
         focus: c.focus ?? [],
+        discipline: c.discipline ?? ["contact_improvisation"],
         languages: c.languages ?? [],
         description: c.description,
         links: LINK_LABELS.filter(([col]) => row[col]).map(([col, label]) => ({ label, url: row[col] as string })),

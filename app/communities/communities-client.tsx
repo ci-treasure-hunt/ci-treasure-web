@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { CONTINENT_COUNTRIES, CONTINENT_LABELS } from "@/lib/continents";
 import { PLATFORM_ICON_CLASS, TelegramIcon, WhatsAppIcon, SignalIcon } from "@/components/platform-icons";
 import { BackToTopButton } from "@/components/back-to-top-button";
+import { disciplineLabel } from "@/lib/event-display";
+import { practicesToDisplay } from "@/components/shared/practice-badge";
 
 const WORLDWIDE_VALUE = "__worldwide";
 
@@ -57,6 +59,27 @@ export function CommunitiesClient({
     router.replace(qs ? `/communities?${qs}` : "/communities", { scroll: false });
   }
 
+  // I-197: practice is scope-defining like on the homepage (components/events-dashboard.tsx): CI
+  // pre-selected, multi-select OR, "all" a sentinel for no practice filter. Same `discipline` URL
+  // param as the homepage, so a practice link means the same thing on both pages.
+  const disciplineParam = searchParams.get("discipline");
+  const showAllDisciplines = disciplineParam === "all";
+  const selectedDisciplines = useMemo(
+    () =>
+      showAllDisciplines
+        ? []
+        : disciplineParam
+          ? disciplineParam.split(",").filter(Boolean)
+          : ["contact_improvisation"],
+    [showAllDisciplines, disciplineParam]
+  );
+
+  function toggleDiscipline(value: string) {
+    const current = showAllDisciplines ? [] : selectedDisciplines;
+    const next = current.includes(value) ? current.filter((d) => d !== value) : [...current, value];
+    setParam("discipline", next.length === 0 ? "all" : next.join(","));
+  }
+
   const setSelectedCountry = (v: string) => setParam("country", v);
   const setSelectedType = (v: string) => setParam("type", v);
 
@@ -98,9 +121,24 @@ export function CommunitiesClient({
       .sort((a, b) => a.label.localeCompare(b.label));
   }, [initialCommunities]);
 
+  // Practice chips, derived from the loaded communities (like the homepage's). While every community
+  // is CI there is only one option and the strip stays hidden, so the page looks exactly as before.
+  const disciplineOptions = useMemo(() => {
+    const all = new Set<string>();
+    initialCommunities.forEach((c) => c.discipline.forEach((d) => all.add(d)));
+    return [...all].sort((a, b) =>
+      a === "contact_improvisation" ? -1 : b === "contact_improvisation" ? 1 : disciplineLabel(a).localeCompare(disciplineLabel(b))
+    );
+  }, [initialCommunities]);
+
   // Filter communities locally
   const filteredCommunities = useMemo(() => {
     return initialCommunities.filter((community) => {
+      // 0. Practice: skipped entirely when "All practices" is active
+      if (!showAllDisciplines && !community.discipline.some((d) => selectedDisciplines.includes(d))) {
+        return false;
+      }
+
       // 1. Search Query
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase().trim();
@@ -132,7 +170,7 @@ export function CommunitiesClient({
 
       return true;
     });
-  }, [initialCommunities, searchQuery, selectedCountry, selectedType]);
+  }, [initialCommunities, searchQuery, selectedCountry, selectedType, showAllDisciplines, selectedDisciplines]);
 
   // Rendering all ~140 filtered communities into the DOM on mount was the same TBT problem
   // found and fixed on the events page (see I-136) — same fix here. The map still gets every
@@ -203,6 +241,32 @@ export function CommunitiesClient({
 
   return (
     <>
+        {disciplineOptions.length > 1 && (
+          <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+            <button
+              onClick={() => setParam("discipline", "all")}
+              className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
+                showAllDisciplines ? "bg-violet-100 text-violet-700" : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              All practices
+            </button>
+            {disciplineOptions.map((d) => (
+              <button
+                key={d}
+                onClick={() => toggleDiscipline(d)}
+                className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
+                  !showAllDisciplines && selectedDisciplines.includes(d)
+                    ? "bg-violet-100 text-violet-700"
+                    : "text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                {disciplineLabel(d)}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* Search & Filter Toolbar */}
         <div className="mb-8 flex flex-col gap-4 rounded-xl border border-(--color-sand-strong) bg-white p-4 shadow-sm md:p-5">
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -456,6 +520,17 @@ export function CommunityCard({ community, onShowOnMap }: CommunityCardProps) {
           {community.country}
         </span>
       </p>
+
+      {/* I-197: practice tags, lone CI suppressed (CI is the default, same rule as the headers) */}
+      {practicesToDisplay(community.discipline).length > 0 && (
+        <div className="mb-3 flex flex-wrap gap-1.5">
+          {practicesToDisplay(community.discipline).map((d) => (
+            <span key={d} className="rounded-full bg-violet-50 px-2.5 py-0.5 text-xs font-semibold text-violet-700">
+              {disciplineLabel(d)}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* Platform links */}
       <div className="mb-3 flex flex-wrap gap-2">

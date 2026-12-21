@@ -1,5 +1,7 @@
 "use client";
 
+import { SELF_SELECTABLE_PRACTICES } from "@/lib/practices";
+import { disciplineLabel } from "@/lib/event-display";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
@@ -168,6 +170,25 @@ export function CommunityForm({
                     </label>
                   ))}
                 </div>
+              </div>
+              <div className="md:col-span-2 space-y-2">
+                {/* I-197: same vocabulary as the profile picker, plus any curated tag the row carries */}
+                <span className="text-sm font-medium text-slate-700">Practice</span>
+                <div className="flex flex-wrap gap-4">
+                  {[...new Set<string>([...SELF_SELECTABLE_PRACTICES, ...form.discipline])].map((d) => (
+                    <label key={d} className="flex items-center gap-2 text-sm text-slate-800">
+                      <input
+                        type="checkbox"
+                        checked={form.discipline.includes(d)}
+                        onChange={(e) =>
+                          set("discipline", e.target.checked ? [...form.discipline, d] : form.discipline.filter((x) => x !== d))
+                        }
+                      />
+                      {disciplineLabel(d)}
+                    </label>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-500">Nothing ticked saves as Contact Improvisation.</p>
               </div>
               <div className="md:col-span-2">
                 <Field label="Languages (comma-separated)">

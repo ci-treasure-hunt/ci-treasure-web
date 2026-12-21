@@ -16,6 +16,7 @@
 // below bounds the damage of a flood to one screen of the review queue without storing anything
 // about the submitter's network.
 
+import { sanitizeCommunityPractices } from "@/lib/practices";
 import { PUBLIC_ACTIVITY_LEVELS, PUBLIC_COMMUNITY_TYPES, FOCUS_OPTIONS, parseLanguages } from "@/lib/admin-communities";
 import { classifyCommunityLinks, inviteFlags, type CommunityLinkInput } from "@/lib/community-links";
 import { deriveCommunityLocation } from "@/lib/community-regions";
@@ -38,6 +39,8 @@ export type CommunitySubmitInput = {
   city: string;
   activityLevel: string;
   focus: string[];
+  /** I-197: practice tags, validated against the self-select list. */
+  discipline: string[];
   languages: string[];
   description: string;
   links: CommunityLinkInput;
@@ -133,6 +136,7 @@ export async function submitCommunity(input: CommunitySubmitInput): Promise<Comm
       continent,
       activity_level: activityLevel || null,
       focus: (input.focus ?? []).filter((f) => (FOCUS_OPTIONS as readonly string[]).includes(f)),
+      discipline: sanitizeCommunityPractices(input.discipline),
       languages: parseLanguages((input.languages ?? []).join(",")),
       description: description || null,
       ...links.columns,

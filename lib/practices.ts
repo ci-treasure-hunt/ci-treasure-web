@@ -50,3 +50,20 @@ export type SelfSelectablePractice = (typeof SELF_SELECTABLE_PRACTICES)[number];
 export function isSelfSelectablePractice(value: string): value is SelfSelectablePractice {
   return (SELF_SELECTABLE_PRACTICES as readonly string[]).includes(value);
 }
+
+export const DEFAULT_PRACTICE = "contact_improvisation";
+
+/**
+ * I-197: the practices to store on a community from untrusted form input. Same vocabulary as the
+ * profile picker: the self-select list, plus whatever the row already carries (an admin may have
+ * set a curated-only tag in SQL; a save must not silently drop it). Never empty: communities.discipline
+ * is NOT NULL with a non-empty check, and an empty pick means "nothing chosen", i.e. the CI default.
+ */
+export function sanitizeCommunityPractices(input: unknown, stored: readonly string[] = []): string[] {
+  const allowed = new Set<string>([...SELF_SELECTABLE_PRACTICES, ...stored]);
+  const seen = new Set<string>();
+  for (const v of Array.isArray(input) ? input : []) {
+    if (typeof v === "string" && allowed.has(v)) seen.add(v);
+  }
+  return seen.size > 0 ? [...seen] : [DEFAULT_PRACTICE];
+}

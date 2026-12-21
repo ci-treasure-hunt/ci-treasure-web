@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { PracticeBadge, practicesToDisplay } from "@/components/shared/practice-badge";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
@@ -206,7 +207,7 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
               is frosted, like a teacher's practice pills), then the name, then where it is. */}
           <div className={`flex min-h-52 flex-col justify-end border-b border-(--color-sand-strong) ${GENERIC_ACCENT_GRADIENT} px-6 py-8 sm:px-8`}>
             <div className="max-w-3xl space-y-3">
-              {community.type || community.activity_level ? (
+              {community.type || community.activity_level || practicesToDisplay(community.discipline).length > 0 ? (
                 <div className="flex flex-wrap gap-2">
                   {community.type ? (
                     <span className="inline-flex items-center rounded-full border border-white/80 bg-white/75 px-3 py-1 text-xs font-bold uppercase tracking-wider text-(--color-pine)">
@@ -218,6 +219,11 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
                       {community.activity_level}
                     </span>
                   ) : null}
+                  {/* I-197: lone CI suppressed, like the event and teacher headers. Links to the
+                      /communities practice filter, the listing of the same kind. */}
+                  {practicesToDisplay(community.discipline).map((d) => (
+                    <PracticeBadge key={d} discipline={d} href={`/communities?discipline=${d}`} />
+                  ))}
                 </div>
               ) : null}
               <h1 className="font-serif text-4xl leading-tight tracking-tight text-white sm:text-5xl">

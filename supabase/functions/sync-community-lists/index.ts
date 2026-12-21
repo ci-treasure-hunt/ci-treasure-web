@@ -437,6 +437,8 @@ Deno.serve(async (req) => {
   const { data: rows, error } = await supabase.from('communities')
     .select('id, slug, name, type, city, country, region, lat, lng, website, telegram_group, telegram_channel, whatsapp_channel, facebook_group, facebook_page, instagram, youtube, calendar, newsletter, other_resource, other_resource_label, community_invites(platform, url, label, broken_since)')
     .eq('status', 'published').is('deleted_at', null)
+    // I-197: the Telegram group is CI; groups of other practices are listed on the website only.
+    .contains('discipline', ['contact_improvisation'])
   if (error) return new Response(`db error: ${error.message}`, { status: 500 })
   type InviteRow = Community['invites'][number] & { broken_since: string | null }
   const all: Community[] = (rows ?? []).map((r: Record<string, unknown>) => {
