@@ -87,3 +87,4 @@ jobs:
           npx --yes tsx tests/unit/profile-invites.check.ts
           npx --yes tsx tests/unit/event-validation.check.ts
           npx --yes tsx tests/unit/online-events.check.ts
+          npx --yes tsx tests/unit/listed-match.check.ts

@@ -25,6 +25,7 @@ import {
   recurrenceRuleFor,
   type OrganizerEventFormData,
 } from "@/lib/organizer-events";
+import { similarTitles } from "@/lib/listed-match";
 import { phoneContactsErrorMessage, resolvePhoneContacts } from "@/lib/phone-contacts";
 import { resolveExternalEventImage } from "@/lib/rehost-image";
 import { addSeriesDates, createSeriesFromEvent } from "@/lib/series";
@@ -387,29 +388,6 @@ export type ListedMatch = {
 
 const FUZZY_WINDOW_DAYS = 7;
 
-function titleWords(title: string): Set<string> {
-  return new Set(
-    title
-      .toLowerCase()
-      .normalize("NFKD")
-      .replace(/\p{M}/gu, "")
-      .split(/[^a-z0-9]+/)
-      // Years and generic words would make every event of a season look alike.
-      .filter((w) => w.length > 2 && !/^\d+$/.test(w) && !["contact", "improvisation", "the", "and", "with", "festival"].includes(w)),
-  );
-}
-
-function similarTitles(a: string, b: string): boolean {
-  const x = titleWords(a);
-  const y = titleWords(b);
-  if (!x.size || !y.size) return false;
-  let shared = 0;
-  for (const w of x) if (y.has(w)) shared += 1;
-  // Against the longer title, so a one-word leftover ("portugal") does not match every event that
-  // shares it.
-  return shared / Math.max(x.size, y.size) >= 0.6;
-}
-
 function shiftDate(date: string, days: number): string {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
@@ -467,7 +445,10 @@ export async function findListedEvents(input: {
       .lte("start_date", shiftDate(input.startDate, FUZZY_WINDOW_DAYS))
       .in("status", ["published", "pending"])
       .limit(200);
-    add(((data ?? []) as Row[]).filter((r) => similarTitles(r.title, title)), "similar_title_nearby");
+    add(
+      ((data ?? []) as Row[]).filter((r) => similarTitles(r.title, title, r.start_date === input.startDate)),
+      "similar_title_nearby",
+    );
   }
   return [...found.values()];
 }
