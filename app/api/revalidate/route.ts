@@ -92,6 +92,8 @@ class AffectedPages {
 
   add(path: string) {
     this.paths.add(path);
+    // I-183: the embed on other people's websites shows the same events, so it refreshes with the page.
+    if (path.startsWith("/teachers/")) this.paths.add(`/embed${path}`);
   }
 
   // Own page of an entity, from the record itself: both slugs on a rename (the old one now
