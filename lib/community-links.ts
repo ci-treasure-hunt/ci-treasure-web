@@ -62,6 +62,8 @@ export type InviteFlags = {
 export type CommunityLinkResult = {
   columns: CommunityLinkColumns;
   invites: Partial<Record<InvitePlatform, string>>;
+  /** Label for other_resource when the link itself says what it is (a Telegram bot), else null. */
+  otherLabel: string | null;
   /** Field-level problems, keyed by the input field. Empty when the input is usable. */
   errors: Partial<Record<CommunityLinkField, string>>;
   /**
@@ -131,6 +133,16 @@ function isTelegramPublic(url: URL): boolean {
   return host === "t.me" || host === "telegram.me";
 }
 
+/**
+ * A bot, not a group or channel to join. Telegram reserves usernames ending in "bot" for bots.
+ * supabase/functions/_shared/telegram-bot.ts has the same rule for the Telegram lists.
+ */
+export function isTelegramBotUrl(url: URL): boolean {
+  return isTelegramPublic(url) && /^\/[a-z0-9_]*bot(\/|$)/i.test(url.pathname);
+}
+
+const TELEGRAM_BOT_LABEL = "Telegram bot";
+
 function isWhatsappChannel(url: URL): boolean {
   return hostOf(url) === "whatsapp.com" && /^\/channel\//i.test(url.pathname);
 }
@@ -167,6 +179,7 @@ export function classifyCommunityLinks(input: CommunityLinkInput): CommunityLink
   const invites: Partial<Record<InvitePlatform, string>> = {};
   const errors: Partial<Record<CommunityLinkField, string>> = {};
   const phoneUrls: string[] = [];
+  let otherLabel: string | null = null;
 
   // Normalise + validate one field. Returns the parsed URL (and its normalised string), or null
   // after recording an error / when the field is empty / when it was a phone link (set aside).
@@ -220,6 +233,16 @@ export function classifyCommunityLinks(input: CommunityLinkInput): CommunityLink
       errors[field] = "Please use a Telegram link (t.me/...).";
       continue;
     }
+    // A bot would be listed as a group people can join, so it goes to "Other" instead.
+    if (isTelegramBotUrl(value.url)) {
+      if (input.other?.trim() || (columns.other_resource && columns.other_resource !== value.href)) {
+        errors[field] = "This is a Telegram bot, not a group or channel. Please put it in the field for other links.";
+      } else {
+        columns.other_resource = value.href;
+        otherLabel = TELEGRAM_BOT_LABEL;
+      }
+      continue;
+    }
     columns[field] = value.href;
   }
 
@@ -261,10 +284,11 @@ export function classifyCommunityLinks(input: CommunityLinkInput): CommunityLink
     const value = read(field);
     if (!value || takeInvite(field, value.href)) continue;
     columns[column] = value.href;
+    if (field === "other" && isTelegramBotUrl(value.url)) otherLabel = TELEGRAM_BOT_LABEL;
   }
 
   const linkCount =
     Object.values(columns).filter((v) => v !== null).length + Object.keys(invites).length + phoneUrls.length;
 
-  return { columns, invites, errors, phoneUrls, linkCount };
+  return { columns, invites, otherLabel, errors, phoneUrls, linkCount };
 }

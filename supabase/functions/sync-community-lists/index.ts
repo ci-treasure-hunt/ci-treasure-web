@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { escapeHtml, toFlag } from '../_shared/announce-format.ts'
 import { communityDisplayName } from '../_shared/community-name.ts'
+import { moveBotLinks } from '../_shared/telegram-bot.ts'
 
 // I-029 stage 3: Steve maintains the Telegram community lists (topic 13) and chat-link lists
 // (topic 30) himself. Renders every list from the communities table, compares it with the text he
@@ -441,7 +442,7 @@ Deno.serve(async (req) => {
   const all: Community[] = (rows ?? []).map((r: Record<string, unknown>) => {
     const invites = (r.community_invites as InviteRow[] | null) ?? []
     return {
-      ...(r as unknown as Community),
+      ...moveBotLinks(r as unknown as Community),
       invites: invites.filter(i => !i.broken_since),
       expired: invites.filter(i => i.broken_since).map(i => i.platform),
     }

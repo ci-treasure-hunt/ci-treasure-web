@@ -6,7 +6,8 @@
  *
  * Same shape as url-safety.check.ts, and run by the same "Unit checks" step in checks.yml.
  */
-import { classifyCommunityLinks, invitePlatformOf, inviteFlags } from "@/lib/community-links";
+import { classifyCommunityLinks, invitePlatformOf, inviteFlags, isTelegramBotUrl } from "@/lib/community-links";
+import { isTelegramBotUrl as isBotForLists, moveBotLinks } from "../../supabase/functions/_shared/telegram-bot";
 
 let failed = 0;
 function check(label: string, actual: unknown, expected: unknown) {
@@ -76,6 +77,37 @@ console.log("--- public links land in their columns ---");
   check("linkCount counts columns", r.linkCount, 6);
 }
 
+console.log("--- Telegram bots are not groups ---");
+{
+  const bot = "https://t.me/unfold_ci_bot?start=treasure_hunt";
+  let r = classifyCommunityLinks({ telegram_group: bot });
+  check("bot in group box: not a group", r.columns.telegram_group, null);
+  check("bot in group box: moved to other", [r.columns.other_resource, r.otherLabel], [bot, "Telegram bot"]);
+  check("bot in group box: no error, still counts", [r.errors, r.linkCount], [{}, 1]);
+  r = classifyCommunityLinks({ telegram_channel: "t.me/JamBot" });
+  check("bot in channel box: moved to other", [r.columns.telegram_channel, r.columns.other_resource], [null, "https://t.me/JamBot"]);
+  r = classifyCommunityLinks({ telegram_group: bot, other: "https://example.org/x" });
+  check("other in use: clear error, other kept", [Boolean(r.errors.telegram_group), r.columns.telegram_group, r.columns.other_resource], [true, null, "https://example.org/x"]);
+  r = classifyCommunityLinks({ other: bot });
+  check("bot typed into other: labelled", r.otherLabel, "Telegram bot");
+  r = classifyCommunityLinks({ other: "https://example.org/x" });
+  check("ordinary other link: no label", r.otherLabel, null);
+
+  for (const [url, want] of [
+    [bot, true], ["https://t.me/JamBot/app", true], ["https://telegram.me/jam_bot", true],
+    ["https://t.me/BerlinJam", false], ["https://t.me/bottega_ci", false], ["https://t.me/+abcbot", false],
+    ["https://t.me/joinchat/abcbot", false], ["https://example.org/jambot", false],
+  ] as const) {
+    check(`form and Telegram list agree: ${url}`, [isTelegramBotUrl(new URL(url)), isBotForLists(url)], [want, want]);
+  }
+
+  const row = { telegram_group: bot, telegram_channel: "https://t.me/news", other_resource: null, other_resource_label: null };
+  check("list: bot leaves the group column", moveBotLinks(row), { telegram_group: null, telegram_channel: "https://t.me/news", other_resource: bot, other_resource_label: "Telegram bot" });
+  check("list: other in use is kept", moveBotLinks({ ...row, other_resource: "https://x.org", other_resource_label: "X" }), { telegram_group: null, telegram_channel: "https://t.me/news", other_resource: "https://x.org", other_resource_label: "X" });
+  const normal = { ...row, telegram_group: "https://t.me/BerlinJam" };
+  check("list: normal group untouched", moveBotLinks(normal), normal);
+}
+
 console.log("--- wrong box ---");
 {
   const r = classifyCommunityLinks({ whatsapp_group: "https://whatsapp.com/channel/0029Va" });
@@ -114,7 +146,7 @@ check("empty + whitespace ignored", classifyCommunityLinks({ website: "  ", inst
     telegram_group: null, telegram_channel: null, whatsapp_channel: null, youtube: null,
     calendar: null, other_resource: null,
   },
-  invites: {},
+  invites: {}, otherLabel: null,
   errors: {},
   phoneUrls: [],
   linkCount: 0,

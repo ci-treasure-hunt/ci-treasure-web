@@ -136,6 +136,7 @@ export async function submitCommunity(input: CommunitySubmitInput): Promise<Comm
       languages: parseLanguages((input.languages ?? []).join(",")),
       description: description || null,
       ...links.columns,
+      other_resource_label: links.otherLabel,
       ...inviteFlags(Object.keys(links.invites)),
       submitter_contact: submitterContact || null,
       // Checked above; approveCommunity() publishes the invites only when this is set.
