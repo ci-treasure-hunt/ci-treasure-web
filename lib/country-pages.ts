@@ -51,6 +51,9 @@ const NATIONAL_COMMUNITY_SLUGS: Record<string, string[]> = {
   // The national Facebook group (~3,100 members, admins from across India, checked 2026-12-28).
   // Delhi, Pune, Auroville, Goa and Dharamkot have their own groups.
   IN: ["contact-improvisation-india"],
+  // The countrywide Facebook group (admins include Casa Gravedad and EPIICO, checked 2026-12-28).
+  // The Mexico City listing shares its link but is a separate city group.
+  MX: ["improvisacion-de-contacto-mexico"],
 };
 
 export type CountrySummary = {
