@@ -312,10 +312,10 @@ export async function POST(request: NextRequest) {
       // Supabase helper just to look up a string transform.
       // Every page reads the cached list of countries with a page (detail pages for their country
       // link, the root layout for its country band; I-175), so invalidating that tag marks the
-      // whole site stale. Only adding or removing a country page changes the list; a prose edit
+      // whole site stale. Only adding or removing a country page, or a new size, changes the list; a prose edit
       // refreshes just its own country page.
       const iso = record?.iso as string | undefined;
-      const listChanged = payload.type !== "UPDATE" || !rec || !old || rec.iso !== old.iso;
+      const listChanged = payload.type !== "UPDATE" || !rec || !old || rec.iso !== old.iso || rec.size !== old.size;
       if (listChanged) {
         invalidateSnapshot(CACHE_TAGS.countrySummaries);
         // The index and the sitemap list country pages too, so a crawler sent to the sitemap finds
