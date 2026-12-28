@@ -157,7 +157,6 @@ Deno.serve(async (req) => {
     .select('id, thread_id')
     .eq('entity_type', 'event')
     .eq('entity_id', event.id)
-    .limit(1)
 
   const { data: alreadyCancelledPost } = await supabase
     .from('tg_announcements')
@@ -175,7 +174,7 @@ Deno.serve(async (req) => {
 
     const days = daySpan(event.start_date, event.end_date)
     // I-197: an event announced in the neighbors topic is cancelled there too.
-    const inNeighbors = NEIGHBORS_THREAD_ID > 0 && groupAnnounced[0].thread_id === NEIGHBORS_THREAD_ID
+    const inNeighbors = NEIGHBORS_THREAD_ID > 0 && groupAnnounced.some(row => row.thread_id === NEIGHBORS_THREAD_ID)
     const threadId = inNeighbors
       ? NEIGHBORS_THREAD_ID
       : days >= 4

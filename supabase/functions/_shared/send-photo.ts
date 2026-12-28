@@ -5,7 +5,7 @@
 // Only a clear refusal from Telegram triggers the second try. After a network error the first post
 // may have gone out, and a repeat would be a duplicate.
 
-type Fields = Record<string, string | number>
+type Fields = Record<string, string | number | boolean>
 export type TelegramResult = {
   ok: boolean
   description?: string

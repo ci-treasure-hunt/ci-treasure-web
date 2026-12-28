@@ -82,7 +82,10 @@ Deno.serve(async (req) => {
     return new Response('unauthorized', { status: 401 })
   }
 
-  const { record: event, old_record } = await req.json()
+  const { record: event, old_record, backfill } = await req.json()
+  // I-197: beyond_ci_backfill() posts events that were live before the "Beyond CI" topic existed.
+  // Silent, into that topic only, and also when the event was posted in a CI topic back then.
+  const isBackfill = backfill === true
 
   // Only fire when status transitions to 'published' for the first time
   if (old_record?.status === 'published' || event?.status !== 'published') {
@@ -127,6 +130,10 @@ Deno.serve(async (req) => {
     return new Response('skip: no CI discipline (group excluded)', { status: 200 })
   }
 
+  if (isBackfill && !isNeighbor) {
+    return new Response('skip: CI event (backfill is for the Beyond CI topic)', { status: 200 })
+  }
+
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
@@ -135,12 +142,11 @@ Deno.serve(async (req) => {
   // Dedup: skip if already announced (e.g. webhook fired twice)
   const { data: existing } = await supabase
     .from('tg_announcements')
-    .select('id')
+    .select('id, thread_id')
     .eq('entity_type', 'event')
     .eq('entity_id', event.id)
-    .limit(1)
 
-  if (existing?.length) {
+  if (existing?.some(row => !isBackfill || row.thread_id === NEIGHBORS_THREAD_ID)) {
     return new Response('already announced', { status: 200 })
   }
 
@@ -231,6 +237,7 @@ Deno.serve(async (req) => {
           message_thread_id: toThreadId,
           caption,
           parse_mode: 'HTML',
+          disable_notification: isBackfill,
         })
       : (await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
           method: 'POST',
@@ -240,6 +247,7 @@ Deno.serve(async (req) => {
             message_thread_id: toThreadId,
             text: caption,
             parse_mode: 'HTML',
+            disable_notification: isBackfill,
             link_preview_options: { is_disabled: true },
           }),
         })).json()
