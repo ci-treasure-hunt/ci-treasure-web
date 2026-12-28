@@ -4,10 +4,10 @@ import { Suspense } from "react";
 
 import { EventsDashboard } from "@/components/events-dashboard";
 import { getUpcomingEvents } from "@/lib/events";
-import { getCountryLabel, getCountryLabelWithArticle, isOnlineEvent } from "@/lib/event-display";
+import { getCountryLabel, isOnlineEvent } from "@/lib/event-display";
 import { getVenueCountries } from "@/lib/venues";
 import { getCommunityCountries } from "@/lib/communities";
-import { getAllCountrySummaries } from "@/lib/country-pages";
+import { getCountryIndex } from "@/lib/country-index";
 import { SITE_URL } from "@/lib/site";
 import { EntityIndex } from "@/components/entity-index";
 import { HeroAddButton } from "@/components/hero-add-button";
@@ -60,12 +60,19 @@ function getTodayDateKey() {
 }
 
 export default async function Home() {
-  const [{ events: allEvents, error }, venues, communities, countryPages] = await Promise.all([
+  const [{ events: allEvents, error }, venues, communities, countryIndex] = await Promise.all([
     getUpcomingEvents(getTodayDateKey()),
     getVenueCountries(),
     getCommunityCountries(),
-    getAllCountrySummaries(),
+    getCountryIndex(getTodayDateKey()),
   ]);
+
+  // I-132: a short list instead of every country page (the full set lives on /countries): the
+  // pages with the most upcoming events, so it follows the season by itself.
+  const topCountries = countryIndex
+    .filter((c) => c.hasPage)
+    .sort((a, b) => b.events - a.events || a.label.localeCompare(b.label))
+    .slice(0, 8);
 
   // I-191: the homepage is about places (map, country filter, city list). Online programs have
   // their own page; the snapshot keeps them for MCP search.
@@ -217,32 +224,29 @@ export default async function Home() {
               behind them. The directory currently lists {events.length} events,{" "}
               {venues.count} venues, and {communities.count} communities across{" "}
               {allCountriesCount} countries.
-              {/* I-132 Step 2: folded into the same paragraph rather than its own line — a
-                  standalone sentence read as an orphaned non-sequitur after the "planning travel"
-                  paragraph. Reads naturally with just one country and scales to a short
-                  comma-separated list as more ship, without needing a rewrite at 2-4. */}
-              {countryPages.length > 0 && (
-                <>
-                  {" "}
-                  New: country guides that bring communities, teachers, events, and venues
-                  together in one place, starting with{" "}
-                  {countryPages.map((c, i) => (
-                    <span key={c.iso}>
-                      {i > 0 && (i === countryPages.length - 1 ? " and " : ", ")}
-                      <Link href={`/${c.slug}`} className="text-violet-600 underline underline-offset-4 hover:text-violet-800">
-                        {getCountryLabelWithArticle(c.iso)}
-                      </Link>
-                    </span>
-                  ))}
-                  .
-                </>
-              )}
             </p>
             <p>
               Planning travel and want to find a jam or community wherever you go? Looking for
               your first jam, scouting the festival calendar for your next vacation or journey, or
               trying to find teachers and community near you? This is where to look.
             </p>
+            {topCountries.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {topCountries.map((c) => (
+                  <Link
+                    key={c.iso}
+                    href={c.href}
+                    className="flex items-center gap-1.5 rounded-full border border-(--color-sand-strong) bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 transition hover:border-(--color-pine) hover:text-(--color-pine)"
+                  >
+                    <span aria-hidden="true">{c.flag}</span>
+                    {c.label}
+                  </Link>
+                ))}
+                <Link href="/countries" className="px-2 text-sm font-medium text-violet-600 underline underline-offset-4 hover:text-violet-800">
+                  See all countries
+                </Link>
+              </div>
+            )}
           </div>
         </section>
       </section>

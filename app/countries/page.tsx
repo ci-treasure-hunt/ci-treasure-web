@@ -1,9 +1,8 @@
 import { Metadata } from "next";
-import Link from "next/link";
 
-import { getAllCountrySummaries } from "@/lib/country-pages";
-import { getCountryLabelWithArticle } from "@/lib/event-display";
-import { getCountryFlag } from "@/lib/utils";
+import { CountriesBrowser } from "@/components/countries-browser";
+import { CountriesMap } from "@/components/countries-map";
+import { getCountryIndex } from "@/lib/country-index";
 import { SITE_URL, SITE_OG_IMAGE } from "@/lib/site";
 
 const TITLE = "Contact Improvisation Around the World";
@@ -40,16 +39,9 @@ export const metadata: Metadata = {
 // short and paid for it on every crawl.
 export const revalidate = 86400;
 
-// First sentence of the summary as a card teaser — cheap (no extra query, summaryText is already
-// fetched by getAllCountrySummaries) and avoids truncating mid-word the way a bare character
-// slice would.
-function teaser(summaryText: string) {
-  const firstSentence = summaryText.split(/(?<=[.!?])\s/)[0];
-  return firstSentence.length > 200 ? `${firstSentence.slice(0, 197)}...` : firstSentence;
-}
-
 export default async function CountryGuidesPage() {
-  const countries = (await getAllCountrySummaries()).sort((a, b) => a.label.localeCompare(b.label));
+  const countries = await getCountryIndex(new Date().toISOString().slice(0, 10));
+  const pageCount = countries.filter((c) => c.hasPage).length;
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -78,13 +70,13 @@ export default async function CountryGuidesPage() {
             <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
               Contact Improvisation is a small, scattered, wonderfully international practice, and
               it isn&apos;t always easy to know where to look, whether you&apos;re landing
-              somewhere new or getting to know the scene where you already live. Each guide covers
-              one country: how CI took root there, the communities and teachers we&apos;ve found,
-              and what&apos;s coming up.
+              somewhere new or getting to know the scene where you already live. Each country page
+              tells how CI took root there and brings together the communities and teachers
+              we&apos;ve found and what&apos;s coming up.
             </p>
             <p className="mt-3 text-base text-slate-500">
-              {countries.length} {countries.length === 1 ? "country" : "countries"} so far, with
-              more on the way.
+              {pageCount} country pages so far, with more on the way, and listings in{" "}
+              {countries.length} countries.
             </p>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -99,26 +91,15 @@ export default async function CountryGuidesPage() {
         {countries.length === 0 ? (
           <p className="text-slate-500">No country guides published yet.</p>
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {countries.map((c) => (
-              <Link
-                key={c.iso}
-                href={`/${c.slug}`}
-                className="group flex flex-col rounded-2xl border border-(--color-sand-strong) bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-(--color-pine) hover:shadow-md"
-              >
-                <span className="mb-3 text-3xl leading-none" aria-hidden="true">
-                  {getCountryFlag(c.iso)}
-                </span>
-                <h2 className="mb-2 font-serif text-xl text-slate-950">
-                  Contact Improvisation in {getCountryLabelWithArticle(c.iso)}
-                </h2>
-                <p className="mb-4 text-sm leading-6 text-slate-600">{teaser(c.summaryText)}</p>
-                <span className="mt-auto text-sm font-medium text-(--color-pine) group-hover:underline">
-                  Read the guide →
-                </span>
-              </Link>
-            ))}
-          </div>
+          <>
+            <div>
+              <CountriesMap countries={countries} />
+              <p className="mt-2 text-xs text-slate-500">
+                The bigger the dot, the more we have listed. Purple: country page. Gray: listings only.
+              </p>
+            </div>
+            <CountriesBrowser countries={countries} />
+          </>
         )}
 
         {/* Ambassador CTA — same card idiom as the per-country ambassador box on
