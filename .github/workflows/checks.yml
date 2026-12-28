@@ -67,6 +67,9 @@ jobs:
       # fb-groups.check.ts (I-189): which Facebook groups an event is pointed to (regional 2+ days,
       # international 4+).
       #
+      # embed.check.ts (I-183): the event list for other people's websites escapes all database text and
+      # keeps the message types that pasted snippets depend on.
+      #
       # profile-invites.check.ts: a person's chat-group invites stay out of public profile links and
       # columns and go to the gated profile_invites. Same privacy reason as community-links.
       #
@@ -92,6 +95,7 @@ jobs:
           npx --yes tsx tests/unit/venue-records.check.ts
           npx --yes tsx tests/unit/event-features.check.ts
           npx --yes tsx tests/unit/fb-groups.check.ts
+          npx --yes tsx tests/unit/embed.check.ts
           npx --yes tsx tests/unit/profile-invites.check.ts
           npx --yes tsx tests/unit/event-validation.check.ts
           npx --yes tsx tests/unit/online-events.check.ts
