@@ -6,6 +6,8 @@ import { Search, X, Filter, BadgeCheck } from "lucide-react";
 
 import type { ListedPerson } from "@/lib/teachers";
 import { CONTINENT_COUNTRIES, CONTINENT_LABELS } from "@/lib/continents";
+import { disciplineLabel } from "@/lib/event-display";
+import { DEFAULT_PRACTICE, matchesPractices, rolesFor } from "@/lib/practices";
 import { CompactTeacherRow } from "@/components/compact-entity-row";
 
 // Two location states that aren't countries and can't be dropped from the filter. 15 people are
@@ -30,6 +32,42 @@ export function TeachersClient({ people, countries }: Props) {
   const selectedCountry = searchParams.get("country") ?? "";
   const selectedRole = searchParams.get("role") ?? "";
 
+  // I-197: same `discipline` URL param and behavior as /communities and the homepage: CI pre-selected,
+  // several at once possible, "all" for no practice filter.
+  const disciplineParam = searchParams.get("discipline");
+  const showAllDisciplines = disciplineParam === "all";
+  const selectedDisciplines = useMemo(
+    () =>
+      showAllDisciplines
+        ? []
+        : disciplineParam
+          ? disciplineParam.split(",").filter(Boolean)
+          : [DEFAULT_PRACTICE],
+    [showAllDisciplines, disciplineParam],
+  );
+
+  function toggleDiscipline(value: string) {
+    const next = selectedDisciplines.includes(value)
+      ? selectedDisciplines.filter((d) => d !== value)
+      : [...selectedDisciplines, value];
+    setParam("discipline", next.length === 0 ? "all" : next.join(","));
+  }
+
+  const disciplineOptions = useMemo(() => {
+    const others = new Set(people.flatMap((p) => p.practices));
+    others.delete(DEFAULT_PRACTICE);
+    return [DEFAULT_PRACTICE, ...[...others].sort((a, b) => disciplineLabel(a).localeCompare(disciplineLabel(b)))];
+  }, [people]);
+
+  // Everyone in the chosen practice. The other filters, their counts and the total work on this.
+  const scoped = useMemo(
+    () =>
+      people
+        .filter((p) => matchesPractices(p, selectedDisciplines))
+        .map((p) => ({ ...p, roles: rolesFor(p, selectedDisciplines) })),
+    [people, selectedDisciplines],
+  );
+
   function setParam(key: string, value: string) {
     const params = new URLSearchParams(searchParams.toString());
     if (value) params.set(key, value);
@@ -49,17 +87,20 @@ export function TeachersClient({ people, countries }: Props) {
   };
 
   const groupedCountryOptions = useMemo(() => {
+    // Only countries with someone in the chosen practice; a selected one stays visible.
+    const inScope = new Set(scoped.map((p) => p.country));
+    const available = countries.filter((o) => inScope.has(o.value) || o.value === selectedCountry);
     const groups = (["americas", "emea", "apac"] as const).map((key) => ({
       key,
       label: CONTINENT_LABELS[key],
       value: `__continent_${key}`,
-      countries: countries.filter((o) => CONTINENT_COUNTRIES[key].includes(o.value)),
+      countries: available.filter((o) => CONTINENT_COUNTRIES[key].includes(o.value)),
     }));
     return groups.filter((g) => g.countries.length > 0);
-  }, [countries]);
+  }, [countries, scoped, selectedCountry]);
 
   const filtered = useMemo(() => {
-    return people.filter((person) => {
+    return scoped.filter((person) => {
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         const hit =
@@ -86,21 +127,21 @@ export function TeachersClient({ people, countries }: Props) {
 
       return true;
     });
-  }, [people, searchQuery, selectedCountry, selectedRole]);
+  }, [scoped, searchQuery, selectedCountry, selectedRole]);
 
   const roleCounts = useMemo(
     () => ({
-      teacher: people.filter((p) => p.roles.includes("teacher")).length,
-      organizer: people.filter((p) => p.roles.includes("organizer")).length,
-      musician: people.filter((p) => p.roles.includes("musician")).length,
+      teacher: scoped.filter((p) => p.roles.includes("teacher")).length,
+      organizer: scoped.filter((p) => p.roles.includes("organizer")).length,
+      musician: scoped.filter((p) => p.roles.includes("musician")).length,
     }),
-    [people],
+    [scoped],
   );
 
-  const nomadicCount = useMemo(() => people.filter((p) => p.isNomadic).length, [people]);
+  const nomadicCount = useMemo(() => scoped.filter((p) => p.isNomadic).length, [scoped]);
   const noLocationCount = useMemo(
-    () => people.filter((p) => !p.isNomadic && !p.country).length,
-    [people],
+    () => scoped.filter((p) => !p.isNomadic && !p.country).length,
+    [scoped],
   );
 
   // Render-limiting "Load more" reveal, not real pagination (the full filtered set is already in
@@ -122,6 +163,33 @@ export function TeachersClient({ people, countries }: Props) {
 
   return (
     <>
+      {/* One scrolling row on phones: a dozen chips would push the list off the first screen. */}
+      <div className="mb-4 flex items-center gap-2 overflow-x-auto rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-wrap">
+        <button
+          onClick={() => setParam("discipline", "all")}
+          aria-pressed={showAllDisciplines}
+          className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
+            showAllDisciplines ? "bg-violet-100 text-violet-700" : "text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          All practices
+        </button>
+        {disciplineOptions.map((d) => (
+          <button
+            key={d}
+            onClick={() => toggleDiscipline(d)}
+            aria-pressed={selectedDisciplines.includes(d)}
+            className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
+              selectedDisciplines.includes(d)
+                ? "bg-violet-100 text-violet-700"
+                : "text-slate-600 hover:bg-slate-50"
+            }`}
+          >
+            {disciplineLabel(d)}
+          </button>
+        ))}
+      </div>
+
       <div className="mb-8 flex flex-col gap-4 rounded-xl border border-(--color-sand-strong) bg-white p-4 shadow-sm md:p-5">
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
@@ -218,7 +286,7 @@ export function TeachersClient({ people, countries }: Props) {
           </div>
 
           <div className="w-full border-t border-slate-50 pt-2 text-xs font-semibold text-slate-500 sm:w-auto sm:border-none sm:pt-0">
-            {filtered.length} of {people.length} people
+            {filtered.length} of {scoped.length} people
           </div>
         </div>
       </div>

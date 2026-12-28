@@ -1,4 +1,4 @@
-import { SELF_SELECTABLE_PRACTICES } from "@/lib/practices";
+import { SELF_SELECTABLE_PRACTICES, isNeighborPracticeTeacher, listedPractices } from "@/lib/practices";
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, SNAPSHOT_REVALIDATE_SECONDS } from "@/lib/cache-tags";
 import { createClient } from "@/lib/supabase/server";
@@ -36,10 +36,14 @@ function hasSupabaseEnv() {
 export function deriveRoles(
   flags: { is_teacher: boolean; is_musician: boolean; is_organizer: boolean; discipline: string[] | null },
   credits: { hasTeacherCredit: boolean; hasMusicianCredit: boolean; hasOrganizerCredit: boolean },
-): { isTeacher: boolean; isMusician: boolean; isOrganizer: boolean } {
+): { isTeacher: boolean; isCiTeacher: boolean; isMusician: boolean; isOrganizer: boolean } {
   const practicesCI = flags.discipline?.includes("contact_improvisation") ?? false;
+  const isCiTeacher = (flags.is_teacher || credits.hasTeacherCredit) && practicesCI;
   return {
-    isTeacher: (flags.is_teacher || credits.hasTeacherCredit) && practicesCI,
+    // I-197: also a teacher when they teach a neighboring practice we list. The CI directory reads
+    // isCiTeacher, so the gate above still holds there.
+    isTeacher: isCiTeacher || isNeighborPracticeTeacher(flags),
+    isCiTeacher,
     isMusician: flags.is_musician || credits.hasMusicianCredit,
     isOrganizer: flags.is_organizer || credits.hasOrganizerCredit,
   };
@@ -130,6 +134,12 @@ export type ListedPerson = {
   /** Every role held, e.g. ["teacher","organizer"]. Drives both the row label and the role filter.
    * Derived via deriveRoles(), same as the detail page — see the comment on that function. */
   roles: string[];
+  /** I-197: the roles held in the CI directory. Read both through rolesFor() (lib/practices.ts). */
+  ciRoles: string[];
+  /** I-197: in the default CI directory. False: listed only under their other practices. */
+  inCiList: boolean;
+  /** Their own practice tags, limited to LISTED_PRACTICES. */
+  practices: string[];
   imageUrl: string | null;
   linkUrl: string | null;
   /** Short, word-boundary-truncated bio for the row's middle column. Null if no bio on file. */
@@ -246,10 +256,12 @@ const loadListedPeople = unstable_cache(
       p.is_teacher && (p.discipline?.includes("contact_improvisation") ?? false);
 
     return profileRes.data
-      .filter((p) => isCreditAdmitted(p) || isConfirmedTeacher(p))
       .flatMap((p) => {
+        const isCiAdmitted = isCreditAdmitted(p) || isConfirmedTeacher(p);
+        // I-197: teachers of the practices next to CI are listed by their own tag, like CI teachers.
+        if (!isCiAdmitted && !isNeighborPracticeTeacher(p)) return [];
         const credit = teacherCredit.get(p.id) ?? { teacher: false, musician: false };
-        const { isTeacher, isOrganizer, isMusician } = deriveRoles(
+        const { isTeacher, isCiTeacher, isOrganizer, isMusician } = deriveRoles(
           { is_teacher: p.is_teacher, is_musician: p.is_musician, is_organizer: p.is_organizer, discipline: p.discipline },
           {
             hasTeacherCredit: credit.teacher,
@@ -257,11 +269,12 @@ const loadListedPeople = unstable_cache(
             hasOrganizerCredit: organizerCredited.has(p.id),
           },
         );
-        const roles = [
-          isTeacher ? "teacher" : null,
+        const otherRoles = [
           isOrganizer ? "organizer" : null,
           isMusician ? "musician" : null,
         ].filter(Boolean) as string[];
+        const roles = isTeacher ? ["teacher", ...otherRoles] : otherRoles;
+        const ciRoles = isCiTeacher ? ["teacher", ...otherRoles] : otherRoles;
         // A credited-as-teacher-only profile whose practice isn't (yet) tagged as CI loses the
         // teacher role entirely (see deriveRoles) and so has no role left to be listed under.
         if (roles.length === 0) return [];
@@ -273,6 +286,9 @@ const loadListedPeople = unstable_cache(
           countryLabel: p.country ? getCountryLabel(p.country) : null,
           isNomadic: Boolean(p.is_nomadic),
           roles,
+          ciRoles,
+          inCiList: isCiAdmitted && ciRoles.length > 0,
+          practices: listedPractices(p.discipline),
           // Pending photos must not appear publicly — the privacy policy states this outright, so
           // presence of image_url is not a sufficient check.
           imageUrl: p.image_status === "approved" ? p.image_url : null,
@@ -286,7 +302,7 @@ const loadListedPeople = unstable_cache(
         return a.name.localeCompare(b.name);
       });
   },
-  ["listed-people-v1"],
+  ["listed-people-v2"],
   { tags: [CACHE_TAGS.profiles], revalidate: SNAPSHOT_REVALIDATE_SECONDS },
 );
 

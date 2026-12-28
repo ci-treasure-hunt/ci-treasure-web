@@ -88,6 +88,8 @@ jobs:
       # community-practices.check.ts (I-197): community practice tags stay inside the vocabulary and
       # are never empty (CI default).
       #
+      # teacher-practices.check.ts (I-197): the CI teacher list stays as it is, other practices show
+      # only behind the filter.
       # series-dates.check.ts (I-200): moving a series' dates together, what blocks a save, and that
       # an exception on the last date doesn't throw renewals off the rhythm.
       #
@@ -110,6 +112,7 @@ jobs:
           npx --yes tsx tests/unit/community-credits.check.ts
           npx --yes tsx tests/unit/event-availability.check.ts
           npx --yes tsx tests/unit/community-practices.check.ts
+          npx --yes tsx tests/unit/teacher-practices.check.ts
           npx --yes tsx tests/unit/send-photo.check.ts
           npx --yes tsx tests/unit/community-digest.check.ts
           npx --yes tsx tests/unit/series-dates.check.ts

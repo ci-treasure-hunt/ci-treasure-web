@@ -57,7 +57,9 @@ export default async function TeachersPage() {
   const countryOptions = Array.from(new Set(people.map((p) => p.country).filter(Boolean) as string[]))
     .map((iso) => ({ value: iso, label: getCountryLabel(iso) }))
     .sort((a, b) => a.label.localeCompare(b.label));
-  const countryCount = countryOptions.length;
+  // I-197: the header counts the CI directory; teachers of other practices are behind the filter.
+  const ciPeople = people.filter((p) => p.inCiList);
+  const countryCount = new Set(ciPeople.map((p) => p.country).filter(Boolean)).size;
 
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-10 sm:px-8 lg:px-10">
@@ -72,7 +74,7 @@ export default async function TeachersPage() {
           <p className="mb-6 max-w-2xl text-lg text-slate-600">
             Browse Contact Improvisation teachers, organizers and musicians around the world, most
             linked to the events they are part of. Filter by country or continent to find who
-            teaches near you.
+            teaches near you, or choose a neighboring practice such as Axis Syllabus or water dance.
           </p>
           <div className="mb-6">
             <HeroAddButton href="/dashboard/new-profile" label="Add yourself" />
@@ -80,7 +82,7 @@ export default async function TeachersPage() {
           <div className="flex justify-start gap-8 text-sm font-medium text-slate-700">
             <span className="flex items-center gap-2">
               <Globe className="size-4 text-(--color-pine)" />
-              {people.length} teachers, organizers and musicians
+              {ciPeople.length} teachers, organizers and musicians
             </span>
             <span className="flex items-center gap-2">
               <MapPin className="size-4 text-slate-400" />

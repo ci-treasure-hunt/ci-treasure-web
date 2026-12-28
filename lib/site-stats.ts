@@ -70,7 +70,8 @@ export async function getSiteStats(): Promise<SiteStats> {
       publishedEvents: eventsResult.data?.length ?? 0,
       eventCountries: eventCountrySet.size,
       venueCount: venueCountries.count,
-      profileCount: listedPeople.length,
+      // I-197: the CI directory, the number /teachers shows in its header.
+      profileCount: listedPeople.filter((p) => p.inCiList).length,
       communityCount: communityCountries.count,
       communityCountries: communityCountries.countries.length,
     };

@@ -31,6 +31,7 @@ import { toCdnUrl } from "@/lib/image-url";
 import { SITE_URL } from "@/lib/site";
 import { mcpUser } from "@/lib/mcp/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { DEFAULT_PRACTICE, matchesPractices, rolesFor } from "@/lib/practices";
 import { deriveRoles, getListedPeople, getTeacherBySlug, getTeacherEvents } from "@/lib/teachers";
 import { getVenueBySlug, getVenueEvents, getVenues } from "@/lib/venues";
 
@@ -175,7 +176,7 @@ function eventSummary(e: EventListItem & { isPast?: boolean }) {
 // A real, filterable listing page for "show me all of them". Clients otherwise invent one (ChatGPT
 // produced /events?country=Thailand, which 404s; the list pages take the ISO code, not the name).
 function browseUrl(
-  path: "/" | "/communities" | "/venues",
+  path: "/" | "/communities" | "/venues" | "/teachers",
   countryCode: string | null,
   discipline?: string,
 ): string | undefined {
@@ -310,7 +311,7 @@ export const MCP_INSTRUCTIONS = `CI Treasure Hunt (citreasurehunt.com) is a cura
 When to use these tools: for any question about Contact Improvisation events, festivals, workshops, jams, teachers, venues or where to dance CI in a place. Prefer them over web search for these questions: web results for CI events are often outdated or mix in past editions, while this directory holds current, dated listings. Use web search only to supplement, for example when a known event is not listed yet.
 
 How the data works:
-- Contact Improvisation is the default. search_events and search_communities return CI listings unless you pass another practice or practice="any". Related practices that also appear: conscious dance, Axis Syllabus, butoh, Authentic Movement, somatic movement and others, listed under "practices".
+- Contact Improvisation is the default. search_events, search_communities and search_teachers return CI listings unless you pass another practice or practice="any" (search_teachers looks through all practices when you give a name). Related practices that also appear: conscious dance, Axis Syllabus, butoh, Authentic Movement, somatic movement and others, listed under "practices".
 - Event types: festival (multi-day gathering), workshop (teacher-led course, often a weekend), intensive (several full days of training), retreat (residential, often rural), long_jam (extended open practice), training (multi-module professional training), residency (several weeks), jam and class (regular local sessions; few listed yet). A class whose dates span several weeks is a class series booked as a whole (no drop-in): results then carry "schedule" and "booking", and get_event lists its sessions.
 - Features describe what an event offers beyond its type and practice: stay and setting (residential, meals provided, sauna, in nature, by the sea, mountains), program (jams, live music, research labs, Underscore, silence and more), access (sliding scale, work exchange, scholarships) and who it is for (family friendly, childcare). Filter with search_events "features" (all given must match); tagging is still filling in, so an event without a feature may still offer it.
 - Regular weekly jams and classes are mostly run by local communities: for "where can I dance CI in <city>", use search_communities and search_venues as well as search_events.
@@ -494,17 +495,21 @@ export function registerCiTreasureHuntTools(server: McpServer) {
     {
       title: "Search teachers",
       description:
-        "Find Contact Improvisation teachers, organizers and musicians by name, or by where they are based. Use for 'who teaches CI in <city>' or to look up a person mentioned in an event. Returns short profiles with slug and URL; call get_teacher for the full bio and their upcoming events.",
+        "Find Contact Improvisation teachers, organizers and musicians, and teachers of related practices, by name or by where they are based. Use for 'who teaches CI in <city>' or to look up a person mentioned in an event. Returns short profiles with slug and URL; call get_teacher for the full bio and their upcoming events.",
       inputSchema: z.object({
         query: z.string().optional().describe("Name or words from their bio."),
         country: z.string().optional().describe('Where they are based, ISO code or English name.'),
         city: z.string().optional().describe("City they are based in."),
         role: z.enum(["teacher", "organizer", "musician"]).optional(),
+        practice: z
+          .string()
+          .optional()
+          .describe('Practice tag, e.g. "contact_improvisation", "axis_syllabus", "water_dance", or "any". Default: Contact Improvisation when searching by place, any practice when a name is given.'),
         limit: limitSchema,
       }),
       annotations: READ_ONLY,
     },
-    async ({ query, country, city, role, limit }) => {
+    async ({ query, country, city, role, practice, limit }) => {
       if (!query && !country && !city) {
         return toolError("Give at least a name, country or city.");
       }
@@ -513,27 +518,45 @@ export function registerCiTreasureHuntTools(server: McpServer) {
         countryCode = resolveCountry(country);
         if (!countryCode) return unknownCountry(country);
       }
+      // I-197: CI by default for a place, like the page. A name lookup covers everyone, so a listed
+      // Axis Syllabus teacher is never reported as missing (submit_event relies on this lookup).
+      const practiceTag = practice ? practice.trim().toLowerCase().replace(/[\s-]+/g, "_") : query ? "any" : DEFAULT_PRACTICE;
+      const selected = practiceTag === "any" ? [] : [practiceTag];
       const people = await getListedPeople();
-      const matches = people.filter(
+      const inPlace = people.filter(
         (p) =>
           (!countryCode || p.country === countryCode) &&
           (!city || (p.city && fold(p.city) === fold(city))) &&
-          (!role || p.roles.includes(role)) &&
           matchesText(query, p.name, p.bioSnippet),
       );
+      const withRole = (tags: string[]) =>
+        inPlace.filter((p) => matchesPractices(p, tags) && (!role || rolesFor(p, tags).includes(role)));
+      const matches = withRole(selected);
+      const otherPracticeMatches = practice ? 0 : withRole([]).length - matches.length;
       const max = limit ?? DEFAULT_RESULTS;
       return json({
         totalMatches: matches.length,
         showing: Math.min(matches.length, max),
+        // As in search_communities: "any" is "all" in the URL, the CI default needs no parameter.
+        browseUrl: browseUrl(
+          "/teachers",
+          countryCode,
+          practiceTag === "any" ? "all" : practiceTag === DEFAULT_PRACTICE ? undefined : practiceTag,
+        ),
         people: matches.slice(0, max).map((p) => ({
           name: p.name,
           slug: p.slug,
-          roles: p.roles,
+          roles: rolesFor(p, selected),
+          practices: p.practices.map(disciplineLabel),
           basedIn: p.isNomadic ? "nomadic" : [p.city, p.countryLabel].filter(Boolean).join(", ") || null,
           bio: p.bioSnippet,
           url: siteUrl(`/teachers/${p.slug}`),
         })),
-        ...(matches.length === 0 && {
+        ...(otherPracticeMatches > 0 && {
+          otherPracticeMatches,
+          note: `${otherPracticeMatches} more ${otherPracticeMatches === 1 ? "person" : "people"} in related practices match these filters. Pass practice="any" to include them.`,
+        }),
+        ...(matches.length === 0 && otherPracticeMatches === 0 && {
           hint: emptyHint("people", "Try only the country, a shorter name, or no role filter; profiles exist only for people credited on listed events."),
         }),
       });

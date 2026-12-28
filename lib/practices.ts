@@ -67,3 +67,43 @@ export function sanitizeCommunityPractices(input: unknown, stored: readonly stri
   }
   return seen.size > 0 ? [...seen] : [DEFAULT_PRACTICE];
 }
+
+/**
+ * I-197: the practices /teachers can be filtered by, next to CI: the self-select list plus the
+ * curated tags we list events and communities for. Yoga, breathwork, Feldenkrais and the like stay
+ * out on purpose: as tags on a CI teacher they are data, but they do not put anyone in the directory.
+ */
+export const LISTED_PRACTICES: readonly string[] = [
+  ...SELF_SELECTABLE_PRACTICES,
+  "eco_somatics",
+  "aquatic_bodywork",
+  "contactango",
+];
+
+export function listedPractices(discipline: readonly string[] | null | undefined): string[] {
+  return (discipline ?? []).filter((d) => LISTED_PRACTICES.includes(d));
+}
+
+/** Teaches a listed practice other than CI, by their own profile tag. */
+export function isNeighborPracticeTeacher(p: { is_teacher: boolean; discipline: string[] | null }): boolean {
+  return p.is_teacher && listedPractices(p.discipline).some((d) => d !== DEFAULT_PRACTICE);
+}
+
+type PracticeListing = {
+  /** Listed in the default CI directory, which also holds organizers and musicians of CI events. */
+  inCiList: boolean;
+  practices: string[];
+  roles: string[];
+  ciRoles: string[];
+};
+
+/** `selected` empty means all practices. */
+export function matchesPractices(p: PracticeListing, selected: readonly string[]): boolean {
+  if (selected.length === 0) return true;
+  return selected.some((d) => (d === DEFAULT_PRACTICE ? p.inCiList : p.practices.includes(d)));
+}
+
+/** In the CI view an Axis Syllabus teacher who organizes CI events is an organizer, not a teacher. */
+export function rolesFor(p: PracticeListing, selected: readonly string[]): string[] {
+  return selected.length === 1 && selected[0] === DEFAULT_PRACTICE ? p.ciRoles : p.roles;
+}
