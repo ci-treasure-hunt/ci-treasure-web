@@ -75,6 +75,9 @@ jobs:
       #
       # online-events.check.ts (I-191): online programs validate without a place but with a
       # timezone, display as "Online" and get no Facebook group.
+      #
+      # community-credits.check.ts (I-153): saving an event in the admin form keeps its community
+      # credits unless the form sent a new list.
       - name: Unit checks
         run: |
           npx --yes tsx tests/unit/url-safety.check.ts
@@ -88,3 +91,4 @@ jobs:
           npx --yes tsx tests/unit/event-validation.check.ts
           npx --yes tsx tests/unit/online-events.check.ts
           npx --yes tsx tests/unit/listed-match.check.ts
+          npx --yes tsx tests/unit/community-credits.check.ts

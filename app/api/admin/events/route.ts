@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { buildPrice } from "@/lib/organizer-events";
 import { resolveExternalEventImage } from "@/lib/rehost-image";
 import { resolveVenueLocation } from "@/lib/geocode";
+import { communityCreditRows } from "@/lib/admin-events";
 
 import { setEntityEmail } from "@/lib/entity-email";
 import { setEntityPhoneContacts } from "@/lib/entity-phone-contacts";
@@ -144,6 +145,12 @@ export async function POST(request: NextRequest) {
     if (organizerRows.length) {
       const { error: organizersError } = await supabase.from("event_organizers").insert(organizerRows);
       if (organizersError) throw organizersError;
+    }
+
+    const communityRows = communityCreditRows(data.id, payload.communities);
+    if (communityRows?.length) {
+      const { error: communitiesError } = await supabase.from("event_organizers").insert(communityRows);
+      if (communitiesError) throw communitiesError;
     }
 
     return NextResponse.json({ id: data.id });

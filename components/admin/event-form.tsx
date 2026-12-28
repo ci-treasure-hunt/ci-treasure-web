@@ -17,6 +17,7 @@ import {
   ORGANIZER_ROLE_OPTIONS,
   TEACHER_ROLE_OPTIONS,
   createEmptyEventFormData,
+  type AdminCommunityItem,
   type AdminEventFormData,
   type AdminLinkItem,
   type AdminPersonItem,
@@ -466,6 +467,8 @@ export function EventForm({
         onChange={(organizers) => setForm({ ...form, organizers })}
       />
 
+      <CommunityPicker items={form.communities} onChange={(communities) => setForm({ ...form, communities })} />
+
       <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         {saveError ? <p className="text-sm text-rose-700">{saveError}</p> : null}
         {saveSuccess ? <p className="text-sm text-emerald-700">{saveSuccess}</p> : null}
@@ -703,6 +706,132 @@ function PeoplePicker({
           ))
         ) : (
           <p className="text-sm text-slate-500">No {title.toLowerCase()} linked yet.</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+type CommunitySearchResult = { id: string; name: string; city: string | null; country: string | null };
+
+// Communities credited as organizer (I-153). No inline create, unlike PeoplePicker: publishing a
+// community posts it to Telegram, so that stays in /admin/communities.
+function CommunityPicker({
+  items,
+  onChange,
+}: {
+  items: AdminCommunityItem[];
+  onChange: (items: AdminCommunityItem[]) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<CommunitySearchResult[]>([]);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  // The query the shown results belong to, so "No match" never flashes while a search is running.
+  const [searchedQuery, setSearchedQuery] = useState("");
+  const abortRef = useRef<AbortController | null>(null);
+
+  async function handleQueryChange(nextQuery: string) {
+    setQuery(nextQuery);
+    abortRef.current?.abort();
+    setSearchError(null);
+
+    const trimmed = nextQuery.trim();
+    if (trimmed.length < 2) {
+      setResults([]);
+      return;
+    }
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    try {
+      const response = await fetch(`/api/admin/communities/search?q=${encodeURIComponent(trimmed)}`, {
+        signal: controller.signal,
+      });
+      const payload = await response.json().catch(() => ({ results: [] }));
+      if (!response.ok) {
+        throw new Error(payload.error ?? "Search failed.");
+      }
+      setResults(payload.results ?? []);
+      setSearchedQuery(trimmed);
+    } catch (error) {
+      if (error instanceof Error && error.name !== "AbortError") {
+        setSearchError(error.message);
+      }
+    }
+  }
+
+  function addCommunity(result: CommunitySearchResult) {
+    if (!items.some((item) => item.communityId === result.id)) {
+      onChange([...items, { communityId: result.id, name: result.name, role: ORGANIZER_ROLE_OPTIONS[0] }]);
+    }
+    setQuery("");
+    setResults([]);
+  }
+
+  const noMatch = query.trim().length >= 2 && searchedQuery === query.trim() && !results.length && !searchError;
+
+  return (
+    <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+      <h3 className="font-serif text-2xl text-slate-950">Organizing communities</h3>
+      <p className="mt-1 text-sm text-slate-600">
+        Communities shown as organizer on the event page. Only published communities can be added.
+      </p>
+
+      <div className="mt-4 rounded-2xl border border-(--color-sand-strong) bg-(--color-mist) p-4">
+        <div className="flex flex-col gap-3">
+          <input
+            value={query}
+            onChange={(event) => void handleQueryChange(event.target.value)}
+            className={inputClassName}
+            placeholder="Search communities"
+            aria-label="Search communities"
+          />
+          {searchError ? <p className="text-sm text-rose-700">{searchError}</p> : null}
+          {noMatch ? <p className="text-sm text-slate-500">No published community with that name.</p> : null}
+          {results.map((result) => (
+            <button
+              key={result.id}
+              type="button"
+              onClick={() => addCommunity(result)}
+              className="rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-left text-sm font-medium text-slate-900"
+            >
+              {result.name}{" "}
+              <span className="text-slate-500">{[result.city, result.country].filter(Boolean).join(", ")}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-4 space-y-3">
+        {items.length ? (
+          items.map((item, index) => (
+            <div key={item.communityId} className="rounded-2xl border border-(--color-sand-strong) bg-(--color-mist) p-4">
+              <div className="grid gap-3 md:grid-cols-[2fr_1fr_auto] md:items-center">
+                <p className="font-medium text-slate-950">{item.name}</p>
+                <select
+                  value={item.role}
+                  onChange={(event) => updateArrayItem(items, index, { role: event.target.value }, onChange)}
+                  className={inputClassName}
+                  aria-label={`Role of ${item.name}`}
+                >
+                  {ORGANIZER_ROLE_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => onChange(items.filter((_, itemIndex) => itemIndex !== index))}
+                  className="text-sm font-semibold text-rose-700"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          ))
+        ) : (
+          <p className="text-sm text-slate-500">No communities linked yet.</p>
         )}
       </div>
     </section>

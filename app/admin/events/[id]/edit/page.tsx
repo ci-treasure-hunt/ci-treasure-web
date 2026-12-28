@@ -17,8 +17,12 @@ export default async function AdminEditEventPage({
   const { id } = await params;
   const supabase = createAdminClient();
 
-  const [{ data: event, error: eventError }, { data: teachers, error: teacherError }, { data: organizers, error: organizerError }] =
-    await Promise.all([
+  const [
+    { data: event, error: eventError },
+    { data: teachers, error: teacherError },
+    { data: organizers, error: organizerError },
+    { data: communities, error: communityError },
+  ] = await Promise.all([
       supabase
         .from("events")
         .select("id, title, type, status, start_date, end_date, start_time, end_time, timezone, format, listed_until, self_paced, city, country, address, venue_id, venues(id, name, city, country), description, image_url, cancelled, cancelled_text, hide, price, links")
@@ -32,6 +36,10 @@ export default async function AdminEditEventPage({
         .from("event_organizers")
         .select("organizer_id, role, profiles!inner(name)")
         .eq("event_id", id),
+      supabase
+        .from("event_organizers")
+        .select("community_id, role, communities!inner(name)")
+        .eq("event_id", id),
     ]);
 
   if (eventError || !event) {
@@ -42,6 +50,9 @@ export default async function AdminEditEventPage({
   }
   if (organizerError) {
     throw new Error(organizerError.message);
+  }
+  if (communityError) {
+    throw new Error(communityError.message);
   }
 
   // `text` is the shape a few early /addevent rows used for the same thing as `full`.
@@ -59,6 +70,11 @@ export default async function AdminEditEventPage({
     organizer_id: string;
     role: string;
     profiles: { name?: string } | Array<{ name?: string }> | null;
+  }>;
+  const communityRows = (communities ?? []) as Array<{
+    community_id: string;
+    role: string;
+    communities: { name?: string } | Array<{ name?: string }> | null;
   }>;
   const priceItems =
     typeof event.price === "object" && event.price && "items" in event.price && Array.isArray((event.price as { items?: unknown[] }).items)
@@ -119,6 +135,11 @@ export default async function AdminEditEventPage({
     organizers: organizerRows.map((item) => ({
       profileId: item.organizer_id,
       name: Array.isArray(item.profiles) ? item.profiles[0]?.name ?? "Unknown" : item.profiles?.name ?? "Unknown",
+      role: item.role,
+    })),
+    communities: communityRows.map((item) => ({
+      communityId: item.community_id,
+      name: Array.isArray(item.communities) ? item.communities[0]?.name ?? "Unknown" : item.communities?.name ?? "Unknown",
       role: item.role,
     })),
   };

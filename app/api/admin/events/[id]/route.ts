@@ -7,6 +7,7 @@ import { buildPrice } from "@/lib/organizer-events";
 import { resolveExternalEventImage } from "@/lib/rehost-image";
 import { removeImageIfUnused } from "@/lib/upload-action";
 import { resolveVenueLocation } from "@/lib/geocode";
+import { communityCreditRows } from "@/lib/admin-events";
 
 import { setEntityEmail } from "@/lib/entity-email";
 import { setEntityPhoneContacts } from "@/lib/entity-phone-contacts";
@@ -160,7 +161,13 @@ export async function PUT(
       }
     }
 
-    const { error: deleteOrganizersError } = await supabase.from("event_organizers").delete().eq("event_id", id);
+    // Only people: community credits (I-153) are rows in the same table with organizer_id NULL and
+    // are replaced separately below.
+    const { error: deleteOrganizersError } = await supabase
+      .from("event_organizers")
+      .delete()
+      .eq("event_id", id)
+      .not("organizer_id", "is", null);
     if (deleteOrganizersError) {
       throw deleteOrganizersError;
     }
@@ -175,6 +182,25 @@ export async function PUT(
       const { error: insertOrganizersError } = await supabase.from("event_organizers").insert(organizerRows);
       if (insertOrganizersError) {
         throw insertOrganizersError;
+      }
+    }
+
+    // null = the field was not sent, so the stored community credits stay as they are.
+    const communityRows = communityCreditRows(id, payload.communities);
+    if (communityRows) {
+      const { error: deleteCommunitiesError } = await supabase
+        .from("event_organizers")
+        .delete()
+        .eq("event_id", id)
+        .not("community_id", "is", null);
+      if (deleteCommunitiesError) {
+        throw deleteCommunitiesError;
+      }
+      if (communityRows.length) {
+        const { error: insertCommunitiesError } = await supabase.from("event_organizers").insert(communityRows);
+        if (insertCommunitiesError) {
+          throw insertCommunitiesError;
+        }
       }
     }
 

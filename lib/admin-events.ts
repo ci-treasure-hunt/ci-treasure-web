@@ -57,6 +57,28 @@ export type AdminPersonItem = {
   role: string;
 };
 
+// A community credited as organizer (event_organizers.community_id, I-153).
+export type AdminCommunityItem = {
+  communityId: string;
+  name: string;
+  role: string;
+};
+
+/**
+ * event_organizers rows for the form's community credits, or null when the caller did not send the
+ * field, so that a save without it leaves the stored credits alone. Deduped here because the table
+ * has no unique constraint on (event_id, community_id).
+ */
+export function communityCreditRows(eventId: string, items: AdminCommunityItem[] | undefined) {
+  if (!Array.isArray(items)) {
+    return null;
+  }
+  const seen = new Set<string>();
+  return items
+    .filter((item) => !seen.has(item.communityId) && seen.add(item.communityId))
+    .map((item) => ({ event_id: eventId, community_id: item.communityId, role: item.role }));
+}
+
 export type AdminEventFormData = {
   id: string | null;
   title: string;
@@ -101,6 +123,7 @@ export type AdminEventFormData = {
   phoneContacts: PhoneContactInput[];
   teachers: AdminPersonItem[];
   organizers: AdminPersonItem[];
+  communities: AdminCommunityItem[];
 };
 
 export function createEmptyEventFormData(): AdminEventFormData {
@@ -135,5 +158,6 @@ export function createEmptyEventFormData(): AdminEventFormData {
     phoneContacts: [],
     teachers: [],
     organizers: [],
+    communities: [],
   };
 }
