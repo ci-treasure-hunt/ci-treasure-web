@@ -16,6 +16,7 @@ const VALID_REASONS = [
   "misleading_or_unsafe",
   "illegal_other",
   "privacy_objection",
+  "sold_out_or_closed",
 ] as const;
 const PRIVACY_OBJECTION = "privacy_objection";
 const RATE_LIMIT = 5;
@@ -28,6 +29,7 @@ const REASON_LABELS: Record<string, string> = {
   misleading_or_unsafe: "Misleading claims or safety concern",
   illegal_other: "Other / illegal content",
   privacy_objection: "Removal of my personal data (Art. 21 GDPR objection)",
+  sold_out_or_closed: "Sold out or registration closed",
 };
 
 export type ReportInput = {
@@ -48,6 +50,10 @@ export async function submitReport(
     return { success: false, error: "invalid" };
   }
   if (!VALID_REASONS.includes(input.reason as (typeof VALID_REASONS)[number])) {
+    return { success: false, error: "invalid" };
+  }
+
+  if (input.reason === "sold_out_or_closed" && input.entity_type !== "event") {
     return { success: false, error: "invalid" };
   }
 

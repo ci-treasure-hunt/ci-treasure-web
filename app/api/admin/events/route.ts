@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { normalizeAvailability } from "@/lib/event-availability";
 import { requireAdminRequestUser } from "@/lib/admin-api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildPrice } from "@/lib/organizer-events";
@@ -99,6 +100,8 @@ export async function POST(request: NextRequest) {
         image_url: imageUrl,
         cancelled: Boolean(payload.cancelled),
         cancelled_text: payload.cancelled ? payload.cancelledText || "" : null,
+        // I-199: only when sent, so a caller that omits it can't wipe an organizer's status.
+        ...(payload.availability !== undefined ? { availability: normalizeAvailability(payload.availability) } : {}),
         hide: Boolean(payload.hide),
         venue_id,
         address,

@@ -8,6 +8,7 @@ import { CountryPicker } from "@/components/shared/country-picker";
 import { CurrencyPicker } from "@/components/shared/currency-picker";
 import { VenuePicker } from "@/components/shared/venue-picker";
 import { PhoneContactsEditor } from "@/components/shared/phone-contacts-editor";
+import { AVAILABILITY_OPTIONS } from "@/lib/event-availability";
 import { compressImageForUpload } from "@/lib/client-image-compress";
 import { ONLINE_FREE_UNTIL } from "@/lib/event-display";
 import {
@@ -348,6 +349,20 @@ export function EventForm({
           <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
             <input type="checkbox" checked={form.cancelled} onChange={(event) => setForm({ ...form, cancelled: event.target.checked })} />
             Cancelled
+          </label>
+          <label className="flex items-center gap-3 text-sm font-medium text-slate-700">
+            Places
+            <select
+              value={form.availability}
+              onChange={(event) => setForm({ ...form, availability: event.target.value as AdminEventFormData["availability"] })}
+              className="rounded-xl border border-(--color-sand-strong) bg-white px-3 py-1.5 text-sm text-slate-900"
+            >
+              {AVAILABILITY_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
           </label>
         </div>
 

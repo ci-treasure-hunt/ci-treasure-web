@@ -78,6 +78,9 @@ jobs:
       #
       # community-credits.check.ts (I-153): saving an event in the admin form keeps its community
       # credits unless the form sent a new list.
+      #
+      # event-availability.check.ts (I-199): which sold-out badge shows, how a recurring series with one
+      # full date collapses, and that new or copied dates never inherit the status.
       - name: Unit checks
         run: |
           npx --yes tsx tests/unit/url-safety.check.ts
@@ -92,3 +95,4 @@ jobs:
           npx --yes tsx tests/unit/online-events.check.ts
           npx --yes tsx tests/unit/listed-match.check.ts
           npx --yes tsx tests/unit/community-credits.check.ts
+          npx --yes tsx tests/unit/event-availability.check.ts

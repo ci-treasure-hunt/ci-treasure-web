@@ -5,6 +5,7 @@
 // OrganizerTeacherItem) since organizers otherwise had no way to add a teacher until after
 // their event already existed (found live 2026-07-22).
 
+import { normalizeAvailability, type EventAvailability } from "@/lib/event-availability";
 import { type EventFormat, normalizeEventFormat } from "@/lib/event-display";
 import type { AdminLinkItem, AdminPriceItem } from "./admin-events";
 import { COUNTRIES } from "./countries";
@@ -149,6 +150,8 @@ export type OrganizerEventFormData = {
   discipline: string[];
   cancelled: boolean;
   cancelledText: string;
+  // I-199: "" = open or unknown.
+  availability: EventAvailability | "";
   priceItems: AdminPriceItem[];
   // price.notes, see buildPrice().
   priceNotes: string;
@@ -269,6 +272,7 @@ export function createEmptyOrganizerEventFormData(): OrganizerEventFormData {
     discipline: ["contact_improvisation"],
     cancelled: false,
     cancelledText: "",
+    availability: "",
     priceItems: [],
     priceNotes: "",
     linkItems: [],
@@ -388,6 +392,7 @@ type EventRowForForm = {
   discipline: string[] | null;
   cancelled: boolean | null;
   cancelled_text: string | null;
+  availability: string | null;
   price: { items?: Array<{ amount?: number | null; currency?: string; description?: string }>; notes?: string; note?: string } | null;
   links: { items?: Array<{ type?: string; url?: string; label?: string }> } | null;
 };
@@ -425,6 +430,7 @@ export function eventRowToFormData(row: EventRowForForm): OrganizerEventFormData
     discipline: row.discipline?.length ? row.discipline : ["contact_improvisation"],
     cancelled: row.cancelled ?? false,
     cancelledText: row.cancelled_text ?? "",
+    availability: normalizeAvailability(row.availability) ?? "",
     priceItems: (row.price?.items ?? []).map((p) => ({
       // Stored minor units → back to major units for editing.
       amount: p.amount != null ? String(p.amount / 100) : "",

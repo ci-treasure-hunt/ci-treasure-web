@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { buildRichCaption, isClassSeries, TEACHER_ROLES, slugify } from '../_shared/announce-format.ts'
+import { buildRichCaption, isClassSeries, soldOutText, TEACHER_ROLES, slugify } from '../_shared/announce-format.ts'
 import { sameSiblingAlreadyAnnounced } from '../_shared/series-guard.ts'
 
 const BOT_TOKEN = Deno.env.get('TELEGRAM_BOT_TOKEN')!
@@ -262,7 +262,8 @@ Deno.serve(async (req) => {
     const url   = `https://citreasurehunt.com/events/${event.short_id}-${slugify(event.title)}`
     const isCi = disciplines.includes('contact_improvisation')
     const disciplineTag = !isCi && disciplines.length ? `[${disciplines.join(', ')}] ` : ''
-    const text = `New: ${disciplineTag}${toFlag(event.country)} ${formatDates(event.start_date, event.end_date)} — [${title}](${url}), ${escapeMarkdown(location)}`
+    const soldOut = soldOutText(event)
+    const text = `New: ${disciplineTag}${toFlag(event.country)} ${formatDates(event.start_date, event.end_date)} — [${title}](${url}), ${escapeMarkdown(location)}${soldOut ? ` · ${soldOut}` : ''}`
 
     const listRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
       method: 'POST',

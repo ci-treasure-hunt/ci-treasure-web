@@ -10,6 +10,7 @@ import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 
 import { formatEventDateRange, getCountryLabel, getEventHref, getTypeLabel, type EventListItem } from "@/lib/event-display";
+import { STATUS_BADGE_CLASS, eventStatusBadge } from "@/lib/event-availability";
 import { escapeHtml } from "@/lib/utils";
 
 // Standard fix for Leaflet default icon markers in Next.js/Webpack environment
@@ -190,9 +191,10 @@ export default function EventMap({ events, highlightedEventId, onMarkerClick, on
 
       // Build rich aesthetic popup content
       const eventHref = getEventHref(event);
-      const badgeText = event.cancelled ? "Cancelled" : isSoon ? "Soon" : getTypeLabel(event.type);
-      const badgeColor = event.cancelled
-        ? "bg-rose-100 text-rose-700"
+      const statusBadge = eventStatusBadge(event);
+      const badgeText = statusBadge?.label ?? (isSoon ? "Soon" : getTypeLabel(event.type));
+      const badgeColor = statusBadge
+        ? STATUS_BADGE_CLASS[statusBadge.tone]
         : isSoon
           ? "bg-pink-500 text-white"
           : "bg-violet-100 text-violet-700";

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarDays, Clock3, ExternalLink, GraduationCap, Languages, Laptop, MapPin } from "lucide-react";
 
 import { ShareButton } from "@/components/share-button";
+import { EventStatusBadge } from "@/components/event-status-badge";
 import { ReportButton } from "@/components/report-button";
 import { SegmentsSection } from "@/components/segments-section";
 import { RevealEmail } from "@/components/reveal-email";
@@ -25,6 +26,7 @@ import {
 import { toCdnUrl } from "@/lib/image-url";
 import { accommodationLabel, getFeature } from "@/lib/event-features";
 import { formatClassSeriesLabel, formatEventDateRange, getCountryLabel, getEventHref, getEventLocation, getTypeLabel } from "@/lib/event-display";
+import { shownAvailability } from "@/lib/event-availability";
 import { SITE_URL } from "@/lib/site";
 
 function renderDescription(text: string) {
@@ -64,6 +66,8 @@ export function EventDetailView({
   const classSeries = event.classSeries ?? null;
   const today = new Date().toISOString().slice(0, 10);
   const classSeriesStarted = Boolean(classSeries) && !event.isPast && event.startDate < today;
+  // I-199: null once it no longer matters (cancelled, ended, class series under way).
+  const availability = event.isPast ? null : shownAvailability(event, today);
   const SCHEMA_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
   // I-181: the street address under the place's name. Skipped when the name already contains it,
@@ -170,10 +174,16 @@ export function EventDetailView({
             "@type": "Offer",
             price: typeof event.priceItems[0].amount === "number" ? event.priceItems[0].amount / 100 : undefined,
             priceCurrency: event.priceItems[0].currency,
-            availability: "https://schema.org/InStock",
+            availability: availability ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
             url: event.primaryRegistrationUrl ?? `${SITE_URL}/events/${event.slug}`,
           }
-        : undefined,
+        : availability
+          ? {
+              "@type": "Offer",
+              availability: "https://schema.org/SoldOut",
+              url: event.primaryRegistrationUrl ?? `${SITE_URL}/events/${event.slug}`,
+            }
+          : undefined,
     url: `${SITE_URL}/events/${event.slug}`,
   };
 
@@ -279,6 +289,13 @@ export function EventDetailView({
               {event.cancelled ? (
                 <div className="rounded-[1.5rem] border border-rose-200 bg-rose-50 p-4 text-sm leading-6 text-rose-950">
                   <p className="font-semibold">This event has been cancelled.</p>
+                </div>
+              ) : availability ? (
+                <div className="rounded-[1.5rem] border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+                  <p>
+                    <span className="font-semibold">This event is sold out.</span>
+                    {availability === "waitlist" ? " You can join the waiting list." : ""}
+                  </p>
                 </div>
               ) : null}
 
@@ -683,9 +700,12 @@ function SeriesSection({
                 </span>
               </div>
               <div className="mt-4 flex items-center justify-between">
-                <span className="inline-flex items-center rounded-full border border-slate-100 bg-slate-50 px-3 py-1 text-xs font-medium tracking-wider text-slate-600 uppercase">
-                  {getTypeLabel(sibling.type)}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center rounded-full border border-slate-100 bg-slate-50 px-3 py-1 text-xs font-medium tracking-wider text-slate-600 uppercase">
+                    {getTypeLabel(sibling.type)}
+                  </span>
+                  <EventStatusBadge event={sibling} />
+                </div>
                 {isCurrent && (
                   <span className="text-xs font-bold text-(--color-pine) uppercase tracking-wider">Current event</span>
                 )}
@@ -723,6 +743,7 @@ function SeriesSection({
                   {sibling.title !== seriesName ? (
                     <span className="truncate text-slate-600">{sibling.title}</span>
                   ) : null}
+                  <EventStatusBadge event={sibling} size="sm" />
                 </Link>
               </li>
             ))}

@@ -3,6 +3,8 @@
 // browser bundle just to format a date or a country name. Nothing in this file may import
 // @/lib/supabase/* or touch the network — that's the whole point of the split.
 
+import type { EventAvailability } from "@/lib/event-availability";
+
 export type SegmentItem = {
   title: string;
   startDate?: string;
@@ -54,6 +56,10 @@ export type EventListItem = {
   // ISO 639-1 codes, for the homepage language filter (I-073).
   language: string[];
   cancelled: boolean;
+  // I-199: null = open or unknown. Show it through lib/event-availability.ts, not directly.
+  availability: EventAvailability | null;
+  // Filled by collapseRecurringSeries(): this (first) date is full, but a later one isn't.
+  laterDateOpen?: boolean;
   // I-171: set only when the event belongs to a `recurring` series (interchangeable instances,
   // D-02), so lists can collapse it with collapseRecurringSeries(). Sequential series stay
   // unset: their parts are distinct events and list individually, in order (DEC-6b).
@@ -402,6 +408,7 @@ export function collapseRecurringSeries<T extends EventListItem>(events: T[]): T
     const first = firstBySeries.get(seriesId);
     if (first) {
       first.moreDates = [...(first.moreDates ?? []), event.startDate];
+      if (first.availability && !event.availability && !event.cancelled) first.laterDateOpen = true;
       continue;
     }
     const copy = { ...event, moreDates: [] };

@@ -18,6 +18,8 @@
 // triggered from the browser, it needs its own authorization check, not a move back into an
 // actions module.
 
+import { availabilityOptionLabel, type EventAvailability } from "@/lib/event-availability";
+
 const EVENT_THREAD_ID = Number(process.env.TELEGRAM_EVENT_THREAD_ID ?? 685);
 
 export async function notifyAdminTeacherAdded(
@@ -96,4 +98,38 @@ export async function notifyAdminSeriesDatesAdded(seriesTitle: string, count: nu
       link_preview_options: { is_disabled: true },
     }),
   });
+}
+
+// I-199: an organizer changed the sold-out status of a published event. Live Telegram posts don't
+// follow on their own, so this names the short_id for /editannouncement. The save already went
+// through, so a failed message must not turn it into an error.
+export async function notifyAdminAvailabilityChanged(
+  eventTitle: string,
+  shortId: string,
+  availability: EventAvailability | null,
+) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
+  if (!token || !chatId) return;
+
+  const text = [
+    `🎟️ Places changed to "${availabilityOptionLabel(availability)}": ${eventTitle}`,
+    `https://citreasurehunt.com/events/${shortId}`,
+    `Update the Telegram posts: /editannouncement ${shortId}`,
+  ].join("\n");
+
+  try {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        message_thread_id: EVENT_THREAD_ID,
+        text,
+        link_preview_options: { is_disabled: true },
+      }),
+    });
+  } catch (e) {
+    console.error(`[notify] availability change: ${e instanceof Error ? e.message : String(e)}`);
+  }
 }

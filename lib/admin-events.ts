@@ -1,3 +1,4 @@
+import type { EventAvailability } from "@/lib/event-availability";
 import type { PhoneContactInput } from "./phone-contacts";
 
 export const EVENT_TYPE_OPTIONS = [
@@ -114,6 +115,8 @@ export type AdminEventFormData = {
   imageUrl: string;
   cancelled: boolean;
   cancelledText: string;
+  // I-199: "" = open or unknown.
+  availability: EventAvailability | "";
   hide: boolean;
   priceItems: AdminPriceItem[];
   // price.notes, see buildPrice() in lib/organizer-events.ts.
@@ -151,6 +154,7 @@ export function createEmptyEventFormData(): AdminEventFormData {
     imageUrl: "",
     cancelled: false,
     cancelledText: "",
+    availability: "",
     hide: false,
     priceItems: [],
     priceNotes: "",

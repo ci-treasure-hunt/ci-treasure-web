@@ -49,6 +49,8 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
   const selectedDuration = searchParams.get("length") ?? "";
   const selectedLanguage = searchParams.get("lang") ?? "";
   const soonOnly = searchParams.get("soon") === "1";
+  // I-199: off by default. Not "available only": an event without a status may still be full.
+  const hideSoldOut = searchParams.get("open") === "1";
 
   function setParam(key: string, value: string) {
     const params = new URLSearchParams(searchParams.toString());
@@ -64,6 +66,7 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
   const setSelectedDuration = (v: string) => setParam("length", v);
   const setSelectedLanguage = (v: string) => setParam("lang", v);
   const setSoonOnly = (v: boolean) => setParam("soon", v ? "1" : "");
+  const setHideSoldOut = (v: boolean) => setParam("open", v ? "1" : "");
 
   // Keep sessionStorage in sync so the smart back button can return here with filters intact
   useEffect(() => {
@@ -147,7 +150,7 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
   const [prevFilteredEvents, setPrevFilteredEvents] = useState<EventListItem[] | null>(null);
 
   const activeFilterCount =
-    [selectedCountry, selectedType, selectedDuration, selectedMonth, selectedLanguage, soonOnly ? "1" : ""].filter(Boolean).length +
+    [selectedCountry, selectedType, selectedDuration, selectedMonth, selectedLanguage, soonOnly ? "1" : "", hideSoldOut ? "1" : ""].filter(Boolean).length +
     selectedFeatures.length;
 
   // Reset all filters
@@ -252,6 +255,9 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
       .map((code) => ({ value: code, label: label(code) }));
   }, [events]);
 
+  // Only offered when it would do something, or when a shared link already turned it on.
+  const showSoldOutFilter = hideSoldOut || events.some((e) => e.availability);
+
   // Extract unique months from events for the month filter
   const monthOptions = useMemo(() => {
     const months = Array.from(new Set(events.map((e) => e.startDate.substring(0, 7))));
@@ -316,6 +322,11 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
         return false;
       }
 
+      // 5b. Hide sold-out events, with or without a waiting list (I-199)
+      if (hideSoldOut && event.availability) {
+        return false;
+      }
+
       // 6. Features (I-184): every selected feature must be present
       if (selectedFeatures.length > 0 && !selectedFeatures.every((f) => event.features.includes(f))) {
         return false;
@@ -328,7 +339,7 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
 
       return true;
     }));
-  }, [events, searchQuery, selectedCountry, selectedType, selectedDuration, selectedMonth, soonOnly, selectedDisciplines, showAllDisciplines, selectedFeatures, selectedLanguage]);
+  }, [events, searchQuery, selectedCountry, selectedType, selectedDuration, selectedMonth, soonOnly, hideSoldOut, selectedDisciplines, showAllDisciplines, selectedFeatures, selectedLanguage]);
 
   const totalListed = useMemo(() => collapseRecurringSeries(events).length, [events]);
 
@@ -562,13 +573,26 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
               />
               <span>Happening soon (14 days)</span>
             </label>
+
+            {/* Sold-out checkbox (I-199) */}
+            {showSoldOutFilter && (
+              <label className="flex items-center gap-2 py-1 text-xs text-slate-600 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={hideSoldOut}
+                  onChange={(e) => setHideSoldOut(e.target.checked)}
+                  className="rounded border-slate-300 text-violet-600 outline-none transition focus:ring-violet-500/20"
+                />
+                <span>Hide sold-out events</span>
+              </label>
+            )}
           </div>
 
           <div className="flex items-center gap-4 text-xs font-semibold text-slate-500 w-full justify-between sm:w-auto sm:justify-end border-t border-slate-50 pt-2 sm:border-none sm:pt-0">
             <span>
               {filteredEvents.length} of {totalListed} events
             </span>
-            {(searchQuery || selectedCountry || selectedType || selectedDuration || selectedMonth || selectedLanguage || soonOnly || selectedFeatures.length > 0) && (
+            {(searchQuery || selectedCountry || selectedType || selectedDuration || selectedMonth || selectedLanguage || soonOnly || hideSoldOut || selectedFeatures.length > 0) && (
               <button
                 onClick={resetFilters}
                 className="text-violet-600 hover:text-violet-800 transition"

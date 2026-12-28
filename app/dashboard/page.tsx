@@ -5,7 +5,9 @@ import { isAdminEmail } from "@/lib/admin-auth";
 import { RemoveMeButton } from "@/components/organizer/remove-me-button";
 import { findClaimSuggestion, type ClaimSuggestion } from "@/lib/claim-suggestion";
 import { buildEventSlug } from "@/lib/events";
-import { formatEventDateRange, getCountryLabel } from "@/lib/event-display";
+import { AvailabilitySelect } from "@/components/organizer/availability-select";
+import { normalizeAvailability } from "@/lib/event-availability";
+import { formatEventDateRange, getCountryLabel, isUpcomingListing } from "@/lib/event-display";
 import { fbGroupsForEvent, type FbGroup } from "@/lib/fb-groups";
 import { FbGroupLinks } from "@/components/fb-group-links";
 import { getManageableSeriesIds } from "@/lib/series-access";
@@ -21,6 +23,8 @@ type DashboardEvent = {
   id: string;
   short_id: string;
   title: string;
+  type: string;
+  availability: string | null;
   start_date: string | null;
   end_date: string | null;
   city: string | null;
@@ -166,7 +170,7 @@ export default async function DashboardPage({
       : `user_id.eq.${user.id}`;
     const { data: orgRows } = await supabase
       .from("events")
-      .select("id, short_id, title, start_date, end_date, city, country, cancelled, status, admin_notes")
+      .select("id, short_id, title, type, start_date, end_date, city, country, cancelled, availability, status, admin_notes")
       .or(orgOrFilter)
       .order("start_date", { ascending: true });
     organizeEvents = (orgRows ?? []) as DashboardEvent[];
@@ -195,7 +199,7 @@ export default async function DashboardPage({
     if (teachIds.length > 0) {
       const { data: teachRows } = await supabase
         .from("events")
-        .select("id, short_id, title, start_date, end_date, city, country, cancelled, status, admin_notes")
+        .select("id, short_id, title, type, start_date, end_date, city, country, cancelled, availability, status, admin_notes")
         .in("id", teachIds)
         .order("start_date", { ascending: true });
       teachEvents = (teachRows ?? []) as DashboardEvent[];
@@ -211,7 +215,7 @@ export default async function DashboardPage({
     if (musicIds.length > 0) {
       const { data: musicRows } = await supabase
         .from("events")
-        .select("id, short_id, title, start_date, end_date, city, country, cancelled, status, admin_notes")
+        .select("id, short_id, title, type, start_date, end_date, city, country, cancelled, availability, status, admin_notes")
         .in("id", musicIds)
         .order("start_date", { ascending: true });
       musicEvents = (musicRows ?? []) as DashboardEvent[];
@@ -391,7 +395,7 @@ export default async function DashboardPage({
                   No events linked to your profile yet. Submit one with the button above.
                 </p>
               ) : (
-                <EventList events={organizeEvents} />
+                <EventList events={organizeEvents} canSetPlaces />
               )}
             </section>
 
@@ -536,7 +540,26 @@ function summarizeSeries(series: Array<{ id: string; title: string }>, rows: Ser
     .sort((a, b) => a.sortKey.localeCompare(b.sortKey) || a.title.localeCompare(b.title));
 }
 
-function EventList({ events, teacherId }: { events: DashboardEvent[]; teacherId?: string }) {
+// canSetPlaces: only the events someone organizes. Teaching or playing at one doesn't let them edit it.
+function EventList({
+  events,
+  teacherId,
+  canSetPlaces = false,
+}: {
+  events: DashboardEvent[];
+  teacherId?: string;
+  canSetPlaces?: boolean;
+}) {
+  const today = new Date().toISOString().slice(0, 10);
+  const placesMatter = (event: DashboardEvent) =>
+    canSetPlaces &&
+    !event.cancelled &&
+    (event.status === "published" || event.status === "pending") &&
+    event.start_date !== null &&
+    isUpcomingListing(
+      { type: event.type, startDate: event.start_date, endDate: event.end_date ?? event.start_date },
+      today,
+    );
   return (
     <ul className="mt-6 divide-y divide-(--color-sand-strong)">
       {events.map((event) => (
@@ -556,6 +579,15 @@ function EventList({ events, teacherId }: { events: DashboardEvent[]; teacherId?
             </p>
             {event.status === "rejected" && event.admin_notes ? (
               <p className="mt-1 text-sm text-rose-700">Note: {event.admin_notes}</p>
+            ) : null}
+            {placesMatter(event) ? (
+              <div className="mt-2">
+                <AvailabilitySelect
+                  eventId={event.id}
+                  title={event.title}
+                  initial={normalizeAvailability(event.availability)}
+                />
+              </div>
             ) : null}
           </div>
           <div className="flex items-center gap-3">

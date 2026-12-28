@@ -12,6 +12,7 @@ const REASON_LABELS: Record<string, string> = {
   misleading_or_unsafe: "Misleading / safety",
   illegal_other: "Other / illegal",
   privacy_objection: "Privacy objection",
+  sold_out_or_closed: "Sold out / closed",
 };
 
 async function resolveReport(formData: FormData) {

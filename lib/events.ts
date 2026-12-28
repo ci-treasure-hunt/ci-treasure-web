@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
+import { normalizeAvailability, type EventAvailability } from "@/lib/event-availability";
 import { CACHE_TAGS, DETAIL_REVALIDATE_SECONDS, SNAPSHOT_REVALIDATE_SECONDS, eventTag } from "@/lib/cache-tags";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createStaticClient } from "@/lib/supabase/static";
@@ -42,6 +43,7 @@ export type SupabaseEventRow = {
   self_paced?: boolean | null;
   cancelled: boolean;
   cancelled_text: string | null;
+  availability?: string | null;
   image_url: string | null;
   image_credit?: string | null;
   links: unknown;
@@ -73,6 +75,8 @@ export type SeriesSibling = {
   startDate: string;
   endDate: string;
   seriesOrder: number | null;
+  cancelled: boolean;
+  availability: EventAvailability | null;
 };
 
 // Shape returned by the get_event_credited_people RPC (lib/events.ts's getEventBySlug) —
@@ -196,6 +200,7 @@ export function mapEventRow(row: SupabaseEventRow): EventListItem {
     features: sanitizeFeatures(row.features, row.type) ?? [],
     language: row.language ?? [],
     cancelled: row.cancelled,
+    availability: normalizeAvailability(row.availability),
     // Only when the query embedded event_series(series_type), i.e. the list queries below.
     recurringSeriesId: row.event_series?.series_type === "recurring" ? row.series_id ?? null : null,
     classSeries: isClassSeries({ type: row.type, startDate: row.start_date, endDate: row.end_date })
@@ -212,7 +217,7 @@ export function mapEventRow(row: SupabaseEventRow): EventListItem {
 // read for class series (DEC-8): mapEventRow() reduces it to a small summary, so the full
 // program never reaches the client (~25 KB across all upcoming events, 2026-10-17).
 const EVENT_LIST_COLUMNS =
-  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, format, self_paced, image_url, lat, lng, discipline, features, language, cancelled, segments, series_id, event_series(series_type)";
+  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, format, self_paced, image_url, lat, lng, discipline, features, language, cancelled, availability, segments, series_id, event_series(series_type)";
 
 export const LINK_CANONICAL_ORDER: Record<string, number> = {
   // Event link order (unchanged from original)
@@ -616,7 +621,7 @@ function getTimezoneOffset(timezone: string, date: Date) {
 }
 
 const EVENT_DETAIL_COLUMNS =
-  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, timezone, city, country, format, listed_until, self_paced, cancelled, cancelled_text, image_url, image_credit, links, price, segments, venue_id, address, has_email, has_phone_contacts, series_id, series_order, status, level, language, discipline, features, accommodation_type, event_series(title)";
+  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, timezone, city, country, format, listed_until, self_paced, cancelled, cancelled_text, availability, image_url, image_credit, links, price, segments, venue_id, address, has_email, has_phone_contacts, series_id, series_order, status, level, language, discipline, features, accommodation_type, event_series(title)";
 
 // Shared by the public event page (RLS-gated client, RPC-scoped credits) and the admin
 // pending-event preview (service-role client, direct table reads) — same output shape either
@@ -641,7 +646,7 @@ async function buildEventDetail(
   if (row.series_id) {
     const { data: siblingsData, error: siblingsError } = await supabase
       .from("events")
-      .select("id, short_id, title, type, start_date, end_date, series_order")
+      .select("id, short_id, title, type, start_date, end_date, series_order, cancelled, availability")
       .eq("series_id", row.series_id)
       .eq("status", "published")
       // series_order is NULL for recurring series by design (D-02: interchangeable instances have
@@ -661,6 +666,8 @@ async function buildEventDetail(
         startDate: sib.start_date,
         endDate: sib.end_date,
         seriesOrder: sib.series_order,
+        cancelled: Boolean(sib.cancelled),
+        availability: normalizeAvailability(sib.availability),
       }));
     }
   }

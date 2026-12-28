@@ -171,7 +171,7 @@ function shortLabel(description: string): string {
 export function headlinePrice(price: { items?: PriceItem[] } | null): string | null {
   const items = (price?.items ?? []).filter(
     i => typeof i.amount === 'number' && i.currency,
-  ) as Required<Pick<PriceItem, 'amount' | 'currency'>>[] & PriceItem[]
+  ) as (PriceItem & Required<Pick<PriceItem, 'amount' | 'currency'>>)[]
   if (!items.length) return null
 
   const sliding = items.filter(i => (i.description ?? '').toLowerCase().includes('sliding scale'))
@@ -254,6 +254,14 @@ export function formatClassSeries(event: {
   return `${weeks > 1 ? `${weeks}-week class series` : 'Class series'} · ${dayText}${time ? ` ${time}` : ''}`
 }
 
+// I-199: null when open/unknown or cancelled. Mirrored in ci-treasure-hunt/scripts/edit_announcement.py.
+export function soldOutText(event: { availability?: string | null; cancelled?: boolean | null }): string | null {
+  if (event.cancelled) return null
+  if (event.availability === 'sold_out') return 'Sold out'
+  if (event.availability === 'waitlist') return 'Sold out, waiting list open'
+  return null
+}
+
 export type RichCaptionEvent = {
   type: string
   title: string
@@ -272,6 +280,8 @@ export type RichCaptionEvent = {
   discipline: string[] | null
   features?: string[] | null
   segments?: { items?: Array<{ start_date?: string }> } | null
+  availability?: string | null
+  cancelled?: boolean | null
 }
 
 // Builds the photo-card caption shared by announce-event-channel and announce-event's
@@ -298,6 +308,9 @@ export function buildRichCaption(event: RichCaptionEvent, teacherNames: string[]
       ? `📅 ${formatDates(event.start_date, event.end_date)} · ${escapeHtml(formatClassSeries(event))}`
       : `📅 ${formatDates(event.start_date, event.end_date)}${timeOfDay ? ` · ${timeOfDay}` : ''}`,
   ]
+
+  const soldOut = soldOutText(event)
+  if (soldOut) lines.push(`🎟️ ${soldOut}`)
 
   const price = headlinePrice(event.price)
   const level = event.level ? LEVEL_LABEL[event.level] ?? event.level : null

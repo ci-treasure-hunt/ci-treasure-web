@@ -3,6 +3,7 @@ import {
   createEmptyEventFormData,
   type AdminEventFormData,
 } from "@/lib/admin-events";
+import { normalizeAvailability } from "@/lib/event-availability";
 import { requireAdminUser } from "@/lib/admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -25,7 +26,7 @@ export default async function AdminEditEventPage({
   ] = await Promise.all([
       supabase
         .from("events")
-        .select("id, title, type, status, start_date, end_date, start_time, end_time, timezone, format, listed_until, self_paced, city, country, address, venue_id, venues(id, name, city, country), description, image_url, cancelled, cancelled_text, hide, price, links")
+        .select("id, title, type, status, start_date, end_date, start_time, end_time, timezone, format, listed_until, self_paced, city, country, address, venue_id, venues(id, name, city, country), description, image_url, cancelled, cancelled_text, availability, hide, price, links")
         .eq("id", id)
         .single(),
       supabase
@@ -119,6 +120,7 @@ export default async function AdminEditEventPage({
     imageUrl: event.image_url ?? "",
     cancelled: event.cancelled,
     cancelledText: event.cancelled_text ?? "",
+    availability: normalizeAvailability(event.availability) ?? "",
     hide: event.hide,
     priceItems,
     priceNotes: (() => {

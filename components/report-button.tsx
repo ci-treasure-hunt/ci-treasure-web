@@ -21,6 +21,9 @@ const PRIVACY_OBJECTION = {
   label: "This is my profile, please remove it",
 } as const;
 
+// I-199: events only.
+const SOLD_OUT = { value: "sold_out_or_closed", label: "Sold out or registration closed" } as const;
+
 type Props = Omit<ReportInput, "reason" | "details" | "reporter_email">;
 
 type State = "idle" | "submitting" | "success" | "rate_limited" | "invalid_email" | "error";
@@ -32,7 +35,12 @@ export function ReportButton(props: Props) {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<State>("idle");
 
-  const reasons = props.entity_type === "profile" ? [...REASONS, PRIVACY_OBJECTION] : REASONS;
+  const reasons =
+    props.entity_type === "profile"
+      ? [...REASONS, PRIVACY_OBJECTION]
+      : props.entity_type === "event"
+        ? [SOLD_OUT, ...REASONS]
+        : REASONS;
   const isObjection = reason === PRIVACY_OBJECTION.value;
 
   function handleOpen() {

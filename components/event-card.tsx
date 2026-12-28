@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarDays, Clock3, Laptop, MapPin } from "lucide-react";
 
 import { formatCardTimeRange, formatClassSeriesLabel, formatEventDateRange, formatMoreDates, getEventHref, getEventLocation, getTypeLabel, mapAccent, type EventListItem } from "@/lib/event-display";
+import { EventStatusBadge } from "@/components/event-status-badge";
 import { getMediumUrl, getSmallUrl, toCdnUrl } from "@/lib/image-url";
 
 export function EventCard({ event, compact = false }: { event: EventListItem; compact?: boolean }) {
@@ -27,15 +28,11 @@ export function EventCard({ event, compact = false }: { event: EventListItem; co
             )}
           </div>
           <div className="min-w-0 flex-1 space-y-0.5">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-(--color-pine)">
                 {getTypeLabel(event.type)}
               </p>
-              {event.cancelled && (
-                <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-700">
-                  Cancelled
-                </span>
-              )}
+              <EventStatusBadge event={event} size="sm" />
             </div>
             <h2 className="truncate font-serif text-sm font-semibold leading-snug text-slate-950">{event.title}</h2>
             <p className="text-xs text-slate-500">
@@ -68,15 +65,11 @@ export function EventCard({ event, compact = false }: { event: EventListItem; co
         )}
         <div className="space-y-5 p-5">
           <div className="space-y-3">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-(--color-pine)">
                 {getTypeLabel(event.type)}
               </p>
-              {event.cancelled && (
-                <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-rose-700">
-                  Cancelled
-                </span>
-              )}
+              <EventStatusBadge event={event} />
             </div>
             <h2 className="font-serif text-2xl leading-tight text-slate-950">{event.title}</h2>
             {event.description ? (

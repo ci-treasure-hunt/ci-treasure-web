@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { updateEvent } from "@/app/events/actions";
+import { AVAILABILITY_OPTIONS } from "@/lib/event-availability";
 import { ONLINE_COUNTRY, ONLINE_FREE_UNTIL_LABEL, SELF_PACED_LABEL, disciplineLabel } from "@/lib/event-display";
 import { CountryPicker } from "@/components/shared/country-picker";
 import { CurrencyPicker } from "@/components/shared/currency-picker";
@@ -492,6 +493,25 @@ export function OrganizerEventForm({
             <img src={form.imageUrl} alt="Preview" className="max-h-48 rounded-2xl border border-(--color-sand-strong) object-cover" />
           ) : null}
         </div>
+      </section>
+
+      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+        <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Places</h3>
+        <select
+          aria-label="Places"
+          value={form.availability}
+          onChange={(e) => set("availability", e.target.value as OrganizerEventFormData["availability"])}
+          className={`${inputClassName} mt-4`}
+        >
+          {AVAILABILITY_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <p className="mt-2 text-sm text-slate-500">
+          A sold-out event stays listed and is marked as sold out. This applies to this date only, even if the event repeats.
+        </p>
       </section>
 
               <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">

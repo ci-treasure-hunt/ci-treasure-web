@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 
 import { requireAdminUser } from "@/lib/admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { normalizeAvailability } from "@/lib/event-availability";
 import { slugify } from "@/lib/slug";
 
 type AdminEventRow = {
@@ -14,6 +15,7 @@ type AdminEventRow = {
   country: string;
   status: string;
   hide: boolean;
+  availability: string | null;
 };
 
 const STATUS_OPTIONS = ["draft", "pending", "published", "archived", "rejected"] as const;
@@ -80,7 +82,7 @@ export default async function AdminEventsPage({
     await Promise.all([
       supabase
         .from("events")
-        .select("id, short_id, title, type, start_date, country, status, hide")
+        .select("id, short_id, title, type, start_date, country, status, hide, availability")
         .in("status", selectedStatuses)
         .order("start_date", { ascending: true }),
       supabase.from("event_teachers").select("event_id"),
@@ -179,6 +181,11 @@ export default async function AdminEventsPage({
                   {event.hide ? (
                     <span className="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-rose-700">
                       hidden
+                    </span>
+                  ) : null}
+                  {normalizeAvailability(event.availability) ? (
+                    <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-amber-800">
+                      {event.availability === "waitlist" ? "waiting list" : "sold out"}
                     </span>
                   ) : null}
                 </div>

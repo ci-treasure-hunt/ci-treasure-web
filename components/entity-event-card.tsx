@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, CalendarDays, Clock3, MapPin } from "lucide-react";
 
+import { EventStatusBadge } from "@/components/event-status-badge";
 import { Badge } from "@/components/ui/badge";
 import {
   type EventListItem,
@@ -25,7 +26,7 @@ export function EntityEventCard({ event }: { event: EventListItem }) {
       className="group flex flex-col justify-between gap-4 rounded-2xl border border-(--color-sand-strong) bg-white p-5 transition hover:border-violet-300 hover:shadow-md sm:flex-row sm:items-center"
     >
       <div className="space-y-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge
             variant="secondary"
             className="bg-violet-50 text-xs font-semibold uppercase tracking-wider text-violet-700"
@@ -33,6 +34,7 @@ export function EntityEventCard({ event }: { event: EventListItem }) {
             {getTypeLabel(event.type)}
           </Badge>
           <span className="text-xs text-slate-500">{getCountryFlag(event.country)}</span>
+          <EventStatusBadge event={event} />
         </div>
         <h4 className="font-serif text-xl font-bold text-slate-950 group-hover:text-violet-700 transition">
           {event.title}

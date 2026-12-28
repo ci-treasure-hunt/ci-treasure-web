@@ -5,6 +5,7 @@
 import { revalidatePath } from "next/cache";
 import tzlookup from "tz-lookup";
 
+import { normalizeAvailability } from "@/lib/event-availability";
 import { ONLINE_FREE_UNTIL } from "@/lib/event-display";
 import { setEntityEmail } from "@/lib/entity-email";
 import { setEntityPhoneContacts } from "@/lib/entity-phone-contacts";
@@ -93,6 +94,8 @@ export function eventColumns(data: OrganizerEventFormData, imageUrl: string | nu
     discipline: data.discipline,
     cancelled: data.cancelled,
     cancelled_text: data.cancelled ? data.cancelledText.trim() || "" : null,
+    // I-199. Left alone when the form didn't send it (a page opened before this field existed).
+    ...(data.availability !== undefined ? { availability: normalizeAvailability(data.availability) } : {}),
     price: buildPrice(parsePriceItems(data.priceItems ?? []), data.priceNotes),
     links: normalizeJsonItems(parseLinkItems(data.linkItems ?? [])),
     // venue_id/address/lat/lng are resolved by the caller (createEvent/updateEvent) — a

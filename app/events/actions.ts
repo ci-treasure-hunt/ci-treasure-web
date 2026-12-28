@@ -17,6 +17,8 @@ import {
   validateOrganizerEvent,
   type OrganizerEventFormData,
 } from "@/lib/organizer-events";
+import { normalizeAvailability } from "@/lib/event-availability";
+import { notifyAdminAvailabilityChanged } from "@/lib/notify";
 import { createClient } from "@/lib/supabase/server";
 
 import { getEntityEmail, setEntityEmail } from "@/lib/entity-email";
@@ -49,8 +51,8 @@ type ActionResult = {
 };
 
 // I-185 follow-up: columns a series-wide edit may copy to the other dates. Dates stay per date
-// (that's what makes them different dates), and so does cancelling: calling off one evening must
-// not cancel the season.
+// (that's what makes them different dates), and so do cancelling and the sold-out status (I-199):
+// calling off or filling up one evening must not do the same to the season.
 const SERIES_PROPAGATED_COLUMNS = [
   "title", "type", "start_time", "end_time", "timezone", "city", "country", "description",
   "image_url", "level", "language", "features", "accommodation_type", "discipline", "price",
@@ -163,10 +165,12 @@ export async function updateEvent(
 
   const { data: current } = await supabase
     .from("events")
-    .select(`series_id, ${SERIES_PROPAGATED_COLUMNS.join(", ")}`)
+    .select(`series_id, status, availability, ${SERIES_PROPAGATED_COLUMNS.join(", ")}`)
     .eq("id", eventId)
     .maybeSingle<Record<string, unknown> & {
       series_id: string | null;
+      status: string;
+      availability: string | null;
       lat: number | null;
       lng: number | null;
       venue_id: string | null;
@@ -224,6 +228,14 @@ export async function updateEvent(
   }
   if (!updated) {
     return { success: false, error: "You don't have permission to edit this event." };
+  }
+
+  if (
+    current?.status === "published" &&
+    "availability" in columns &&
+    columns.availability !== normalizeAvailability(current.availability)
+  ) {
+    await notifyAdminAvailabilityChanged(updated.title, updated.short_id, normalizeAvailability(columns.availability));
   }
 
   // I-185 follow-up (Michał's Wednesday jam, 2026-10-23): "apply to all upcoming dates". Only the
@@ -333,6 +345,39 @@ export async function updateEvent(
   revalidatePath("/");
   revalidatePath(`/events/${buildEventSlug(updated.short_id, updated.title)}`);
   return { success: true, slug: buildEventSlug(updated.short_id, updated.title), warning, seriesUpdated };
+}
+
+// I-199: the dashboard's "Places" select. Writes only this column, with the same permission check
+// and RLS-guarded client as updateEvent.
+export async function updateEventAvailability(eventId: string, value: string): Promise<ActionResult> {
+  const availability = normalizeAvailability(value);
+  if (value !== "" && !availability) return { success: false, error: "Unknown status." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { success: false, error: "You are not signed in." };
+  if (!(await mayEditEvent(supabase, eventId, user.id))) {
+    return { success: false, error: "You don't have permission to edit this event." };
+  }
+
+  const { data: before } = await supabase.from("events").select("availability").eq("id", eventId).maybeSingle();
+  const { data: updated, error } = await supabase
+    .from("events")
+    .update({ availability, updated_by: user.id })
+    .eq("id", eventId)
+    .select("short_id, title, status")
+    .maybeSingle();
+  if (error) return { success: false, error: error.message };
+  if (!updated) return { success: false, error: "You don't have permission to edit this event." };
+
+  if (updated.status === "published" && normalizeAvailability(before?.availability) !== availability) {
+    await notifyAdminAvailabilityChanged(updated.title, updated.short_id, availability);
+  }
+  revalidatePath(`/events/${buildEventSlug(updated.short_id, updated.title)}`);
+  revalidatePath("/dashboard");
+  return { success: true };
 }
 
 export type SimilarProfileMatch = { id: string; name: string; bioSnippet: string | null };

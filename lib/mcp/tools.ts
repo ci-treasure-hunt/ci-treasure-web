@@ -11,6 +11,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { after } from "next/server";
 import { z } from "zod";
+import { shownAvailability } from "@/lib/event-availability";
 import { COUNTRIES } from "@/lib/countries";
 import { getCommunities, getCommunityBySlug, getCommunityOwnEvents } from "@/lib/communities";
 import { disciplineLabel, formatClassSeriesLabel, formatSegmentWhen, getCountryLabel, getEventHref, getTypeLabel, SELF_PACED_LABEL } from "@/lib/event-display";
@@ -136,6 +137,12 @@ function featureLabels(slugs: string[]): string[] {
   return slugs.map((s) => getFeature(s)?.label).filter((l): l is string => Boolean(l));
 }
 
+// I-199: omitted when unknown; MCP_INSTRUCTIONS tells the model what that means.
+function availabilityText(e: EventListItem): string | undefined {
+  const status = shownAvailability(e, today());
+  return status ? (status === "waitlist" ? "sold out, waiting list open" : "sold out") : undefined;
+}
+
 function eventSummary(e: EventListItem & { isPast?: boolean }) {
   return {
     id: e.shortId,
@@ -158,6 +165,7 @@ function eventSummary(e: EventListItem & { isPast?: boolean }) {
     practices: e.discipline.map(disciplineLabel),
     features: e.features.length ? featureLabels(e.features) : undefined,
     cancelled: e.cancelled || undefined,
+    availability: availabilityText(e),
     ended: e.isPast || undefined,
     imageUrl: imageLink(e.imageUrl),
     url: siteUrl(getEventHref(e)),
@@ -302,6 +310,7 @@ How the data works:
 - Features describe what an event offers beyond its type and practice: stay and setting (residential, meals provided, sauna, in nature, by the sea, mountains), program (jams, live music, research labs, Underscore, silence and more), access (sliding scale, work exchange, scholarships) and who it is for (family friendly, childcare). Filter with search_events "features" (all given must match); tagging is still filling in, so an event without a feature may still offer it.
 - Regular weekly jams and classes are mostly run by local communities: for "where can I dance CI in <city>", use search_communities and search_venues as well as search_events.
 - Dates are ISO (YYYY-MM-DD). search_events looks ahead from today by default; pass a past "from" date for history (ended events are marked "ended": true). Prices, teachers and full descriptions come from get_event, which also works for ended events.
+- "availability" says "sold out" or "sold out, waiting list open". When it is missing we don't know, so never tell the user that places are free; the event page has the registration link. hide_sold_out in search_events drops the events known to be sold out, waiting list or not.
 - Give the user the citreasurehunt.com URL from each result, and only URLs the tools returned: do not construct citreasurehunt.com links yourself. For "see all", use the browseUrl a search returns. Registration links, organizer contacts and group chat invites are on those pages and deliberately not in this API, so do not guess them.
 - Results include imageUrl where the listing has its own photo or flyer; prefer it over images from elsewhere.
 - Adding events: submit_event sends an event for review; nothing is published until a person has checked it, so tell the user it is in review, not live. It needs the user to sign in to citreasurehunt.com (the first call asks). First call check_listed, and search_venues / search_teachers to reuse listed places and teachers by slug. Send only what the source states: descriptions in English, prices only if published, no guessed teachers. Put doubts and unlisted teachers in notes.`;
@@ -334,11 +343,15 @@ export function registerCiTreasureHuntTools(server: McpServer) {
           .array(z.enum(FEATURE_SLUGS))
           .optional()
           .describe('Only events offering all of these, e.g. ["residential", "meals"] or ["sliding_scale"].'),
+        hide_sold_out: z
+          .boolean()
+          .optional()
+          .describe("Leave out events known to be sold out, including those with a waiting list. The rest may still be full."),
         limit: limitSchema,
       }),
       annotations: READ_ONLY,
     },
-    async ({ country, city, from, to, type, practice, query, features, limit }) => {
+    async ({ country, city, from, to, type, practice, query, features, hide_sold_out, limit }) => {
       const start = from ?? today();
       // Ended events only when the window reaches into the past; the upcoming path is the common
       // case and keeps using the same fetcher as the homepage.
@@ -360,6 +373,7 @@ export function registerCiTreasureHuntTools(server: McpServer) {
           (!countryCode || e.country === countryCode) &&
           (!city || (e.city !== null && fold(e.city) === fold(city))) &&
           (!type || e.type === type) &&
+          (!hide_sold_out || !shownAvailability(e, today())) &&
           (!features?.length || features.every((f) => e.features.includes(f))) &&
           matchesText(query, e.title, e.description, e.city, getCountryLabel(e.country)),
       );
@@ -416,6 +430,7 @@ export function registerCiTreasureHuntTools(server: McpServer) {
         type: getTypeLabel(event.type),
         status: event.cancelled ? "cancelled" : event.isPast ? "ended" : "upcoming",
         ...(event.cancelledText && { cancellationNote: event.cancelledText }),
+        availability: availabilityText(event),
         startDate: event.startDate,
         endDate: event.endDate,
         ...(event.selfPaced && { schedule: SELF_PACED_LABEL }),
