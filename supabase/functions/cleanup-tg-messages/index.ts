@@ -2,6 +2,9 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const BOT_TOKEN = Deno.env.get('TELEGRAM_BOT_TOKEN')!
 
+// I-197: posts in the neighbors topic stay for good, as a record of these events (Jan, 2026-12-28).
+const NEIGHBORS_THREAD_ID = Number(Deno.env.get('TELEGRAM_NEIGHBORS_THREAD_ID') ?? 0)
+
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 
 Deno.serve(async (req) => {
@@ -21,12 +24,14 @@ Deno.serve(async (req) => {
   // 2026-10-15; Jan removed his manual ones after a week too). Not deleted: event_channel rows
   // (the public TG channel, I-138, a permanent feed) and community_admin rows (the admin
   // copy-paste lines, which stay until Jan has pasted them).
-  const { data: rows, error } = await supabase
+  let expired = supabase
     .from('tg_announcements')
     .select('id, chat_id, message_id')
     .in('entity_type', ['event', 'event_cancelled', 'community', 'community_chat'])
     .lt('sent_at', cutoff)
     .is('deleted_at', null)
+  if (NEIGHBORS_THREAD_ID) expired = expired.or(`thread_id.is.null,thread_id.neq.${NEIGHBORS_THREAD_ID}`)
+  const { data: rows, error } = await expired
 
   if (error) {
     console.error('DB error:', error)

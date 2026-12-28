@@ -5,6 +5,7 @@ const BOT_TOKEN    = Deno.env.get('TELEGRAM_BOT_TOKEN')!
 const CHAT_ID       = Deno.env.get('TELEGRAM_PUBLIC_CHAT_ID')!
 const WEBHOOK_SECRET = Deno.env.get('ANNOUNCE_WEBHOOK_SECRET')!
 const FESTIVAL_THREAD_ID = Number(Deno.env.get('TELEGRAM_PUBLIC_THREAD_ID')!)
+const NEIGHBORS_THREAD_ID = Number(Deno.env.get('TELEGRAM_NEIGHBORS_THREAD_ID') ?? 0)
 const WORKSHOP_THREAD_IDS: Record<string, number> = {
   americas: Number(Deno.env.get('TELEGRAM_WORKSHOP_AMERICAS_THREAD_ID')!),
   emea:     Number(Deno.env.get('TELEGRAM_WORKSHOP_EMEA_THREAD_ID')!),
@@ -153,7 +154,7 @@ Deno.serve(async (req) => {
   // --- Effect 1: group announcement, only if the event was actually announced there before ---
   const { data: groupAnnounced } = await supabase
     .from('tg_announcements')
-    .select('id')
+    .select('id, thread_id')
     .eq('entity_type', 'event')
     .eq('entity_id', event.id)
     .limit(1)
@@ -173,7 +174,11 @@ Deno.serve(async (req) => {
     const text = `❌ CANCELLED: ${toFlag(event.country)} ${formatDates(event.start_date, event.end_date)} — [${title}](${url}), ${loc}${reason}`
 
     const days = daySpan(event.start_date, event.end_date)
-    const threadId = days >= 4
+    // I-197: an event announced in the neighbors topic is cancelled there too.
+    const inNeighbors = NEIGHBORS_THREAD_ID > 0 && groupAnnounced[0].thread_id === NEIGHBORS_THREAD_ID
+    const threadId = inNeighbors
+      ? NEIGHBORS_THREAD_ID
+      : days >= 4
       ? FESTIVAL_THREAD_ID
       : WORKSHOP_THREAD_IDS[regionFor(event.country) ?? ''] ?? FESTIVAL_THREAD_ID
 

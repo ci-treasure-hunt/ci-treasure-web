@@ -20,7 +20,9 @@ const WORKSHOP_THREAD_IDS: Record<string, number> = {
 // topic. Decided 2026-09-14.
 const FESTIVAL_CARD_THREAD_ID = Number(Deno.env.get('TELEGRAM_FESTIVAL_CARD_THREAD_ID')!)
 
-const GROUP_DISCIPLINES = new Set(['contact_improvisation', 'dance_improvisation'])
+// I-197: events without a CI tag (Axis Syllabus, water dance, BMC, dance improvisation, ...) have one
+// topic of their own, "Beyond CI" (t.me/citreasurehunt/3480). Without the secret they skip the group.
+const NEIGHBORS_THREAD_ID = Number(Deno.env.get('TELEGRAM_NEIGHBORS_THREAD_ID') ?? 0)
 
 // Same three business regions as lib/continents.ts's CONTINENT_COUNTRIES — duplicated here
 // because edge functions run standalone in Deno and can't import from lib/. Keep in sync if
@@ -114,13 +116,14 @@ Deno.serve(async (req) => {
     return new Response('skip: class series (group excluded)', { status: 200 })
   }
 
-  // The group is a CI community, so only CI and its closest sibling, dance improvisation, reach
-  // it. Other practices (water dance, conscious dance, ...) still get the public channel post and
-  // the website listing. Untagged events count as CI. Decided 2026-10-10 after a water-only
-  // retreat landed in the CI festival topics; supersedes I-073's "announce with a [discipline]
+  // The group is a CI community, so only events tagged CI reach its CI topics. All other practices
+  // go to the "Beyond CI" topic, dance improvisation included (it counted as CI until 2026-12-28).
+  // Untagged events count as CI. Decided 2026-10-10 after a water-only retreat landed in the CI
+  // festival topics; supersedes I-073's "announce with a [discipline]
   // marker" rule for the group.
   const disciplines: string[] = event.discipline ?? []
-  if (disciplines.length && !disciplines.some(d => GROUP_DISCIPLINES.has(d))) {
+  const isNeighbor = disciplines.length > 0 && !disciplines.includes('contact_improvisation')
+  if (isNeighbor && !NEIGHBORS_THREAD_ID) {
     return new Response('skip: no CI discipline (group excluded)', { status: 200 })
   }
 
@@ -184,8 +187,11 @@ Deno.serve(async (req) => {
   // 4+ days -> festival topic. Fewer -> regional workshop topic by event.country; falls back
   // to the festival topic if the country isn't in any region bucket (unmapped code) so an
   // event never silently fails to announce.
-  const isFestival = days >= 4
-  const threadId = isFestival
+  // The neighbors topic takes every length and region, with the photo card only.
+  const isFestival = !isNeighbor && days >= 4
+  const threadId = isNeighbor
+    ? NEIGHBORS_THREAD_ID
+    : isFestival
     ? FESTIVAL_THREAD_ID
     : WORKSHOP_THREAD_IDS[regionFor(event.country) ?? ''] ?? FESTIVAL_THREAD_ID
 
