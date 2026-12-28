@@ -48,6 +48,9 @@ const NATIONAL_COMMUNITY_SLUGS: Record<string, string[]> = {
   // Amsterdam, it now serves the whole Dutch scene (checked 2026-12-08). Rotterdam, Utrecht,
   // Delft, Groningen and other cities have their own groups.
   NL: ["contact-improvisation-in-netherlands-amsterdam"],
+  // The national Facebook group (~3,100 members, admins from across India, checked 2026-12-28).
+  // Delhi, Pune, Auroville, Goa and Dharamkot have their own groups.
+  IN: ["contact-improvisation-india"],
 };
 
 export type CountrySummary = {
