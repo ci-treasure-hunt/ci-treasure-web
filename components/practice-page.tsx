@@ -99,7 +99,7 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
         {teachers.length > 0 && (
           <section className="mb-12">
             <h2 className="mb-2 font-serif text-2xl text-slate-950">Teachers</h2>
-            <p className="mb-4 max-w-3xl text-sm text-slate-600">{teachersNote}</p>
+            <p className="mb-4 text-sm text-slate-600">{teachersNote}</p>
             <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-white">
               <ExpandableList
                 itemLabel="teachers"
