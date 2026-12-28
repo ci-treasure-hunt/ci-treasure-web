@@ -515,9 +515,10 @@ export function CommunityCard({ community, onShowOnMap }: CommunityCardProps) {
       <p className="mb-3 flex min-w-0 items-center gap-1 text-sm text-slate-500">
         <MapPin className="size-3 shrink-0 text-slate-400" />
         <span className="min-w-0 wrap-break-word">
-          {community.city}
-          {community.city && community.country && ", "}
-          {community.country}
+          {/* No ISO code = worldwide or multi-country: the city field already says so */}
+          {community.city && !community.countryIso
+            ? community.city
+            : [community.city, community.country].filter(Boolean).join(", ")}
         </span>
       </p>
 

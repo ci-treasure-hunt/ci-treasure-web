@@ -99,7 +99,9 @@ export async function generateMetadata({ params }: CommunityPageProps): Promise<
   const community = await getCommunityBySlug(slug);
   if (!community) return {};
 
-  const countryLabel = getCountryLabel(community.country ?? "");
+  // No country = worldwide or multi-country. getCountryLabel() would say "Online" (I-191, events).
+  const countryLabel = community.country ? getCountryLabel(community.country) : null;
+  const place = [community.city, countryLabel].filter(Boolean).join(", ") || "Worldwide";
   // I-197: name the community's own practice when it is not a CI group.
   const practiceName = disciplineLabel(
     !community.discipline?.length || community.discipline.includes("contact_improvisation")
@@ -108,7 +110,7 @@ export async function generateMetadata({ params }: CommunityPageProps): Promise<
   );
   const description = community.description
     ? padShortDescription(community.description, "communities")
-    : `${community.name} is a ${practiceName} community in ${community.city ? `${community.city}, ` : ""}${countryLabel}, part of the CI Treasure Hunt global directory of jams, classes, and gatherings.`.slice(0, 160);
+    : `${community.name} is a ${practiceName} community (${place}), part of the CI Treasure Hunt global directory of jams, classes, and gatherings.`.slice(0, 160);
 
   return {
     title: buildEntityTitle(community.name, { city: community.city, country: countryLabel }),
@@ -245,8 +247,8 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
                   </span>
                 ) : null}
                 <span>
-                  {community.city}{community.city && community.country && ", "}{getCountryLabel(community.country ?? "")}
-                  {community.region && community.region !== community.city ? ` · ${community.region}` : ""}
+                  {[community.city, community.country ? getCountryLabel(community.country) : null].filter(Boolean).join(", ") || "Worldwide"}
+                  {community.country && community.region && community.region !== community.city ? ` · ${community.region}` : ""}
                 </span>
               </p>
             </div>
