@@ -19,6 +19,9 @@ const SITE = 'https://citreasurehunt.com'
 const FROM = 'CI Treasure Hunt <hello@citreasurehunt.com>'
 // Stays below Resend's limit on requests per second.
 const PAUSE_MS = 600
+// The Resend plan allows 100 emails a day, and sign-in codes go through the same account: using them
+// up here would lock people out. Whoever is left gets their email the next day (oldest first).
+const MAX_PER_RUN = 60
 
 type Due = {
   subscriber_id: string
@@ -73,7 +76,9 @@ Deno.serve(async (req) => {
   if (error) return new Response(error.message, { status: 500 })
 
   const results = new Map<string, { events: number; sent: number; failed: string[] }>()
-  for (const due of (data ?? []) as Due[]) {
+  const all = (data ?? []) as Due[]
+  const waiting = Math.max(0, all.length - MAX_PER_RUN)
+  for (const due of all.slice(0, MAX_PER_RUN)) {
     const r = results.get(due.country_label) ?? { events: 0, sent: 0, failed: [] }
     results.set(due.country_label, r)
     r.events = Math.max(r.events, due.events.length)
@@ -98,8 +103,8 @@ Deno.serve(async (req) => {
     await tgReport(
       ['📬 Country alerts', ...summary.map((s) =>
         `• ${s.country}: ${s.sent} sent${s.failed.length ? `, ${s.failed.length} problem(s): ${[...new Set(s.failed)].join('; ')}` : ''}`,
-      )].join('\n'),
+      ), ...(waiting ? [`${waiting} more tomorrow (limit ${MAX_PER_RUN} a day)`] : [])].join('\n'),
     )
   }
-  return new Response(JSON.stringify({ dryRun, summary }, null, 2), { headers: { 'Content-Type': 'application/json' } })
+  return new Response(JSON.stringify({ dryRun, summary, waiting }, null, 2), { headers: { 'Content-Type': 'application/json' } })
 })

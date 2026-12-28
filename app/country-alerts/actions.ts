@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 
 import {
   confirmCountryAlert,
-  countryAlertsEnabled,
+  hasCountryAlerts,
   removeCountryAlert,
   requestCountryAlert,
   type CountryAlertResult,
@@ -29,8 +29,8 @@ export async function signUpForCountryAlert(input: {
   newsletter: boolean;
   token: string;
 }): Promise<CountryAlertFormResult> {
-  if (!countryAlertsEnabled()) return "error";
   if (typeof input?.email !== "string" || typeof input.iso !== "string") return "invalid";
+  if (!hasCountryAlerts(input.iso)) return "error";
   if (!(await verifyTurnstile(input.token))) return "challenge_failed";
 
   // Only countries that have a page; the label and slug come from us, not from the browser.

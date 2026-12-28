@@ -1,6 +1,6 @@
 -- I-195 C2 (2026-12-28): "tell me when something is listed in this country".
 --
--- Country pages with little coming up offer an email signup. Double opt-in; one email when a new
+-- Some country pages (list in lib/country-alerts.ts) offer an email signup. Double opt-in; one email when a new
 -- Contact Improvisation event in that country goes online, at most one per week. Sent by the edge
 -- function country-alerts through Resend. Separate from the newsletter list (EmailOctopus).
 -- Spec: ci-treasure-hunt/docs/issues/i-195-dancer-accounts.md, section C2.
@@ -121,7 +121,8 @@ as $$
   join news n on n.country = s.iso and n.unit_first_seen > greatest(s.confirmed_at, s.last_sent_at)
   where s.confirmed_at is not null
     and (s.last_sent_at is null or s.last_sent_at < now() - interval '6 days 20 hours')
-  group by s.id;
+  group by s.id
+  order by coalesce(s.last_sent_at, s.confirmed_at);
 $$;
 
 revoke execute on function public.country_alerts_prepare() from public, anon, authenticated;

@@ -13,7 +13,7 @@ const ERRORS: Record<Exclude<CountryAlertFormResult, "pending">, string> = {
   error: "Something went wrong on our side. Please try again later, or email hello@citreasurehunt.com.",
 };
 
-// I-195 C2: shown on country pages with little coming up (app/[slug]/page.tsx).
+// I-195 C2: shown on the country pages picked in lib/country-alerts.ts (app/[slug]/page.tsx).
 export function CountryAlertForm({ iso, country }: { iso: string; country: string }) {
   const siteKey = process.env.NEXT_PUBLIC_CF_TURNSTILE_SITE_KEY;
   const [email, setEmail] = useState("");
@@ -39,7 +39,7 @@ export function CountryAlertForm({ iso, country }: { iso: string; country: strin
 
   return (
     <div className="rounded-xl border border-(--color-sand-strong) border-l-4 border-l-(--color-pine) bg-white p-5">
-      <h2 className="font-serif text-xl text-slate-900">Interested in Contact Improvisation in {country}?</h2>
+      <h2 className="font-serif text-xl text-slate-900">Hear about new events in {country}</h2>
       {result === "pending" ? (
         <p role="status" className="mt-2 text-base leading-7 text-emerald-800">
           Almost done! We sent you an email. Open the link in it to confirm. If it is not there in a few minutes,
@@ -49,8 +49,8 @@ export function CountryAlertForm({ iso, country }: { iso: string; country: strin
       ) : (
         <form onSubmit={submit} onFocus={() => setStarted(true)} className="mt-2">
           <p className="text-sm leading-6 text-slate-700">
-            Leave your email and we will tell you when a new event is listed. At most one email a week, and you can
-            stop any time.
+            Leave your email and we will tell you when a new Contact Improvisation event is listed. At most one email
+            a week, and you can stop any time.
           </p>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             <input
