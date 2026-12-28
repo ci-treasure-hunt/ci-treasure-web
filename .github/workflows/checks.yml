@@ -81,6 +81,8 @@ jobs:
       #
       # event-availability.check.ts (I-199): which sold-out badge shows, how a recurring series with one
       # full date collapses, and that new or copied dates never inherit the status.
+      # series-dates.check.ts (I-200): moving a series' dates together, what blocks a save, and that
+      # an exception on the last date doesn't throw renewals off the rhythm.
       - name: Unit checks
         run: |
           npx --yes tsx tests/unit/url-safety.check.ts
@@ -96,3 +98,4 @@ jobs:
           npx --yes tsx tests/unit/listed-match.check.ts
           npx --yes tsx tests/unit/community-credits.check.ts
           npx --yes tsx tests/unit/event-availability.check.ts
+          npx --yes tsx tests/unit/series-dates.check.ts

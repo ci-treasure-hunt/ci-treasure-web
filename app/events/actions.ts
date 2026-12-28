@@ -19,6 +19,7 @@ import {
 } from "@/lib/organizer-events";
 import { normalizeAvailability } from "@/lib/event-availability";
 import { notifyAdminAvailabilityChanged } from "@/lib/notify";
+import { keepRhythmBeforeSingleMove } from "@/lib/series-renewal";
 import { createClient } from "@/lib/supabase/server";
 
 import { getEntityEmail, setEntityEmail } from "@/lib/entity-email";
@@ -165,10 +166,11 @@ export async function updateEvent(
 
   const { data: current } = await supabase
     .from("events")
-    .select(`series_id, status, availability, ${SERIES_PROPAGATED_COLUMNS.join(", ")}`)
+    .select(`series_id, start_date, status, availability, ${SERIES_PROPAGATED_COLUMNS.join(", ")}`)
     .eq("id", eventId)
     .maybeSingle<Record<string, unknown> & {
       series_id: string | null;
+      start_date: string;
       status: string;
       availability: string | null;
       lat: number | null;
@@ -213,6 +215,10 @@ export async function updateEvent(
     ...(data.format === "online" ? { lat: null, lng: null } : {}),
     ...(data.format === "online" && current?.format !== "online" ? { listed_until: ONLINE_FREE_UNTIL } : {}),
   };
+
+  if (current?.series_id && columns.start_date !== current.start_date) {
+    await keepRhythmBeforeSingleMove(current.series_id, eventId, current.start_date);
+  }
 
   // RLS (events_update) enforces that the user owns or is linked to this event.
   // Status is intentionally not touched — published stays published.

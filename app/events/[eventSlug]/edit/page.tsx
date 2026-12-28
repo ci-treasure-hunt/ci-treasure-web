@@ -204,6 +204,7 @@ export default async function EditEventPage({
             initial={initial}
             availablePractices={availablePractices}
             otherSeriesDates={otherSeriesDates}
+            seriesId={event.series_id}
             extraSections={
               <>
                 <TeacherManager eventId={event.id} initialTeachers={initialTeachers} />

@@ -179,7 +179,12 @@ test.describe('I-171 organizer series dates (authenticated)', () => {
     await page.waitForURL((url) => url.pathname === '/dashboard', { timeout: 60_000 });
 
     await page.goto(`/events/${first.short_id}-playwright-test-jam/edit`);
-    await page.getByLabel(/^Description/).fill('New text with the gate code.');
+    // Retried: a value filled before hydration is reset to React's state.
+    await expect(async () => {
+      await page.getByLabel(/^Description/).fill('New text with the gate code.');
+      await page.waitForTimeout(500);
+      await expect(page.getByLabel(/^Description/)).toHaveValue('New text with the gate code.', { timeout: 500 });
+    }).toPass({ timeout: 30_000 });
     await page.getByLabel(/Also apply my changes to the other 2 upcoming dates/).check();
     await page.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByText('Saved. Your changes are on 2 other dates too.')).toBeVisible({ timeout: 30_000 });

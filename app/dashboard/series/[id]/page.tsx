@@ -3,19 +3,14 @@ import { notFound, redirect } from "next/navigation";
 
 import { buildEventSlug } from "@/lib/events";
 import { getSeriesDetail } from "@/lib/series";
-import { canManageSeries } from "@/lib/series-access";
+import { canManageSeries, getEditableDateIds } from "@/lib/series-access";
+import { isIsoDate } from "@/lib/series-dates";
 import { getSeriesRenewalInfo, nextRenewalDates } from "@/lib/series-renewal";
 import { createClient } from "@/lib/supabase/server";
 
 import { extendOrganizerSeries } from "./actions";
 import { SeriesAddDatesForm } from "./add-dates-form";
-
-const STATUS_STYLES: Record<string, string> = {
-  published: "bg-emerald-100 text-emerald-800",
-  pending: "bg-amber-100 text-amber-800",
-  archived: "bg-slate-100 text-slate-500",
-  rejected: "bg-rose-100 text-rose-800",
-};
+import { SeriesDatesEditor, type SeriesListRow } from "./dates-editor";
 
 // I-171: an organizer's view of one of their series, with every date and a form to add more.
 export default async function DashboardSeriesPage({
@@ -23,10 +18,10 @@ export default async function DashboardSeriesPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ extended?: string; until?: string; live?: string; extendError?: string }>;
+  searchParams: Promise<{ extended?: string; until?: string; live?: string; extendError?: string; move?: string; to?: string }>;
 }) {
   const { id } = await params;
-  const { extended, until, live, extendError } = await searchParams;
+  const { extended, until, live, extendError, move, to } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -45,9 +40,15 @@ export default async function DashboardSeriesPage({
 
   const latest = series.instances[series.instances.length - 1];
   const today = new Date().toISOString().slice(0, 10);
+  const editable = await getEditableDateIds(supabase, user.id, profile?.id ?? null, id);
+  const rows: SeriesListRow[] = series.instances.map((i) => ({
+    ...i,
+    slug: buildEventSlug(i.shortId, i.title),
+    locked: i.startDate < today || !["published", "pending"].includes(i.status) || !editable.has(i.id),
+  }));
   // I-171 DEC-3b: only an open-ended series (recurrence rule) gets the one-click extension.
   const renewal = await getSeriesRenewalInfo(id);
-  const renewalDates = renewal?.lastDate ? nextRenewalDates(renewal.lastDate, renewal.stepDays) : [];
+  const renewalDates = renewal ? nextRenewalDates(renewal) : [];
 
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-6 text-slate-900 sm:px-8 lg:px-10">
@@ -61,39 +62,16 @@ export default async function DashboardSeriesPage({
           <h1 className="mt-2 font-serif text-3xl text-slate-950">{series.title}</h1>
           <p className="mt-2 text-sm text-slate-600">
             Every date is its own event, so you can still change the time, teachers or text of one date with
-            Edit. To change the text, price or links of all upcoming dates at once, edit any one of them and
+            Edit. To move dates or call some off, use “Change dates”. To change the text, price or links of all upcoming dates at once, edit any one of them and
             tick “Also apply my changes” next to Save. Past dates stay listed for the record.
           </p>
 
-          <ul className="mt-5 divide-y divide-(--color-sand-strong)">
-            {series.instances.map((i) => {
-              const status = i.endDate < today && i.status === "published" ? "archived" : i.status;
-              return (
-                <li key={i.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="font-semibold text-slate-950">{i.startDate}</p>
-                    <p className="text-sm text-slate-600">
-                      {i.title}
-                      {i.teachers.length ? ` · ${i.teachers.join(", ")}` : ""}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${STATUS_STYLES[status] ?? "bg-slate-100 text-slate-700"}`}
-                    >
-                      {status}
-                    </span>
-                    <Link
-                      href={`/events/${buildEventSlug(i.shortId, i.title)}/edit`}
-                      className="rounded-full border border-(--color-sand-strong) px-4 py-2 text-sm font-medium text-slate-700 hover:border-(--color-pine) hover:text-(--color-pine)"
-                    >
-                      Edit
-                    </Link>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+          <SeriesDatesEditor
+            seriesId={series.id}
+            rows={rows}
+            today={today}
+            initialMove={move && to && isIsoDate(to) ? { id: move, to } : null}
+          />
         </section>
 
         {renewal ? (

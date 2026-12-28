@@ -23,7 +23,7 @@ export default async function AdminSeriesDetailPage({
   const latest = series.instances[series.instances.length - 1];
   const pendingCount = series.instances.filter((e) => e.status === "pending").length;
   const renewal = await getSeriesRenewalInfo(id);
-  const renewalDates = renewal?.lastDate ? nextRenewalDates(renewal.lastDate, renewal.stepDays) : [];
+  const renewalDates = renewal ? nextRenewalDates(renewal) : [];
   const currentRepeat =
     series.recurrenceRule === "FREQ=WEEKLY;INTERVAL=1" ? "weekly" : series.recurrenceRule === "FREQ=WEEKLY;INTERVAL=2" ? "biweekly" : "";
 

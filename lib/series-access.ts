@@ -30,6 +30,27 @@ export async function getManageableSeriesIds(
   return [...new Set((rows ?? []).map((r) => r.series_id as string))];
 }
 
+// I-200: the dates of a series this organizer may change, same rule as above but per date (the
+// events_update RLS policy enforces it on save). A series can hold dates that are not theirs.
+export async function getEditableDateIds(
+  supabase: SupabaseClient,
+  userId: string,
+  profileId: string | null,
+  seriesId: string,
+): Promise<Set<string>> {
+  const { data: own } = await supabase.from("events").select("id").eq("series_id", seriesId).eq("user_id", userId);
+  const ids = new Set((own ?? []).map((r) => r.id as string));
+  if (profileId) {
+    const { data: linked } = await supabase
+      .from("event_organizers")
+      .select("event_id, events!inner(series_id)")
+      .eq("organizer_id", profileId)
+      .eq("events.series_id", seriesId);
+    for (const r of linked ?? []) ids.add(r.event_id as string);
+  }
+  return ids;
+}
+
 export async function canManageSeries(
   supabase: SupabaseClient,
   userId: string,
