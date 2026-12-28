@@ -570,6 +570,41 @@ export async function getWaterEvents(today: string): Promise<{ events: EventList
   }
 }
 
+// I-197: the practice pages (lib/practice-pages.ts), one `discipline` tag each.
+export async function getPracticeEvents(
+  practice: string,
+  today: string,
+): Promise<{ events: EventListItem[]; error: string | null }> {
+  if (!hasSupabaseEnv()) {
+    return { events: [], error: "Supabase environment variables are missing, so this listing cannot load yet." };
+  }
+
+  try {
+    const supabase = createStaticClient();
+    const { data, error } = await supabase
+      .from("events")
+      .select(EVENT_LIST_COLUMNS)
+      .eq("status", "published")
+      .contains("discipline", [practice])
+      .neq("format", "online")
+      .gte("end_date", today)
+      .or(upcomingClassSeriesFilter(today))
+      .order("start_date", { ascending: true });
+
+    if (error) return { events: [], error: `Could not load events: ${error.message}` };
+
+    return {
+      events: collapseRecurringSeries(((data ?? []) as unknown as SupabaseEventRow[]).map(mapEventRow)),
+      error: null,
+    };
+  } catch (error) {
+    return {
+      events: [],
+      error: error instanceof Error ? `Could not load events: ${error.message}` : "Could not load events.",
+    };
+  }
+}
+
 // I-191: the /online page. Every published online program that hasn't ended, any practice (the
 // page labels each card's practices). Expired free listings never reach this: the daily job sets
 // hide = true once listed_until passes, and RLS drops hidden rows. Recurring series collapse like
@@ -782,6 +817,40 @@ export async function getEventBySlug(shortId: string): Promise<EventDetail | nul
   })();
 }
 
+// I-200: for a hidden date of a series, the slug of the series' next public date.
+export function getNextSeriesDateSlug(shortId: string): Promise<string | null> {
+  return unstable_cache(
+    async () => {
+      const admin = createAdminClient();
+      const { data: hidden, error } = await admin
+        .from("events")
+        .select("series_id")
+        .eq("short_id", shortId)
+        .eq("hide", true)
+        .in("status", ["published", "archived"])
+        .not("series_id", "is", null)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!hidden) return null;
+      const { data: next, error: nextError } = await admin
+        .from("events")
+        .select("short_id, title")
+        .eq("series_id", hidden.series_id)
+        .eq("status", "published")
+        .eq("hide", false)
+        .eq("cancelled", false)
+        .gte("start_date", new Date().toISOString().slice(0, 10))
+        .order("start_date")
+        .limit(1)
+        .maybeSingle();
+      if (nextError) throw new Error(nextError.message);
+      return next ? buildEventSlug(next.short_id, next.title) : null;
+    },
+    ["next-series-date-v1", shortId],
+    { tags: [eventTag(shortId)], revalidate: DETAIL_REVALIDATE_SECONDS },
+  )();
+}
+
 async function loadEventBySlug(shortId: string): Promise<EventDetail | null> {
   // events_select_public RLS covers both 'published' and 'archived' (I-112) -- archived
   // (past) events stay publicly readable so their pages keep working for SEO + history,
@@ -935,20 +1004,7 @@ export function getLevelLabel(level: string): string {
   return labels[level] ?? level;
 }
 
-// Intl.DisplayNames covers the full ISO 639-1 set natively, so a newly-used language code
-// (e.g. `vi` before this change) never needs a manual map entry again — it only fell back to
-// the raw code before because LANGUAGE_NAMES was hand-maintained and someone has to remember
-// to add each one.
-const languageDisplayNames = new Intl.DisplayNames(["en"], { type: "language" });
-
-export function getLanguageLabel(code: string): string {
-  try {
-    const name = languageDisplayNames.of(code);
-    return name && name.toLowerCase() !== code.toLowerCase() ? name : code.toUpperCase();
-  } catch {
-    return code.toUpperCase();
-  }
-}
+export { getLanguageLabel } from "@/lib/language-label";
 
 export function getLinkLabel(type: string, label?: string) {
   if (label) return label;

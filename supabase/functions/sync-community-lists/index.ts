@@ -88,7 +88,7 @@ const EAST_TO_WEST = new Set(['US', 'CA', 'AU', 'RU'])
 // Same symbols as the overview's legend. General gets 🌀 in the community lists (as Jan's do),
 // but nothing on chat-list lines.
 const TYPE_EMOJI: Record<string, string> = {
-  'General CI Community': '🌀', 'Jam Series': '🔄', 'Collective': '👥', 'Festival': '🎪', 'CI Training': '🎓',
+  'General CI Community': '🌀', 'Jam Series': '🔄', 'Collective': '👥', 'Network or Association': '🌐', 'Festival': '🎪', 'CI Training': '🎓',
   'Teacher Network or Channel': '👤', 'Studio or Space': '🏠', 'Other': '📦',
 }
 
@@ -408,6 +408,10 @@ function renderOverview(lists: Rendered[], all: Community[], link: (key: string,
 
 // ---------------------------------------------------------------------------------------------
 type TgResult = { ok: boolean; result?: { message_id: number }; description?: string; error_code?: number; parameters?: { retry_after?: number } }
+// Several communities published together start one run each. The runs that lose the race send the text
+// the first one already posted, and Telegram refuses it: the list is up to date, not an error.
+const isNotModified = (r: TgResult) => !r.ok && (r.description ?? '').includes('message is not modified')
+
 async function tg(method: string, body: Record<string, unknown>): Promise<TgResult> {
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
@@ -419,7 +423,7 @@ async function tg(method: string, body: Record<string, unknown>): Promise<TgResu
       await sleep(((data.parameters?.retry_after ?? 5) + 1) * 1000)
       continue
     }
-    if (!data.ok) console.error(`${method} failed:`, JSON.stringify(data))
+    if (!data.ok && !isNotModified(data)) console.error(`${method} failed:`, JSON.stringify(data))
     return data
   }
 }
@@ -499,11 +503,12 @@ Deno.serve(async (req) => {
       const links = countLinks(text)
       if (prev) {
         const r = await tg('editMessageText', { chat_id: target.chatId, message_id: prev.message_id, text, parse_mode: 'HTML', link_preview_options: { is_disabled: true } })
-        if (!r.ok) { log.push(`✗ ${job.key} #${part}: ${r.description}`); continue }
+        const same = isNotModified(r)
+        if (!r.ok && !same) { log.push(`✗ ${job.key} #${part}: ${r.description}`); continue }
         await supabase.from('tg_list_messages').update({ posted_text: text, link_count: links, updated_at: new Date().toISOString() })
           .eq('list_key', job.key).eq('part', part).eq('chat_id', chatId)
         prev.posted_text = text
-        log.push(`✎ ${job.key}${job.parts.length > 1 ? ` #${part}` : ''}`)
+        if (!same) log.push(`✎ ${job.key}${job.parts.length > 1 ? ` #${part}` : ''}`)
       } else {
         const r = await tg('sendMessage', { chat_id: target.chatId, message_thread_id: job.thread, text, parse_mode: 'HTML', link_preview_options: { is_disabled: true } })
         if (!r.ok || !r.result) { log.push(`✗ ${job.key} #${part}: ${r.description}`); continue }
@@ -561,10 +566,11 @@ Deno.serve(async (req) => {
     if (overview.posted_text.replace(DATE_LINE, '') !== text.replace('Last updated: {DATE}', '')) {
       const dated = text.replace('{DATE}', date)
       const r = await tg('editMessageText', { chat_id: target.chatId, message_id: overview.message_id, text: dated, parse_mode: 'HTML', link_preview_options: { is_disabled: true } })
-      if (r.ok) {
+      const same = isNotModified(r)
+      if (r.ok || same) {
         await supabase.from('tg_list_messages').update({ posted_text: dated, link_count: countLinks(dated), updated_at: new Date().toISOString() })
           .eq('list_key', OVERVIEW_KEY).eq('part', 1).eq('chat_id', chatId)
-        log.push(`✎ overview → ${link(OVERVIEW_KEY)}`)
+        if (!same) log.push(`✎ overview → ${link(OVERVIEW_KEY)}`)
       } else log.push(`✗ overview: ${r.description}`)
     }
   }

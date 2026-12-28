@@ -48,6 +48,29 @@ const NATIONAL_COMMUNITY_SLUGS: Record<string, string[]> = {
   // Amsterdam, it now serves the whole Dutch scene (checked 2026-12-08). Rotterdam, Utrecht,
   // Delft, Groningen and other cities have their own groups.
   NL: ["contact-improvisation-in-netherlands-amsterdam"],
+  // The national Facebook group (~3,100 members, admins from across India, checked 2026-12-28).
+  // Delhi, Pune, Auroville, Goa and Dharamkot have their own groups.
+  IN: ["contact-improvisation-india"],
+  // The countrywide Facebook group (admins include Casa Gravedad and EPIICO, checked 2026-12-28).
+  // The Mexico City listing shares its link but is a separate city group.
+  MX: ["improvisacion-de-contacto-mexico"],
+  // contactimprov.ca, the volunteer-run national website (checked 2026-12-28).
+  CA: ["contact-improvisation-dance-canada"],
+  // contactimprovisation.ch and the national Facebook group (checked 2026-12-28).
+  CH: ["contact-improvisation-switzerland"],
+  // The national website and Facebook group (checked 2026-12-28).
+  BR: ["contato-improvisacao-brasil"],
+  // The association's website, contactil.org. The national Telegram group is left out on purpose:
+  // it is very small and barely active (2026-12-28).
+  IL: ["israeli-contact-improvisation-association"],
+  // The national Facebook group; Kontakt Budapest is the city's own (2026-12-28).
+  HU: ["contact-improvisation-hungary"],
+  // contactimprov-japan.com, the countrywide overview in English (checked 2026-12-28).
+  JP: ["contact-improv-japan"],
+  // The countrywide Telegram and WhatsApp groups (2026-12-28).
+  KR: ["contact-improvisation-korea"],
+  // The collective behind the national Encuentro (2026-12-28).
+  CO: ["contact-improvisacion-colombia"],
 };
 
 export type CountrySummary = {
@@ -138,21 +161,21 @@ export async function getAllCountrySlugs(): Promise<string[]> {
 // I-175: which countries have a page, cached and tagged country_summaries (the revalidate webhook
 // invalidates it on a country_summaries write). Every detail page renders a country link, and this
 // used to load every summary with its full prose on each render: ~3,100 requests a day while the
-// detail pages were uncached (2026-11-04 logs). Codes only, so it stays tiny.
+// detail pages were uncached (2026-11-04 logs). Codes and sizes only, so it stays tiny.
 // I-175 step 5: the root layout's country band reads it too, so every page carries the
 // country_summaries tag; the webhook invalidates it only when a country page is added or removed.
 // 7-day fallback like the detail pages: a page takes the lowest revalidate of anything it reads,
 // and 24h here would hold every detail page at 24h. Errors throw (also from the two helpers
 // below), so a failed lookup never stores a page without its country link or band for a week;
 // the previous version of the page stays up instead.
-const loadCountryPageIsos = unstable_cache(
-  async (): Promise<string[]> => {
+const loadCountryPages = unstable_cache(
+  async (): Promise<{ iso: string; size: string }[]> => {
     const supabase = createStaticClient();
-    const { data, error } = await supabase.from("country_summaries").select("iso");
+    const { data, error } = await supabase.from("country_summaries").select("iso, size");
     if (error) throw new Error(error.message);
-    return (data ?? []).map((row) => row.iso as string);
+    return (data ?? []).map((row) => ({ iso: row.iso as string, size: row.size as string }));
   },
-  ["country-page-isos-v1"],
+  ["country-pages-v2"],
   { tags: [CACHE_TAGS.countrySummaries], revalidate: DETAIL_REVALIDATE_SECONDS },
 );
 
@@ -164,16 +187,18 @@ function countryPageLink(iso: string): { slug: string; label: string } {
 
 export async function getCountryPageLink(iso: string | null): Promise<{ slug: string; label: string } | null> {
   if (!iso || !hasSupabaseEnv()) return null;
-  const isos = await loadCountryPageIsos();
-  return isos.includes(iso) ? countryPageLink(iso) : null;
+  const pages = await loadCountryPages();
+  return pages.some((p) => p.iso === iso) ? countryPageLink(iso) : null;
 }
 
-// Every live country page as {iso, slug, label}, sorted by label: the root layout's country band.
-export async function getCountryPageLinks(): Promise<{ iso: string; slug: string; label: string }[]> {
+// Every full country page as {iso, slug, label}, sorted by label: the root layout's country band.
+// Short and starter pages are left out so the band does not grow with every new country (I-132).
+export async function getFullCountryPageLinks(): Promise<{ iso: string; slug: string; label: string }[]> {
   if (!hasSupabaseEnv()) return [];
-  const isos = await loadCountryPageIsos();
-  return isos
-    .map((iso) => ({ iso, ...countryPageLink(iso) }))
+  const pages = await loadCountryPages();
+  return pages
+    .filter((p) => p.size === "full")
+    .map(({ iso }) => ({ iso, ...countryPageLink(iso) }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
 

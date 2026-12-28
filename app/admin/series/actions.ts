@@ -105,9 +105,11 @@ export async function setSeriesRecurrenceAction(formData: FormData) {
   await requireAdminUser();
   const seriesId = String(formData.get("seriesId") ?? "");
   const repeat = String(formData.get("repeat") ?? "");
+  // The pattern an organizer picked on their own series page (monthly, every 3 weeks): unchanged.
+  if (repeat === "other") return;
   const rule = repeat === "" ? null : recurrenceRuleFor(repeat as RepeatMode);
   if (repeat !== "" && !rule) throw new Error("Unknown pattern.");
-  const { error } = await createAdminClient().from("event_series").update({ recurrence_rule: rule }).eq("id", seriesId);
+  const { error } = await createAdminClient().from("event_series").update({ recurrence_rule: rule, rhythm_next: null }).eq("id", seriesId);
   if (error) throw new Error(error.message);
   revalidatePath(`/admin/series/${seriesId}`);
   revalidatePath("/admin/series");

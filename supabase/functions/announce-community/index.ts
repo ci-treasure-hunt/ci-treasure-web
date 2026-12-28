@@ -25,6 +25,7 @@ const TYPE_EMOJI: Record<string, string> = {
   'General CI Community': '🌀',
   'Jam Series': '🔄',
   'Collective': '👥',
+  'Network or Association': '🌐',
   'Festival': '🎪',
   'CI Training': '🎓',
   'Teacher Network or Channel': '👤',

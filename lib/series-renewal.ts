@@ -11,16 +11,19 @@
 import { revalidatePath } from "next/cache";
 
 import { addDays } from "@/lib/date-list";
-import { REPEAT_HORIZON_DAYS, REPEAT_MAX_DATES, recurrenceStepDays } from "@/lib/organizer-events";
+import { REPEAT_HORIZON_DAYS, REPEAT_MAX_DATES } from "@/lib/organizer-events";
 import { addSeriesDates } from "@/lib/series";
+import { commonMonthly, firstRenewalDate, nextInRhythm, parseRhythm, rhythmRule, type Rhythm } from "@/lib/series-rhythm";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type SeriesRenewalInfo = {
   seriesId: string;
   title: string;
-  stepDays: number;
+  rhythm: Rhythm;
   // Start date of the series' last date (not rejected). Null if every date was rejected.
   lastDate: string | null;
+  // I-200: next regular date when the last one may be an exception. Null: last date plus one step.
+  rhythmNext: string | null;
 };
 
 export type ExtendSeriesResult =
@@ -36,36 +39,81 @@ export async function getSeriesRenewalInfo(seriesId: string): Promise<SeriesRene
   const supabase = createAdminClient();
   const { data: series } = await supabase
     .from("event_series")
-    .select("id, title, recurrence_rule")
+    .select("id, title, recurrence_rule, rhythm_next")
     .eq("id", seriesId)
     .maybeSingle();
-  const stepDays = recurrenceStepDays(series?.recurrence_rule);
-  if (!series || !stepDays) return null;
+  const rhythm = parseRhythm(series?.recurrence_rule);
+  if (!series || !rhythm) return null;
 
   const { data: last } = await supabase
     .from("events")
     .select("start_date")
     .eq("series_id", seriesId)
     .neq("status", "rejected")
+    .eq("hide", false)
     .order("start_date", { ascending: false })
     .limit(1)
     .maybeSingle();
 
-  return { seriesId: series.id, title: series.title, stepDays, lastDate: last?.start_date ?? null };
+  return { seriesId: series.id, title: series.title, rhythm, lastDate: last?.start_date ?? null, rhythmNext: series.rhythm_next ?? null };
 }
 
 // The dates a renewal adds: continuing the pattern after the last date, from today on (a series
 // that already lapsed picks up again on the next date in its rhythm), up to the six-month horizon.
-export function nextRenewalDates(lastDate: string, stepDays: number, today = todayIso()): string[] {
+export function nextRenewalDates(
+  info: Pick<SeriesRenewalInfo, "lastDate" | "rhythm" | "rhythmNext">,
+  today = todayIso(),
+): string[] {
+  if (!info.lastDate) return [];
   const horizon = addDays(today, REPEAT_HORIZON_DAYS);
-  let next = addDays(lastDate, stepDays);
-  while (next < today) next = addDays(next, stepDays);
+  let next = firstRenewalDate(info.lastDate, info.rhythm, info.rhythmNext, today);
   const dates: string[] = [];
   while (next <= horizon && dates.length < REPEAT_MAX_DATES) {
     dates.push(next);
-    next = addDays(next, stepDays);
+    next = nextInRhythm(info.rhythm, next);
   }
   return dates;
+}
+
+// I-200: call before dates of the series change. Stores where the rhythm continues, moved by
+// shiftDays when the organizer moved the rhythm itself (0 for exceptions). No-op without a rule.
+export async function storeSeriesRhythm(
+  info: SeriesRenewalInfo | null,
+  shiftDays: number,
+  // The upcoming dates after the change: a monthly series that moved gets its new weekday from them.
+  datesAfter: string[] = [],
+): Promise<void> {
+  if (!info?.lastDate) return;
+  let rhythm = info.rhythm;
+  let next = addDays(firstRenewalDate(info.lastDate, rhythm, info.rhythmNext, ""), shiftDays);
+  if (rhythm.unit === "month" && shiftDays && datesAfter.length) {
+    rhythm = commonMonthly(datesAfter) ?? rhythm;
+    next = nextInRhythm(rhythm, [...datesAfter].sort()[datesAfter.length - 1]);
+  }
+  const { error } = await createAdminClient()
+    .from("event_series")
+    .update({ rhythm_next: next, recurrence_rule: rhythmRule(rhythm) })
+    .eq("id", info.seriesId);
+  if (error) console.error("series rhythm not stored:", info.seriesId, error.message);
+}
+
+// I-200: one date edited on its own (edit form). Moving the last date away from an otherwise regular
+// rhythm is an exception, so remember the rhythm first. If the date before it is already off the
+// rhythm, the organizer is moving the dates one by one, and renewals should follow the new ones.
+export async function keepRhythmBeforeSingleMove(seriesId: string, eventId: string, oldStart: string): Promise<void> {
+  const info = await getSeriesRenewalInfo(seriesId);
+  if (!info || info.lastDate !== oldStart) return;
+  const { data: before } = await createAdminClient()
+    .from("events")
+    .select("start_date")
+    .eq("series_id", seriesId)
+    .neq("id", eventId)
+    .neq("status", "rejected")
+    .eq("hide", false)
+    .order("start_date", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (before && nextInRhythm(info.rhythm, before.start_date) === oldStart) await storeSeriesRhythm(info, 0);
 }
 
 // Adds the next six months. New dates copy the latest date (teachers, organizers, contacts) and go
@@ -76,7 +124,7 @@ export async function extendSeries(opts: { seriesId: string; updatedBy: string |
   if (!info) return { ok: false, error: "This series has no repeating pattern to continue." };
   if (!info.lastDate) return { ok: false, error: "This series has no date to continue from." };
 
-  const dates = nextRenewalDates(info.lastDate, info.stepDays);
+  const dates = nextRenewalDates(info);
   if (!dates.length) return { ok: false, error: "This series already has dates for the next six months." };
 
   const supabase = createAdminClient();

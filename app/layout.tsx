@@ -11,9 +11,10 @@ import NavigationTracker from "@/components/navigation-tracker";
 import ServiceWorkerRegistration from "@/components/service-worker-registration";
 import { supportHref } from "@/lib/support";
 import { SiteHeader } from "@/components/site-header";
-import { getCountryPageLinks } from "@/lib/country-pages";
+import { getFullCountryPageLinks } from "@/lib/country-pages";
 import { getCountryLabelWithArticle } from "@/lib/event-display";
 import { EVENT_TYPE_PAGES } from "@/lib/event-type-pages";
+import { PRACTICE_PAGES } from "@/lib/practice-pages";
 import {
   FACEBOOK_URL,
   INSTAGRAM_URL,
@@ -22,7 +23,7 @@ import {
 } from "@/lib/site";
 
 // I-132 Step 3: sitewide internal-linking band, one "Contact Improvisation in {country}" link per
-// live country page. Anchor text deliberately matches each country page's own <title>/H1 verbatim
+// full country page (short and starter pages are reached through "All countries"). Anchor text deliberately matches each country page's own <title>/H1 verbatim
 // (not a bare country name) — anchor text is a real relevance signal, and this reinforces it
 // instead of wasting it. Shown on every page including country pages themselves: that doubles up
 // with the in-page "Explore other countries" chip section on app/[slug]/page.tsx, which is a
@@ -103,7 +104,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const countryLinks = await getCountryPageLinks();
+  const countryLinks = await getFullCountryPageLinks();
 
   return (
     <html lang="en">
@@ -146,6 +147,14 @@ export default async function RootLayout({
                   Water Dance &amp; Aquatic Movement
                 </Link>
               </span>
+              {PRACTICE_PAGES.map((p) => (
+                <span key={p.path}>
+                  <span className="mr-2 text-slate-300">|</span>
+                  <Link href={p.path} className="hover:text-slate-800 hover:underline">
+                    {p.label}
+                  </Link>
+                </span>
+              ))}
             </div>
           </nav>
           {countryLinks.length > 0 && (
@@ -164,6 +173,12 @@ export default async function RootLayout({
                     </Link>
                   </span>
                 ))}
+                <span>
+                  <span className="mr-2 text-slate-300">|</span>
+                  <Link href="/countries" className="font-medium text-slate-600 hover:text-slate-800 hover:underline">
+                    All countries →
+                  </Link>
+                </span>
               </div>
             </nav>
           )}

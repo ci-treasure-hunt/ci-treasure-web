@@ -172,6 +172,7 @@ export default async function DashboardPage({
       .from("events")
       .select("id, short_id, title, type, start_date, end_date, city, country, cancelled, availability, status, admin_notes")
       .or(orgOrFilter)
+      .eq("hide", false)
       .order("start_date", { ascending: true });
     organizeEvents = (orgRows ?? []) as DashboardEvent[];
 
@@ -185,7 +186,8 @@ export default async function DashboardPage({
       const { data: seriesDates } = await supabase
         .from("events")
         .select("series_id, start_date, end_date, city, country, cancelled")
-        .in("series_id", seriesIds);
+        .in("series_id", seriesIds)
+        .eq("hide", false);
       seriesList = summarizeSeries(seriesRows ?? [], (seriesDates ?? []) as SeriesDateRow[]);
     }
 
@@ -201,6 +203,7 @@ export default async function DashboardPage({
         .from("events")
         .select("id, short_id, title, type, start_date, end_date, city, country, cancelled, availability, status, admin_notes")
         .in("id", teachIds)
+        .eq("hide", false)
         .order("start_date", { ascending: true });
       teachEvents = (teachRows ?? []) as DashboardEvent[];
     }
@@ -217,6 +220,7 @@ export default async function DashboardPage({
         .from("events")
         .select("id, short_id, title, type, start_date, end_date, city, country, cancelled, availability, status, admin_notes")
         .in("id", musicIds)
+        .eq("hide", false)
         .order("start_date", { ascending: true });
       musicEvents = (musicRows ?? []) as DashboardEvent[];
     }

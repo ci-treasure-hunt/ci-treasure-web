@@ -63,7 +63,7 @@ export default async function SeriesRenewPage({
               If it is still running, one click adds the next six months
               {info.lastDate
                 ? (() => {
-                    const next = nextRenewalDates(info.lastDate, info.stepDays);
+                    const next = nextRenewalDates(info);
                     return next.length ? `, until ${formatDay(next[next.length - 1])}` : "";
                   })()
                 : ""}

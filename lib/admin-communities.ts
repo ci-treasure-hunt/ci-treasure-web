@@ -9,11 +9,24 @@ export const COMMUNITY_TYPES = [
   "Jam Series",
   "Festival",
   "Collective",
+  // I-197: schools, associations and practice networks (WABA, an Axis Syllabus hub).
+  "Network or Association",
   "Other",
   // Admin-only: a one-person practice belongs on a profile (headcount rule), so the public form
   // doesn't offer this. Kept for the remaining held/legacy rows.
   "Teacher Network or Channel",
 ] as const;
+
+/**
+ * I-197: the type as shown to visitors. "General CI Community" is the stored value for any broad
+ * local group; on a community that does not practice CI it reads as a plain "Community".
+ */
+export function communityTypeLabel(type: string | null, discipline: readonly string[] | null | undefined): string | null {
+  if (type === "General CI Community" && discipline?.length && !discipline.includes("contact_improvisation")) {
+    return "Community";
+  }
+  return type;
+}
 
 export const ACTIVITY_LEVELS = [
   "Active daily",

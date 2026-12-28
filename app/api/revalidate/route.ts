@@ -6,6 +6,7 @@ import { CACHE_TAGS, eventTag } from "@/lib/cache-tags";
 import { buildEventSlug, slugify } from "@/lib/events";
 import { getCountryLabel } from "@/lib/event-display";
 import { EVENT_TYPE_PAGES } from "@/lib/event-type-pages";
+import { PRACTICE_PAGES } from "@/lib/practice-pages";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Called by a Supabase Database Webhook (pg_net trigger, see
@@ -91,6 +92,8 @@ class AffectedPages {
 
   add(path: string) {
     this.paths.add(path);
+    // I-183: the embed on other people's websites shows the same events, so it refreshes with the page.
+    if (path.startsWith("/teachers/")) this.paths.add(`/embed${path}`);
   }
 
   // Own page of an entity, from the record itself: both slugs on a rename (the old one now
@@ -195,6 +198,7 @@ export async function POST(request: NextRequest) {
       // changed row's type) is deliberately simple: type changes are rare and the operation is cheap.
       for (const typePage of EVENT_TYPE_PAGES) revalidatePath(typePage.path);
       revalidatePath("/water-dance");
+      for (const practicePage of PRACTICE_PAGES) revalidatePath(practicePage.path);
       revalidatePath("/online");
       revalidateCountryFor(rec, old);
       // Its own page (old slug too when the title changed), its venue (old and new), and everyone
@@ -221,6 +225,10 @@ export async function POST(request: NextRequest) {
     case "profiles": {
       invalidateSnapshot(CACHE_TAGS.profiles);
       revalidatePath("/teachers");
+      // I-197: a practice page lists the teachers carrying its tag (old side too, for a removed tag).
+      for (const { practice, path } of PRACTICE_PAGES) {
+        if ([rec, old].some((r) => Array.isArray(r?.discipline) && r.discipline.includes(practice))) revalidatePath(path);
+      }
       revalidateCountryFor(rec, old);
       pages.ownSlugs("/teachers", rec, old);
       // Pages that show this person's name: the events crediting them, and the venues and
@@ -306,10 +314,10 @@ export async function POST(request: NextRequest) {
       // Supabase helper just to look up a string transform.
       // Every page reads the cached list of countries with a page (detail pages for their country
       // link, the root layout for its country band; I-175), so invalidating that tag marks the
-      // whole site stale. Only adding or removing a country page changes the list; a prose edit
+      // whole site stale. Only adding or removing a country page, or a new size, changes the list; a prose edit
       // refreshes just its own country page.
       const iso = record?.iso as string | undefined;
-      const listChanged = payload.type !== "UPDATE" || !rec || !old || rec.iso !== old.iso;
+      const listChanged = payload.type !== "UPDATE" || !rec || !old || rec.iso !== old.iso || rec.size !== old.size;
       if (listChanged) {
         invalidateSnapshot(CACHE_TAGS.countrySummaries);
         // The index and the sitemap list country pages too, so a crawler sent to the sitemap finds

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
@@ -81,6 +82,7 @@ export function OrganizerEventForm({
   availablePractices,
   extraSections,
   otherSeriesDates = 0,
+  seriesId = null,
 }: {
   eventId: string;
   initial?: OrganizerEventFormData;
@@ -88,6 +90,8 @@ export function OrganizerEventForm({
   // Edit mode on one date of a series: how many other upcoming dates it has. Above zero, the save
   // panel offers to copy this save's changes to them (I-185 follow-up).
   otherSeriesDates?: number;
+  // I-200: links a changed start date to "Change dates" on the series page.
+  seriesId?: string | null;
   // Rendered just above the save panel. Edit mode passes TeacherManager here: it writes
   // immediately via its own server actions rather than through this form's state, but it was
   // previously rendered by the page *after* this whole component, which put "Teachers" below
@@ -201,6 +205,18 @@ export function OrganizerEventForm({
             <>
             <Field label="Start date *">
               <input type="date" value={form.startDate} onChange={(e) => set("startDate", e.target.value)} className={inputClassName} />
+              {seriesId && otherSeriesDates > 0 && initial && form.startDate && form.startDate !== initial.startDate ? (
+                <span className="mt-2 block text-sm font-normal text-slate-600">
+                  This is one of {otherSeriesDates + 1} upcoming dates.{" "}
+                  <Link
+                    href={`/dashboard/series/${seriesId}?move=${eventId}&to=${form.startDate}`}
+                    className="font-semibold text-(--color-pine) underline"
+                  >
+                    Move the later dates too
+                  </Link>
+                  . Other unsaved changes on this page are not kept.
+                </span>
+              ) : null}
             </Field>
             <Field label="End date *">
               <input type="date" value={form.endDate} onChange={(e) => set("endDate", e.target.value)} className={inputClassName} />

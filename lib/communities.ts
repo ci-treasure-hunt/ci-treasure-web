@@ -382,6 +382,7 @@ export async function getCommunities(): Promise<CommunitiesResponse> {
     for (const c of communities) {
       if (c.countryIso) isoToLabel.set(c.countryIso, c.country);
     }
+    const ciCommunities = communities.filter((c) => c.discipline.includes("contact_improvisation"));
     const uniqueCountries = Array.from(isoToLabel.entries())
       .sort((a, b) => a[1].localeCompare(b[1]))
       .map(([value, label]) => ({ value, label }));
@@ -389,8 +390,9 @@ export async function getCommunities(): Promise<CommunitiesResponse> {
     return {
       communities,
       countries: uniqueCountries,
-      communityCount: communities.length,
-      countryCount: uniqueCountries.length,
+      // I-197: the counts sit under the page's "Contact Improvisation Communities" heading.
+      communityCount: ciCommunities.length,
+      countryCount: new Set(ciCommunities.map((c) => c.countryIso).filter(Boolean)).size,
       error: null,
     };
   } catch (error) {

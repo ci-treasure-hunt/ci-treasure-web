@@ -10,6 +10,7 @@ import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 
 import { type Community } from "@/lib/communities";
+import { communityTypeLabel } from "@/lib/admin-communities";
 import { escapeHtml } from "@/lib/utils";
 
 // Standard fix for Leaflet default icon markers in Next.js/Webpack environment
@@ -158,7 +159,7 @@ export default function CommunityMap({ communities, highlightedCommunityId, onMa
         }
       });
 
-      const badgeText = community.type || "Community";
+      const badgeText = communityTypeLabel(community.type, community.discipline) || "Community";
       const badgeColor = "bg-violet-100 text-violet-700";
 
       const popupContent = `

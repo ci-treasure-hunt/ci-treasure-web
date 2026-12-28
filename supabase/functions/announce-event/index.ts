@@ -1,10 +1,13 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { buildRichCaption, isClassSeries, soldOutText, TEACHER_ROLES, slugify } from '../_shared/announce-format.ts'
 import { sameSiblingAlreadyAnnounced } from '../_shared/series-guard.ts'
+import { reportLostPost, sendPhoto, type TelegramResult } from '../_shared/send-photo.ts'
 
 const BOT_TOKEN = Deno.env.get('TELEGRAM_BOT_TOKEN')!
 const CHAT_ID   = Deno.env.get('TELEGRAM_PUBLIC_CHAT_ID')!
 const WEBHOOK_SECRET = Deno.env.get('ANNOUNCE_WEBHOOK_SECRET')!
+const ADMIN_CHAT_ID = Deno.env.get('TELEGRAM_ADMIN_CHAT_ID')
+const ADMIN_PASTE_THREAD_ID = Number(Deno.env.get('TELEGRAM_ADMIN_PASTE_THREAD_ID') ?? 0)
 const FESTIVAL_THREAD_ID  = Number(Deno.env.get('TELEGRAM_PUBLIC_THREAD_ID')!)
 const WORKSHOP_THREAD_IDS: Record<string, number> = {
   americas: Number(Deno.env.get('TELEGRAM_WORKSHOP_AMERICAS_THREAD_ID')!),
@@ -215,20 +218,15 @@ Deno.serve(async (req) => {
   // than skipping outright (unlike the channel's photo-first design) — an event with no photo
   // still deserves a real announcement here, since for 1-3 day events this topic is its only
   // group visibility.
-  async function sendRichCard(toThreadId: number): Promise<Response> {
+  async function sendRichCard(toThreadId: number): Promise<TelegramResult> {
     return event.image_url
-      ? fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: CHAT_ID,
-            message_thread_id: toThreadId,
-            photo: event.image_url,
-            caption,
-            parse_mode: 'HTML',
-          }),
+      ? sendPhoto(BOT_TOKEN, event.image_url, {
+          chat_id: CHAT_ID,
+          message_thread_id: toThreadId,
+          caption,
+          parse_mode: 'HTML',
         })
-      : fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      : (await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -238,13 +236,14 @@ Deno.serve(async (req) => {
             parse_mode: 'HTML',
             link_preview_options: { is_disabled: true },
           }),
-        })
+        })).json()
   }
 
-  async function recordAnnouncement(fromThreadId: number, tgRes: Response): Promise<boolean> {
-    const tgData = await tgRes.json()
-    if (!tgData.ok) {
+  async function recordAnnouncement(fromThreadId: number, sending: Promise<TelegramResult>): Promise<boolean> {
+    const tgData: TelegramResult = await sending.catch((error) => ({ ok: false, description: `${error}` }))
+    if (!tgData.ok || !tgData.result) {
       console.error('Telegram error:', JSON.stringify(tgData))
+      await reportLostPost(BOT_TOKEN, ADMIN_CHAT_ID, ADMIN_PASTE_THREAD_ID, 'group', event, tgData.description)
       return false
     }
     await supabase.from('tg_announcements').insert({
@@ -265,7 +264,7 @@ Deno.serve(async (req) => {
     const soldOut = soldOutText(event)
     const text = `New: ${disciplineTag}${toFlag(event.country)} ${formatDates(event.start_date, event.end_date)} — [${title}](${url}), ${escapeMarkdown(location)}${soldOut ? ` · ${soldOut}` : ''}`
 
-    const listRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+    const listPost = fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -275,16 +274,16 @@ Deno.serve(async (req) => {
         parse_mode: 'Markdown',
         link_preview_options: { is_disabled: true },
       }),
-    })
-    if (!(await recordAnnouncement(threadId, listRes))) {
+    }).then((res) => res.json())
+    if (!(await recordAnnouncement(threadId, listPost))) {
       return new Response('telegram error', { status: 500 })
     }
 
-    if (!(await recordAnnouncement(cardThreadId, await sendRichCard(cardThreadId)))) {
+    if (!(await recordAnnouncement(cardThreadId, sendRichCard(cardThreadId)))) {
       return new Response('telegram error', { status: 500 })
     }
   } else {
-    if (!(await recordAnnouncement(threadId, await sendRichCard(threadId)))) {
+    if (!(await recordAnnouncement(threadId, sendRichCard(threadId)))) {
       return new Response('telegram error', { status: 500 })
     }
   }

@@ -6,6 +6,7 @@
  *
  * Same shape as community-links.check.ts, and run by the same "Unit checks" step in checks.yml.
  */
+import { communityTypeLabel } from "@/lib/admin-communities";
 import { sanitizeCommunityPractices } from "@/lib/practices";
 
 let failed = 0;
@@ -24,6 +25,11 @@ check("unknown and free text dropped", sanitizeCommunityPractices(["yoga", "Tant
 check("only unknown values fall back to CI", sanitizeCommunityPractices(["yoga"]), ["contact_improvisation"]);
 check("curated tag already on the row survives", sanitizeCommunityPractices(["contact_improvisation", "aikido"], ["aikido"]), ["contact_improvisation", "aikido"]);
 check("curated tag not on the row is dropped", sanitizeCommunityPractices(["contact_improvisation", "aikido"], []), ["contact_improvisation"]);
+
+check("general type on a CI group is unchanged", communityTypeLabel("General CI Community", ["contact_improvisation", "water_dance"]), "General CI Community");
+check("general type on a non-CI group reads as Community", communityTypeLabel("General CI Community", ["water_dance"]), "Community");
+check("other types are unchanged", communityTypeLabel("Collective", ["water_dance"]), "Collective");
+check("no type stays empty", communityTypeLabel(null, ["water_dance"]), null);
 
 console.log(failed === 0 ? "\nALL PASS" : `\n${failed} FAILURE(S)`);
 process.exit(failed === 0 ? 0 : 1);

@@ -42,6 +42,9 @@ export type SeriesInstance = {
   endDate: string;
   status: string;
   seriesOrder: number | null;
+  startTime: string | null;
+  cancelled: boolean;
+  updatedAt: string;
   teachers: string[];
 };
 
@@ -68,7 +71,7 @@ export async function listSeries(): Promise<SeriesListItem[]> {
   const supabase = createAdminClient();
   const [{ data: series, error }, { data: events, error: eventsError }] = await Promise.all([
     supabase.from("event_series").select("id, title, series_type, recurrence_rule").order("title"),
-    supabase.from("events").select("series_id, start_date, end_date, status").not("series_id", "is", null),
+    supabase.from("events").select("series_id, start_date, end_date, status").not("series_id", "is", null).eq("hide", false),
   ]);
   if (error) throw new Error(error.message);
   if (eventsError) throw new Error(eventsError.message);
@@ -101,8 +104,12 @@ export async function getSeriesDetail(seriesId: string): Promise<SeriesDetail | 
 
   const { data: events, error: eventsError } = await supabase
     .from("events")
-    .select("id, short_id, title, start_date, end_date, status, series_order, event_teachers(profiles(name))")
+    .select(
+      "id, short_id, title, start_date, end_date, start_time, cancelled, updated_at, status, series_order, event_teachers(profiles(name))",
+    )
     .eq("series_id", seriesId)
+    // I-200: a new rhythm hides the dates it drops.
+    .eq("hide", false)
     .order("start_date");
   if (eventsError) throw new Error(eventsError.message);
 
@@ -116,6 +123,9 @@ export async function getSeriesDetail(seriesId: string): Promise<SeriesDetail | 
     title: string;
     start_date: string;
     end_date: string;
+    start_time: string | null;
+    cancelled: boolean;
+    updated_at: string;
     status: string;
     series_order: number | null;
     event_teachers: Array<{ profiles: { name: string } | Array<{ name: string }> | null }> | null;
@@ -135,6 +145,9 @@ export async function getSeriesDetail(seriesId: string): Promise<SeriesDetail | 
       endDate: e.end_date,
       status: e.status,
       seriesOrder: e.series_order,
+      startTime: e.start_time,
+      cancelled: e.cancelled,
+      updatedAt: e.updated_at,
       teachers: (e.event_teachers ?? [])
         .map((t) => (Array.isArray(t.profiles) ? t.profiles[0]?.name : t.profiles?.name))
         .filter((n): n is string => Boolean(n)),
@@ -203,7 +216,7 @@ type SegmentJson = { start_date?: string; end_date?: string; teachers?: string[]
 
 // Segment dates move with the occurrence; segment teacher names go when the teachers aren't
 // carried over (a guest-teacher series names someone different every time).
-function adaptSegments(segments: unknown, offsetDays: number, keepTeachers: boolean) {
+export function adaptSegments(segments: unknown, offsetDays: number, keepTeachers: boolean) {
   if (!segments || typeof segments !== "object" || !Array.isArray((segments as { items?: unknown }).items)) {
     return segments ?? null;
   }
@@ -244,6 +257,7 @@ export async function addSeriesDates(opts: {
     .from("events")
     .select("*")
     .eq("series_id", opts.seriesId)
+    .eq("hide", false)
     .order("start_date");
   if (instancesError) throw new Error(instancesError.message);
   if (!instances?.length) throw new Error("This series has no occurrence yet to copy from.");

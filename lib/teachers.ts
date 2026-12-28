@@ -290,6 +290,54 @@ const loadListedPeople = unstable_cache(
   { tags: [CACHE_TAGS.profiles], revalidate: SNAPSHOT_REVALIDATE_SECONDS },
 );
 
+// I-197: the teacher list on a practice page. Goes by the profile's own practice tag, not by event
+// credits, because /teachers is CI-gated and leaves out people who teach only the other practice.
+// People teaching this practice's upcoming events come first (most events first), then by name:
+// claimed-first, as on /teachers, put people with a loose link to the practice above its main teachers.
+export async function getPracticeTeachers(practice: string, today: string) {
+  if (!hasSupabaseEnv()) return [];
+  const supabase = createStaticClient();
+  const [{ data, error }, credits] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("id, slug, name, city, country, bio, is_nomadic, image_url, image_status, website, instagram, facebook, user_id")
+      .eq("visibility", "public")
+      .eq("is_teacher", true)
+      .contains("discipline", [practice])
+      .order("name"),
+    supabase
+      .from("event_teachers")
+      .select("teacher_id, events!inner(status, hide, end_date, discipline)")
+      .eq("events.status", "published")
+      .eq("events.hide", false)
+      .gte("events.end_date", today)
+      .contains("events.discipline", [practice]),
+  ]);
+  if (error) {
+    console.error(`[practice page] could not load ${practice} teachers: ${error.message}`);
+    return [];
+  }
+  // Only the order depends on the credits, so a failed credit query still shows the list.
+  if (credits.error) console.error(`[practice page] could not load ${practice} credits: ${credits.error.message}`);
+  const upcoming = new Map<string, number>();
+  for (const { teacher_id } of credits.data ?? []) upcoming.set(teacher_id, (upcoming.get(teacher_id) ?? 0) + 1);
+  return data
+    .sort((a, b) => (upcoming.get(b.id) ?? 0) - (upcoming.get(a.id) ?? 0) || a.name.localeCompare(b.name))
+    .map((p) => {
+      const country = p.country ? getCountryLabel(p.country) : null;
+      return {
+        slug: p.slug as string,
+        name: p.name as string,
+        city: p.is_nomadic ? "Nomadic" : [p.city, country].filter(Boolean).join(", ") || null,
+        bio: bioSnippet(p.bio),
+        // Pending photos must not appear publicly, see getListedPeople.
+        imageUrl: p.image_status === "approved" ? (p.image_url as string | null) : null,
+        linkUrl: safeExternalUrl(p.website ?? p.instagram ?? p.facebook),
+        isClaimed: Boolean(p.user_id),
+      };
+    });
+}
+
 // getAllPublicTeachersForIndex() removed 2026-09-19: the /teachers crawlable EntityIndex now
 // maps getListedPeople() instead, so the browsable list and the index cannot disagree. It was
 // the reason they did: it filtered on show_in_list while the list beside it derived inclusion.

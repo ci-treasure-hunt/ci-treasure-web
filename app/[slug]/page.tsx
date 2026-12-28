@@ -13,6 +13,7 @@ import { CompactCommunityRow, CompactTeacherRow } from "@/components/compact-ent
 import { VenueCard } from "@/components/entity-cards";
 import { COMMUNITY_SUBMIT_URL, getPrimaryJoinUrl, type Community } from "@/lib/communities";
 import { getAllCountrySlugs, getAllCountrySummaries, getCountryPageData } from "@/lib/country-pages";
+import { getContinent } from "@/lib/entity-continents";
 import { getCountryLabelWithArticle } from "@/lib/event-display";
 import { getCountryFlag } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site";
@@ -130,11 +131,10 @@ export default async function CountryPage({ params }: CountryPageProps) {
   const labelWithArticle = getCountryLabelWithArticle(iso);
   const fbRegion = getFbRegion(iso);
 
-  // Cross-links to other live country guides — same "comma-separated, 'and' before the last"
-  // pattern as the homepage's own country-guide sentence (app/page.tsx), so it scales the same
-  // way from 1 to N other countries without a copy rewrite at 2-4.
+  // Cross-links to the other country pages on the same continent; /countries has the rest.
+  const continent = getContinent(iso);
   const otherCountries = (await getAllCountrySummaries())
-    .filter((c) => c.iso !== iso)
+    .filter((c) => c.iso !== iso && continent !== null && getContinent(c.iso) === continent)
     .sort((a, b) => a.label.localeCompare(b.label));
 
   // Schema-only breadcrumb (I-132 follow-up, 2026-07-27): describes the page's position in the
@@ -386,7 +386,6 @@ export default async function CountryPage({ params }: CountryPageProps) {
         )}
 
         <div className="mt-4 grid grid-cols-1 gap-4 border-t border-(--color-sand-strong) pt-6 sm:grid-cols-2">
-          {otherCountries.length > 0 && (
             <div className="rounded-xl border border-(--color-sand-strong) bg-white p-5">
               <h2 className="mb-3 font-serif text-lg text-slate-900">Explore other countries</h2>
               <div className="flex flex-wrap gap-2">
@@ -400,16 +399,18 @@ export default async function CountryPage({ params }: CountryPageProps) {
                     {c.label}
                   </Link>
                 ))}
+                <Link href="/countries" className="flex items-center px-2 py-1.5 text-sm font-medium text-(--color-pine) hover:underline">
+                  All countries →
+                </Link>
               </div>
             </div>
-          )}
 
           {/* Distinct from the per-section "missing X? tell us" lines above (Communities/
               Teachers/Events/Venues each already have their own) — this is a standing invitation
               to become the country's CI Ambassador (a volunteer role, established terminology —
               don't rename this again without checking), not another one-off correction prompt, so
               it gets its own card rather than blending into that stack. */}
-          <div className={`rounded-xl border border-(--color-sand-strong) border-l-4 border-l-(--color-pine) bg-(--color-sand) p-5 ${otherCountries.length === 0 ? "sm:col-span-2" : ""}`}>
+          <div className={`rounded-xl border border-(--color-sand-strong) border-l-4 border-l-(--color-pine) bg-(--color-sand) p-5`}>
             <h2 className="mb-1.5 font-serif text-lg text-slate-900">Become a CI Ambassador for {labelWithArticle}</h2>
             <p className="mb-3 text-sm leading-6 text-slate-700">
               We&apos;re looking for someone connected to the CI scene in {labelWithArticle} to help keep this

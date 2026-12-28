@@ -133,3 +133,38 @@ export async function notifyAdminAvailabilityChanged(
     console.error(`[notify] availability change: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
+
+// I-200: an organizer moved published dates of their series. One message per save; live Telegram
+// posts keep the old date until edited, so those are named. Never fails the save.
+export async function notifyAdminSeriesDatesMoved(
+  seriesTitle: string,
+  moved: number,
+  removed: number,
+  postedShortIds: string[],
+) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
+  if (!token || !chatId) return;
+
+  const text = [
+    `📅 Dates changed in the series: ${seriesTitle} (${moved} moved, ${removed} removed)`,
+    ...(postedShortIds.length
+      ? ["Telegram posts still showing an old date:", ...postedShortIds.map((id) => `/editannouncement ${id}`)]
+      : []),
+  ].join("\n");
+
+  try {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        message_thread_id: EVENT_THREAD_ID,
+        text,
+        link_preview_options: { is_disabled: true },
+      }),
+    });
+  } catch (error) {
+    console.error("series dates moved notification failed:", error instanceof Error ? error.message : error);
+  }
+}

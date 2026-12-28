@@ -1,9 +1,12 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { buildRichCaption, TEACHER_ROLES } from '../_shared/announce-format.ts'
 import { sameSiblingAlreadyAnnounced } from '../_shared/series-guard.ts'
+import { reportLostPost, sendPhoto, type TelegramResult } from '../_shared/send-photo.ts'
 
 const BOT_TOKEN    = Deno.env.get('TELEGRAM_BOT_TOKEN')!
 const WEBHOOK_SECRET = Deno.env.get('ANNOUNCE_WEBHOOK_SECRET')!
+const ADMIN_CHAT_ID = Deno.env.get('TELEGRAM_ADMIN_CHAT_ID')
+const ADMIN_PASTE_THREAD_ID = Number(Deno.env.get('TELEGRAM_ADMIN_PASTE_THREAD_ID') ?? 0)
 const CHANNEL_CHAT = '@citreasurelist'
 
 // Public channel — richer than the group message (I-018a's announce-event): a photo card with
@@ -102,20 +105,15 @@ Deno.serve(async (req) => {
 
   const caption = buildRichCaption(event, teacherNames, location)
 
-  const tgRes = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      chat_id: CHANNEL_CHAT,
-      photo: event.image_url,
-      caption,
-      parse_mode: 'HTML',
-    }),
-  })
-  const tgData = await tgRes.json()
+  const tgData: TelegramResult = await sendPhoto(BOT_TOKEN, event.image_url, {
+    chat_id: CHANNEL_CHAT,
+    caption,
+    parse_mode: 'HTML',
+  }).catch((error) => ({ ok: false, description: `${error}` }))
 
-  if (!tgData.ok) {
+  if (!tgData.ok || !tgData.result) {
     console.error('Telegram error:', JSON.stringify(tgData))
+    await reportLostPost(BOT_TOKEN, ADMIN_CHAT_ID, ADMIN_PASTE_THREAD_ID, 'channel', event, tgData.description)
     return new Response('telegram error', { status: 500 })
   }
 

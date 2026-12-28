@@ -1,5 +1,7 @@
 import { Metadata } from "next";
 import { PracticeBadge, practicesToDisplay } from "@/components/shared/practice-badge";
+import { communityTypeLabel } from "@/lib/admin-communities";
+import { disciplineLabel } from "@/lib/event-display";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
@@ -98,9 +100,15 @@ export async function generateMetadata({ params }: CommunityPageProps): Promise<
   if (!community) return {};
 
   const countryLabel = getCountryLabel(community.country ?? "");
+  // I-197: name the community's own practice when it is not a CI group.
+  const practiceName = disciplineLabel(
+    !community.discipline?.length || community.discipline.includes("contact_improvisation")
+      ? "contact_improvisation"
+      : community.discipline[0],
+  );
   const description = community.description
     ? padShortDescription(community.description, "communities")
-    : `${community.name} is a Contact Improvisation community in ${community.city ? `${community.city}, ` : ""}${countryLabel}, part of the CI Treasure Hunt global directory of jams, classes, and gatherings.`.slice(0, 160);
+    : `${community.name} is a ${practiceName} community in ${community.city ? `${community.city}, ` : ""}${countryLabel}, part of the CI Treasure Hunt global directory of jams, classes, and gatherings.`.slice(0, 160);
 
   return {
     title: buildEntityTitle(community.name, { city: community.city, country: countryLabel }),
@@ -211,7 +219,7 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
                 <div className="flex flex-wrap gap-2">
                   {community.type ? (
                     <span className="inline-flex items-center rounded-full border border-white/80 bg-white/75 px-3 py-1 text-xs font-bold uppercase tracking-wider text-(--color-pine)">
-                      {community.type}
+                      {communityTypeLabel(community.type, community.discipline)}
                     </span>
                   ) : null}
                   {community.activity_level ? (

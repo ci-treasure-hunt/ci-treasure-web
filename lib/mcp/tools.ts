@@ -174,8 +174,13 @@ function eventSummary(e: EventListItem & { isPast?: boolean }) {
 
 // A real, filterable listing page for "show me all of them". Clients otherwise invent one (ChatGPT
 // produced /events?country=Thailand, which 404s; the list pages take the ISO code, not the name).
-function browseUrl(path: "/" | "/communities" | "/venues", countryCode: string | null): string | undefined {
-  return countryCode ? siteUrl(`${path}?country=${countryCode}`) : undefined;
+function browseUrl(
+  path: "/" | "/communities" | "/venues",
+  countryCode: string | null,
+  discipline?: string,
+): string | undefined {
+  if (!countryCode) return undefined;
+  return siteUrl(`${path}?country=${countryCode}${discipline ? `&discipline=${encodeURIComponent(discipline)}` : ""}`);
 }
 
 // ---------- usage log (I-141) ----------
@@ -698,7 +703,12 @@ export function registerCiTreasureHuntTools(server: McpServer) {
       return json({
         totalMatches: matches.length,
         showing: Math.min(matches.length, max),
-        browseUrl: browseUrl("/communities", countryCode),
+        // "any" is "all" in the page's URL; the CI default needs no parameter.
+        browseUrl: browseUrl(
+          "/communities",
+          countryCode,
+          practiceTag === "any" ? "all" : practiceTag === "contact_improvisation" ? undefined : practiceTag,
+        ),
         communities: matches.slice(0, max).map((c) => ({
           name: c.name,
           slug: c.slug,
