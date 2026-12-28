@@ -570,6 +570,41 @@ export async function getWaterEvents(today: string): Promise<{ events: EventList
   }
 }
 
+// I-197: the practice pages (lib/practice-pages.ts), one `discipline` tag each.
+export async function getPracticeEvents(
+  practice: string,
+  today: string,
+): Promise<{ events: EventListItem[]; error: string | null }> {
+  if (!hasSupabaseEnv()) {
+    return { events: [], error: "Supabase environment variables are missing, so this listing cannot load yet." };
+  }
+
+  try {
+    const supabase = createStaticClient();
+    const { data, error } = await supabase
+      .from("events")
+      .select(EVENT_LIST_COLUMNS)
+      .eq("status", "published")
+      .contains("discipline", [practice])
+      .neq("format", "online")
+      .gte("end_date", today)
+      .or(upcomingClassSeriesFilter(today))
+      .order("start_date", { ascending: true });
+
+    if (error) return { events: [], error: `Could not load events: ${error.message}` };
+
+    return {
+      events: collapseRecurringSeries(((data ?? []) as unknown as SupabaseEventRow[]).map(mapEventRow)),
+      error: null,
+    };
+  } catch (error) {
+    return {
+      events: [],
+      error: error instanceof Error ? `Could not load events: ${error.message}` : "Could not load events.",
+    };
+  }
+}
+
 // I-191: the /online page. Every published online program that hasn't ended, any practice (the
 // page labels each card's practices). Expired free listings never reach this: the daily job sets
 // hide = true once listed_until passes, and RLS drops hidden rows. Recurring series collapse like

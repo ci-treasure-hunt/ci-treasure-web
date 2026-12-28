@@ -14,6 +14,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getCountryPageLinks } from "@/lib/country-pages";
 import { getCountryLabelWithArticle } from "@/lib/event-display";
 import { EVENT_TYPE_PAGES } from "@/lib/event-type-pages";
+import { PRACTICE_PAGES } from "@/lib/practice-pages";
 import {
   FACEBOOK_URL,
   INSTAGRAM_URL,
@@ -146,6 +147,14 @@ export default async function RootLayout({
                   Water Dance &amp; Aquatic Movement
                 </Link>
               </span>
+              {PRACTICE_PAGES.map((p) => (
+                <span key={p.path}>
+                  <span className="mr-2 text-slate-300">|</span>
+                  <Link href={p.path} className="hover:text-slate-800 hover:underline">
+                    {p.label}
+                  </Link>
+                </span>
+              ))}
             </div>
           </nav>
           {countryLinks.length > 0 && (

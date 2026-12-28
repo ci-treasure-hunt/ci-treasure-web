@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/site";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { getAllCountrySummaries } from "@/lib/country-pages";
 import { EVENT_TYPE_PAGES } from "@/lib/event-type-pages";
+import { PRACTICE_PAGES } from "@/lib/practice-pages";
 import { getAllGuides } from "@/lib/guides";
 import { getAllIssues } from "@/lib/newsletter-issues";
 
@@ -52,6 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { url: `${SITE_URL}/countries`, changeFrequency: "weekly", priority: 0.7 },
       ...EVENT_TYPE_PAGES.map((t) => ({ url: `${SITE_URL}${t.path}`, changeFrequency: "weekly" as const, priority: 0.7 })),
       { url: `${SITE_URL}/water-dance`, changeFrequency: "weekly", priority: 0.6 },
+      ...PRACTICE_PAGES.map((p) => ({ url: `${SITE_URL}${p.path}`, changeFrequency: "weekly" as const, priority: 0.6 })),
       { url: `${SITE_URL}/online`, changeFrequency: "weekly", priority: 0.6 },
       { url: `${SITE_URL}/guides`, changeFrequency: "weekly", priority: 0.7 },
       { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.5 },
@@ -109,6 +111,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/countries`, changeFrequency: "weekly", priority: 0.7 },
     ...EVENT_TYPE_PAGES.map((t) => ({ url: `${SITE_URL}${t.path}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     { url: `${SITE_URL}/water-dance`, changeFrequency: "weekly", priority: 0.6 },
+    ...PRACTICE_PAGES.map((p) => ({ url: `${SITE_URL}${p.path}`, changeFrequency: "weekly" as const, priority: 0.6 })),
     { url: `${SITE_URL}/online`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${SITE_URL}/guides`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.5 },

@@ -6,6 +6,7 @@ import { CACHE_TAGS, eventTag } from "@/lib/cache-tags";
 import { buildEventSlug, slugify } from "@/lib/events";
 import { getCountryLabel } from "@/lib/event-display";
 import { EVENT_TYPE_PAGES } from "@/lib/event-type-pages";
+import { PRACTICE_PAGES } from "@/lib/practice-pages";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Called by a Supabase Database Webhook (pg_net trigger, see
@@ -195,6 +196,7 @@ export async function POST(request: NextRequest) {
       // changed row's type) is deliberately simple: type changes are rare and the operation is cheap.
       for (const typePage of EVENT_TYPE_PAGES) revalidatePath(typePage.path);
       revalidatePath("/water-dance");
+      for (const practicePage of PRACTICE_PAGES) revalidatePath(practicePage.path);
       revalidatePath("/online");
       revalidateCountryFor(rec, old);
       // Its own page (old slug too when the title changed), its venue (old and new), and everyone
@@ -221,6 +223,10 @@ export async function POST(request: NextRequest) {
     case "profiles": {
       invalidateSnapshot(CACHE_TAGS.profiles);
       revalidatePath("/teachers");
+      // I-197: a practice page lists the teachers carrying its tag (old side too, for a removed tag).
+      for (const { practice, path } of PRACTICE_PAGES) {
+        if ([rec, old].some((r) => Array.isArray(r?.discipline) && r.discipline.includes(practice))) revalidatePath(path);
+      }
       revalidateCountryFor(rec, old);
       pages.ownSlugs("/teachers", rec, old);
       // Pages that show this person's name: the events crediting them, and the venues and
