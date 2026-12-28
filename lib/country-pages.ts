@@ -54,6 +54,15 @@ const NATIONAL_COMMUNITY_SLUGS: Record<string, string[]> = {
   // The countrywide Facebook group (admins include Casa Gravedad and EPIICO, checked 2026-12-28).
   // The Mexico City listing shares its link but is a separate city group.
   MX: ["improvisacion-de-contacto-mexico"],
+  // contactimprov.ca, the volunteer-run national website (checked 2026-12-28).
+  CA: ["contact-improvisation-dance-canada"],
+  // contactimprovisation.ch and the national Facebook group (checked 2026-12-28).
+  CH: ["contact-improvisation-switzerland"],
+  // The national website and Facebook group (checked 2026-12-28).
+  BR: ["contato-improvisacao-brasil"],
+  // The association's website, contactil.org. The national Telegram group is left out on purpose:
+  // it is very small and barely active (2026-12-28).
+  IL: ["israeli-contact-improvisation-association"],
 };
 
 export type CountrySummary = {
