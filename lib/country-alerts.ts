@@ -49,7 +49,7 @@ export function confirmationEmail(countryLabel: string, token: string) {
       "Hi,",
       "",
       `You asked us to email you when a new Contact Improvisation event is listed in ${countryLabel}.`,
-      "Please confirm that this is your address:",
+      "To confirm, open this page and press the button:",
       `${SITE_URL}/country-alerts/${token}`,
       "",
       "After that, you will hear from us when something new is listed, at most once a week.",

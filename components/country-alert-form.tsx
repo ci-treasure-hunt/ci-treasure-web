@@ -42,7 +42,7 @@ export function CountryAlertForm({ iso, country }: { iso: string; country: strin
       <h2 className="font-serif text-xl text-slate-900">Hear about new events in {country}</h2>
       {result === "pending" ? (
         <p role="status" className="mt-2 text-base leading-7 text-emerald-800">
-          Almost done! We sent you an email. Open the link in it to confirm. If it is not there in a few minutes,
+          Almost done! We sent you an email. Open the link in it and press the button to confirm. If it is not there in a few minutes,
           check your spam folder. If you had already confirmed for {country}, you are all set and no new email comes.
           {newsletter ? " The newsletter sends its own confirmation email." : ""}
         </p>
