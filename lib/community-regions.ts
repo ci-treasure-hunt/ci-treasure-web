@@ -6,9 +6,9 @@
 // pair, 69 countries, no country had two regions), so existing rows and new ones agree.
 //
 // The region taxonomy is the project's own (sub-continent groupings used on the community pages),
-// not a standard one; add a country here when a community from a new country is approved. Until
-// then deriveCommunityLocation() leaves region NULL and falls back to getContinent() for the
-// continent, and the admin form lets the region be picked by hand.
+// not a standard one. Every country in the picker (lib/countries.ts) needs an entry here, checked by
+// tests/unit/community-regions.check.ts. Without one, deriveCommunityLocation() leaves region NULL
+// and falls back to getContinent() for the continent.
 
 import { getContinent } from "@/lib/entity-continents";
 
@@ -73,6 +73,28 @@ const COUNTRY_REGION: Record<string, (typeof COMMUNITY_REGIONS)[number]> = {
   SI: "Balkans", SK: "Central & Eastern Europe", TH: "Southeast Asia", TR: "West Asia & Caucasus",
   TW: "East Asia", UA: "Central & Eastern Europe", US: "North America", UY: "South America",
   VN: "Southeast Asia", ZA: "Africa",
+  // Added 2026-12-29: the rest of the country picker (lib/countries.ts), so that approving or
+  // editing a community from a new country cannot clear its region.
+  AO: "Africa", BF: "Africa", BJ: "Africa", BW: "Africa", CM: "Africa", DZ: "Africa", ET: "Africa",
+  GH: "Africa", KE: "Africa", MA: "Africa", MG: "Africa", ML: "Africa", MZ: "Africa", NA: "Africa",
+  NG: "Africa", RW: "Africa", TN: "Africa", TZ: "Africa", ZM: "Africa", ZW: "Africa",
+  AD: "Southern Europe", CY: "Southern Europe", MC: "Southern Europe",
+  AL: "Balkans", BA: "Balkans", ME: "Balkans", MK: "Balkans",
+  AZ: "West Asia & Caucasus", BH: "West Asia & Caucasus", IQ: "West Asia & Caucasus",
+  IR: "West Asia & Caucasus", JO: "West Asia & Caucasus", KW: "West Asia & Caucasus",
+  LB: "West Asia & Caucasus", OM: "West Asia & Caucasus", QA: "West Asia & Caucasus",
+  SA: "West Asia & Caucasus",
+  AF: "South Asia", BD: "South Asia", BT: "South Asia", LK: "South Asia", MV: "South Asia",
+  PK: "South Asia",
+  KH: "Southeast Asia", LA: "Southeast Asia", MM: "Southeast Asia", PH: "Southeast Asia",
+  MN: "East Asia", MO: "East Asia",
+  KG: "Central Asia", TJ: "Central Asia", UZ: "Central Asia",
+  BS: "Central America & Caribbean", BZ: "Central America & Caribbean",
+  CU: "Central America & Caribbean", DO: "Central America & Caribbean",
+  HN: "Central America & Caribbean", JM: "Central America & Caribbean",
+  NI: "Central America & Caribbean", PA: "Central America & Caribbean",
+  SV: "Central America & Caribbean",
+  BO: "South America", PY: "South America", VE: "South America",
 };
 
 export function isCommunityRegion(value: string): value is (typeof COMMUNITY_REGIONS)[number] {
