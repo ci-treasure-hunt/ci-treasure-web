@@ -1,7 +1,7 @@
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 
 import { EventDetailView } from "@/components/event-detail-view";
-import { getEventBySlug, parseEventSlug, stripMarkdown } from "@/lib/events";
+import { getEventBySlug, getNextSeriesDateSlug, parseEventSlug, stripMarkdown } from "@/lib/events";
 import { buildEventFallbackDescription, getCountryLabel } from "@/lib/event-display";
 import { getCountryPageLink } from "@/lib/country-pages";
 import { SITE_URL, buildEntityTitle } from "@/lib/site";
@@ -73,6 +73,9 @@ export default async function EventPage({ params }: EventPageProps) {
 
   const event = await getEventBySlug(parsed.shortId);
   if (!event) {
+    // I-200: a date dropped by a new rhythm leads to the next one of its series.
+    const next = await getNextSeriesDateSlug(parsed.shortId);
+    if (next) redirect(`/events/${next}`);
     notFound();
   }
 

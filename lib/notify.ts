@@ -136,15 +136,20 @@ export async function notifyAdminAvailabilityChanged(
 
 // I-200: an organizer moved published dates of their series. One message per save; live Telegram
 // posts keep the old date until edited, so those are named. Never fails the save.
-export async function notifyAdminSeriesDatesMoved(seriesTitle: string, count: number, postedShortIds: string[]) {
+export async function notifyAdminSeriesDatesMoved(
+  seriesTitle: string,
+  moved: number,
+  removed: number,
+  postedShortIds: string[],
+) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
   if (!token || !chatId) return;
 
   const text = [
-    `📅 ${count} ${count === 1 ? "date" : "dates"} moved in the series: ${seriesTitle}`,
+    `📅 Dates changed in the series: ${seriesTitle} (${moved} moved, ${removed} removed)`,
     ...(postedShortIds.length
-      ? ["Telegram posts still showing the old date:", ...postedShortIds.map((id) => `/editannouncement ${id}`)]
+      ? ["Telegram posts still showing an old date:", ...postedShortIds.map((id) => `/editannouncement ${id}`)]
       : []),
   ].join("\n");
 

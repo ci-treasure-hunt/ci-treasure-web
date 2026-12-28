@@ -116,4 +116,68 @@ test.describe('I-200 change the dates of a series (authenticated)', () => {
     expect(s!.rhythm_next).toBe(isoInDays(77));
     await page.screenshot({ path: testInfo.outputPath('list.png'), fullPage: true });
   });
+
+  test('weekly becomes every two weeks, with one extra date', async ({ page, baseURL }, testInfo) => {
+    const email = `hello+pwtest-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@citreasurehunt.com`;
+    const { data: created, error: createError } = await admin!.auth.admin.createUser({ email, email_confirm: true });
+    if (createError || !created.user) throw createError ?? new Error('createUser failed');
+    const userId = created.user.id;
+    cleanup.userIds.push(userId);
+    const { data: series, error: seriesError } = await admin!
+      .from('event_series')
+      .insert({
+        title: 'Playwright Test Jam', series_type: 'recurring', created_by: userId,
+        recurrence_rule: 'FREQ=WEEKLY;INTERVAL=1',
+      })
+      .select('id')
+      .single();
+    if (seriesError) throw seriesError;
+    cleanup.seriesIds.push(series.id);
+    // 26 weeks: as far ahead as an open-ended series is listed, so nothing needs adding.
+    const weeks = Array.from({ length: 26 }, (_, i) => (i + 1) * 7);
+    const { error: eventError } = await admin!.from('events').insert(
+      weeks.map((d) => ({
+        title: 'Playwright Test Jam', type: 'jam', timezone: 'Europe/Berlin', city: 'Testville', country: 'DE',
+        source: 'manual', status: 'pending', user_id: userId, series_id: series.id,
+        start_date: isoInDays(d), end_date: isoInDays(d),
+      })),
+    );
+    if (eventError) throw eventError;
+
+    const { data: link, error: linkError } = await admin!.auth.admin.generateLink({ type: 'magiclink', email });
+    if (linkError || !link) throw linkError ?? new Error('generateLink returned no data');
+    await page.goto(`${baseURL}/auth/confirm?token_hash=${link.properties.hashed_token}&type=magiclink&next=/dashboard`);
+    await page.getByRole('button', { name: 'Finish signing in' }).click();
+    await page.waitForURL((url) => url.pathname === '/dashboard', { timeout: 60_000 });
+
+    await page.goto(`/dashboard/series/${series.id}`);
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Change dates' }).click({ timeout: 2_000 });
+      await expect(page.getByRole('button', { name: /^Change the rhythm/ })).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    await page.getByRole('button', { name: /^Change the rhythm/ }).click();
+    await page.getByLabel('Repeats').selectOption('2');
+    await page.getByRole('button', { name: 'Fill in the dates' }).click();
+    await expect(page.getByText('Filled in: every 2 weeks.')).toBeVisible();
+    await expect(page.getByText('Removed: not in the new rhythm')).toHaveCount(13);
+    // One of them stays after all, and one evening is new.
+    await page.getByRole('button', { name: /^Keep / }).first().click();
+    await page.getByRole('button', { name: '+ Add a date' }).click();
+    await page.getByLabel('Added date 1').fill(isoInDays(10));
+    await page.screenshot({ path: testInfo.outputPath('rhythm.png') , fullPage: true });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.getByRole('button', { name: 'Save all changes' }).click();
+    await expect(page.getByText(/Saved: 12 dates removed, 1 date added \(live once we have checked them\)/)).toBeVisible({ timeout: 30_000 });
+
+    const { data: rows } = await admin!.from('events').select('start_date, hide, status').eq('series_id', series.id).order('start_date');
+    const shown = rows!.filter((r) => !r.hide);
+    expect(shown.map((r) => r.start_date)).toEqual(
+      [...weeks.filter((d) => d % 14 === 7), 14, 10].sort((a, b) => a - b).map(isoInDays),
+    );
+    expect(shown.every((r) => r.status === 'pending')).toBe(true);
+    // Dates that were never public also leave the review queue.
+    expect(rows!.filter((r) => r.hide).every((r) => r.status === 'rejected')).toBe(true);
+    const { data: s } = await admin!.from('event_series').select('recurrence_rule, rhythm_next').eq('id', series.id).single();
+    expect(s).toEqual({ recurrence_rule: 'FREQ=WEEKLY;INTERVAL=2', rhythm_next: isoInDays(189) });
+  });
 });

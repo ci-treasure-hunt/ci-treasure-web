@@ -147,6 +147,7 @@ export default async function EditEventPage({
       .from("events")
       .select("id", { count: "exact", head: true })
       .eq("series_id", event.series_id)
+      .eq("hide", false)
       .neq("id", event.id)
       .gte("end_date", new Date().toISOString().slice(0, 10))
       .in("status", ["published", "pending"]);

@@ -71,7 +71,7 @@ export async function listSeries(): Promise<SeriesListItem[]> {
   const supabase = createAdminClient();
   const [{ data: series, error }, { data: events, error: eventsError }] = await Promise.all([
     supabase.from("event_series").select("id, title, series_type, recurrence_rule").order("title"),
-    supabase.from("events").select("series_id, start_date, end_date, status").not("series_id", "is", null),
+    supabase.from("events").select("series_id, start_date, end_date, status").not("series_id", "is", null).eq("hide", false),
   ]);
   if (error) throw new Error(error.message);
   if (eventsError) throw new Error(eventsError.message);
@@ -108,6 +108,8 @@ export async function getSeriesDetail(seriesId: string): Promise<SeriesDetail | 
       "id, short_id, title, start_date, end_date, start_time, cancelled, updated_at, status, series_order, event_teachers(profiles(name))",
     )
     .eq("series_id", seriesId)
+    // I-200: a new rhythm hides the dates it drops.
+    .eq("hide", false)
     .order("start_date");
   if (eventsError) throw new Error(eventsError.message);
 
@@ -255,6 +257,7 @@ export async function addSeriesDates(opts: {
     .from("events")
     .select("*")
     .eq("series_id", opts.seriesId)
+    .eq("hide", false)
     .order("start_date");
   if (instancesError) throw new Error(instancesError.message);
   if (!instances?.length) throw new Error("This series has no occurrence yet to copy from.");

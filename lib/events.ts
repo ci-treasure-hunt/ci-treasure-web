@@ -817,6 +817,40 @@ export async function getEventBySlug(shortId: string): Promise<EventDetail | nul
   })();
 }
 
+// I-200: for a hidden date of a series, the slug of the series' next public date.
+export function getNextSeriesDateSlug(shortId: string): Promise<string | null> {
+  return unstable_cache(
+    async () => {
+      const admin = createAdminClient();
+      const { data: hidden, error } = await admin
+        .from("events")
+        .select("series_id")
+        .eq("short_id", shortId)
+        .eq("hide", true)
+        .in("status", ["published", "archived"])
+        .not("series_id", "is", null)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!hidden) return null;
+      const { data: next, error: nextError } = await admin
+        .from("events")
+        .select("short_id, title")
+        .eq("series_id", hidden.series_id)
+        .eq("status", "published")
+        .eq("hide", false)
+        .eq("cancelled", false)
+        .gte("start_date", new Date().toISOString().slice(0, 10))
+        .order("start_date")
+        .limit(1)
+        .maybeSingle();
+      if (nextError) throw new Error(nextError.message);
+      return next ? buildEventSlug(next.short_id, next.title) : null;
+    },
+    ["next-series-date-v1", shortId],
+    { tags: [eventTag(shortId)], revalidate: DETAIL_REVALIDATE_SECONDS },
+  )();
+}
+
 async function loadEventBySlug(shortId: string): Promise<EventDetail | null> {
   // events_select_public RLS covers both 'published' and 'archived' (I-112) -- archived
   // (past) events stay publicly readable so their pages keep working for SEO + history,

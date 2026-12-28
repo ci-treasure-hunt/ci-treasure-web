@@ -107,6 +107,7 @@ Deno.serve(async (req) => {
       .select('id, start_date, user_id, title')
       .eq('series_id', series.id)
       .neq('status', 'rejected')
+      .eq('hide', false)
       .order('start_date', { ascending: false })
       .limit(1)
       .maybeSingle()

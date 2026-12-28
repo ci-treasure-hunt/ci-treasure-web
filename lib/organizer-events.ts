@@ -232,12 +232,6 @@ export function recurrenceRuleFor(repeat: RepeatMode): string | null {
   return null;
 }
 
-// Days between dates for a stored rule, or null for a rule we don't generate from.
-export function recurrenceStepDays(rule: string | null | undefined): number | null {
-  const match = /^FREQ=WEEKLY;INTERVAL=(1|2)$/.exec(String(rule ?? "").trim());
-  return match ? Number(match[1]) * 7 : null;
-}
-
 export function createEmptyOrganizerEventFormData(): OrganizerEventFormData {
   return {
     title: "",

@@ -16,7 +16,8 @@ export type SeriesDateRow = {
   locked: boolean;
 };
 
-export type DateDraft = Record<string, { date: string; cancelled: boolean }>;
+// removed: dropped by a new rhythm. Unlike a cancelled date it disappears from the site.
+export type DateDraft = Record<string, { date: string; cancelled: boolean; removed?: boolean }>;
 
 export function draftFrom(rows: SeriesDateRow[]): DateDraft {
   return Object.fromEntries(rows.map((r) => [r.id, { date: r.startDate, cancelled: r.cancelled }]));
@@ -31,7 +32,7 @@ export function isIsoDate(value: string): boolean {
 export function changedRows(rows: SeriesDateRow[], draft: DateDraft): SeriesDateRow[] {
   return rows.filter((r) => {
     const d = draft[r.id];
-    return !r.locked && d && (d.date !== r.startDate || d.cancelled !== r.cancelled);
+    return !r.locked && d && (Boolean(d.removed) || d.date !== r.startDate || d.cancelled !== r.cancelled);
   });
 }
 
@@ -40,7 +41,7 @@ export function changedRows(rows: SeriesDateRow[], draft: DateDraft): SeriesDate
 export function laterRows(rows: SeriesDateRow[], draft: DateDraft, id: string): SeriesDateRow[] {
   const row = rows.find((r) => r.id === id);
   if (!row) return [];
-  return rows.filter((r) => r.startDate > row.startDate && !r.locked && !r.cancelled && !draft[r.id]?.cancelled);
+  return rows.filter((r) => r.startDate > row.startDate && !r.locked && !r.cancelled && !draft[r.id]?.cancelled && !draft[r.id]?.removed);
 }
 
 export function moveLater(rows: SeriesDateRow[], draft: DateDraft, id: string, days: number): DateDraft {
@@ -56,7 +57,8 @@ export function moveLater(rows: SeriesDateRow[], draft: DateDraft, id: string, d
 export function dateProblems(rows: SeriesDateRow[], draft: DateDraft, today: string): Record<string, string> {
   const problems: Record<string, string> = {};
   for (const r of changedRows(rows, draft)) {
-    const { date, cancelled } = draft[r.id];
+    const { date, cancelled, removed } = draft[r.id];
+    if (removed) continue;
     if (!isIsoDate(date)) {
       problems[r.id] = "Choose a date.";
       continue;
@@ -66,12 +68,32 @@ export function dateProblems(rows: SeriesDateRow[], draft: DateDraft, today: str
       continue;
     }
     if (cancelled) continue;
-    const other = rows.find((o) => o.id !== r.id && draft[o.id]?.date === date && o.startTime === r.startTime);
+    const other = rows.find((o) => o.id !== r.id && !draft[o.id]?.removed && draft[o.id]?.date === date && o.startTime === r.startTime);
     if (!other) continue;
     problems[r.id] = draft[other.id].cancelled
       ? `${formatSeriesDay(date, today)} is marked as not happening. Choose another date or mark this one too.`
       : `The series already has ${formatSeriesDay(date, today)}.`;
   }
+  return problems;
+}
+
+// The same for new dates, by index. `until` is the six-month limit for adding.
+export function addedProblems(
+  rows: SeriesDateRow[],
+  draft: DateDraft,
+  added: string[],
+  today: string,
+  until: string,
+): Record<number, string> {
+  const problems: Record<number, string> = {};
+  added.forEach((date, i) => {
+    if (!isIsoDate(date)) problems[i] = "Choose a date.";
+    else if (date < today) problems[i] = "This date is in the past.";
+    else if (date > until) problems[i] = "This is more than six months ahead. Add it closer to the time.";
+    else if (added.indexOf(date) !== i || rows.some((r) => !draft[r.id]?.removed && draft[r.id]?.date === date)) {
+      problems[i] = `The series already has ${formatSeriesDay(date, today)}.`;
+    }
+  });
   return problems;
 }
 
@@ -104,8 +126,8 @@ function weekdayOf(iso: string): string {
 // point it out; the text is the organizer's.
 export function staleWeekday(rows: SeriesDateRow[], draft: DateDraft): string | null {
   for (const r of changedRows(rows, draft)) {
-    const { date, cancelled } = draft[r.id];
-    if (cancelled || !isIsoDate(date)) continue;
+    const { date, cancelled, removed } = draft[r.id];
+    if (cancelled || removed || !isIsoDate(date)) continue;
     const before = weekdayOf(r.startDate);
     if (weekdayOf(date) !== before && new RegExp(`\\b${before}s?\\b`, "i").test(r.title)) {
       return before[0].toUpperCase() + before.slice(1);
@@ -118,20 +140,12 @@ export function endDateFor(row: Pick<SeriesDateRow, "startDate" | "endDate">, ne
   return addDays(newStart, daysBetween(row.startDate, row.endDate));
 }
 
-// Where an open-ended series continues. rhythmNext is the stored next regular date; without one the
-// series simply continues one step after its last date.
-export function firstRenewalDate(lastDate: string, stepDays: number, rhythmNext: string | null, today: string): string {
-  let next = rhythmNext ?? addDays(lastDate, stepDays);
-  while (next <= lastDate || next < today) next = addDays(next, stepDays);
-  return next;
-}
-
 // How far this save moves the rhythm itself, for renewals. Accepting "move them all" says so
 // directly. Moving the last two dates by the same amount one by one means the same thing (Yoad did
 // exactly that); a single moved date is an exception and leaves the rhythm alone.
 export function rhythmShiftFor(rows: SeriesDateRow[], draft: DateDraft, acceptedDays: number): number {
   if (acceptedDays) return acceptedDays;
-  const happening = rows.filter((r) => !r.cancelled && !draft[r.id].cancelled && isIsoDate(draft[r.id].date));
+  const happening = rows.filter((r) => !r.cancelled && !draft[r.id].cancelled && !draft[r.id].removed && isIsoDate(draft[r.id].date));
   if (happening.length < 2) return 0;
   const [a, b] = happening.slice(-2).map((r) => daysBetween(r.startDate, draft[r.id].date));
   return a === b ? a : 0;

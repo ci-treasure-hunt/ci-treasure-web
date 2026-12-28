@@ -9,9 +9,10 @@ import { buildEventSlug } from "@/lib/events";
 import { notifyAdminSeriesDatesAdded, notifyAdminSeriesDatesMoved } from "@/lib/notify";
 import { REPEAT_HORIZON_DAYS, REPEAT_MAX_DATES } from "@/lib/organizer-events";
 import { adaptSegments, addSeriesDates } from "@/lib/series";
-import { canManageSeries } from "@/lib/series-access";
-import { dateProblems, endDateFor, type SeriesDateRow } from "@/lib/series-dates";
+import { canManageSeries, getEditableDateIds } from "@/lib/series-access";
+import { addedProblems, dateProblems, endDateFor, isIsoDate, type SeriesDateRow } from "@/lib/series-dates";
 import { extendSeries, getSeriesRenewalInfo, storeSeriesRhythm } from "@/lib/series-renewal";
+import { parseRhythm, rhythmRule } from "@/lib/series-rhythm";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -105,16 +106,7 @@ export async function addOrganizerSeriesDates(input: OrganizerAddDatesInput): Pr
 
   const admin = createAdminClient();
   const createdIds = result.created.map((c) => c.id);
-  const published = Boolean(profile?.is_trusted) && createdIds.length > 0;
-  if (published) {
-    // One update for all dates, same as createEvent: the announce series guard then posts only
-    // dates whose title or teachers differ from what was already announced.
-    await admin.from("events").update({ status: "published" }).in("id", createdIds);
-    revalidatePath("/");
-  } else if (createdIds.length) {
-    const { data: series } = await admin.from("event_series").select("title").eq("id", input.seriesId).maybeSingle();
-    notifyAdminSeriesDatesAdded(series?.title ?? "series", createdIds.length).catch(() => {});
-  }
+  const published = await releaseAddedDates(input.seriesId, createdIds, Boolean(profile?.is_trusted));
 
   const { data: rows } = createdIds.length
     ? await admin.from("events").select("short_id, title, start_date").in("id", createdIds).order("start_date")
@@ -131,9 +123,30 @@ export async function addOrganizerSeriesDates(input: OrganizerAddDatesInput): Pr
   };
 }
 
+// New dates of a series: live at once for a trusted organizer, otherwise into the review queue.
+async function releaseAddedDates(seriesId: string, ids: string[], trusted: boolean): Promise<boolean> {
+  if (!ids.length) return false;
+  const admin = createAdminClient();
+  if (trusted) {
+    // One update for all dates, same as createEvent: the announce series guard then posts only
+    // dates whose title or teachers differ from what was already announced.
+    await admin.from("events").update({ status: "published" }).in("id", ids);
+    revalidatePath("/");
+    return true;
+  }
+  const { data: series } = await admin.from("event_series").select("title").eq("id", seriesId).maybeSingle();
+  notifyAdminSeriesDatesAdded(series?.title ?? "series", ids.length).catch(() => {});
+  revalidatePath("/admin/events/pending");
+  return false;
+}
+
 export type SaveSeriesDatesInput = {
   seriesId: string;
-  changes: Array<{ id: string; updatedAt: string; date: string; cancelled: boolean }>;
+  changes: Array<{ id: string; updatedAt: string; date: string; cancelled: boolean; removed?: boolean }>;
+  // New dates, copied from the last one.
+  added: string[];
+  // Set when the dates were filled from a new rhythm: its rule and the first date after the filled ones.
+  rhythm: { rule: string; next: string } | null;
   // How far the rhythm itself moved (lib/series-dates.ts rhythmShiftFor), 0 for exceptions.
   rhythmDays: number;
 };
@@ -145,14 +158,18 @@ const STALE_DATES = "Some of these dates were changed elsewhere in the meantime.
 // calling off an announced one triggers the usual cancellation post.
 export async function saveSeriesDates(
   input: SaveSeriesDatesInput,
-): Promise<{ success: boolean; error?: string; nextDate?: string | null }> {
+): Promise<{ success: boolean; error?: string; nextDate?: string | null; addedLive?: boolean; warning?: string }> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { success: false, error: "You are not signed in." };
 
-  const { data: profile } = await supabase.from("profiles").select("id").eq("user_id", user.id).maybeSingle();
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("id, is_trusted")
+    .eq("user_id", user.id)
+    .maybeSingle();
   if (!(await canManageSeries(supabase, user.id, profile?.id ?? null, input.seriesId))) {
     return { success: false, error: "You can only change dates of a series you organize." };
   }
@@ -162,11 +179,13 @@ export async function saveSeriesDates(
     .from("events")
     .select("id, short_id, title, start_date, end_date, start_time, cancelled, updated_at, status, segments")
     .eq("series_id", input.seriesId)
+    .eq("hide", false)
     .order("start_date");
   if (error || !events) return { success: false, error: "The dates could not be loaded. Please try again." };
 
   const changes = new Map(input.changes.map((c) => [c.id, c]));
-  if (!changes.size) return { success: false, error: "Nothing was changed." };
+  const added = [...input.added].sort();
+  if (!changes.size && !added.length) return { success: false, error: "Nothing was changed." };
   if ([...changes.keys()].some((id) => !events.some((e) => e.id === id))) return { success: false, error: STALE_DATES };
 
   const today = new Date().toISOString().slice(0, 10);
@@ -183,18 +202,35 @@ export async function saveSeriesDates(
   const draft = Object.fromEntries(
     rows.map((r) => {
       const c = changes.get(r.id);
-      return [r.id, { date: c ? String(c.date) : r.startDate, cancelled: c ? Boolean(c.cancelled) : r.cancelled }];
+      return [r.id, { date: c ? String(c.date) : r.startDate, cancelled: c ? Boolean(c.cancelled) : r.cancelled, removed: Boolean(c?.removed) }];
     }),
   );
-  const problem = Object.values(dateProblems(rows, draft, today))[0];
+  if (added.length > REPEAT_MAX_DATES) return { success: false, error: `Add up to ${REPEAT_MAX_DATES} dates at a time.` };
+  const problem = [
+    ...Object.values(dateProblems(rows, draft, today)),
+    ...Object.values(addedProblems(rows, draft, added, today, addDays(today, REPEAT_HORIZON_DAYS))),
+  ][0];
   if (problem) return { success: false, error: problem };
 
+  // Removing goes through the admin client (organizers can't hide events themselves), so the checks
+  // that row security makes for the other changes are made here.
+  const removed = events.filter((e) => draft[e.id].removed);
+  if (removed.length) {
+    const editable = await getEditableDateIds(supabase, user.id, profile?.id ?? null, input.seriesId);
+    for (const e of removed) {
+      const ok = editable.has(e.id) && ["published", "pending"].includes(e.status) && e.start_date >= today && !e.cancelled;
+      if (!ok || e.updated_at !== changes.get(e.id)!.updatedAt) return { success: false, error: STALE_DATES };
+    }
+    if (!added.length && events.every((e) => draft[e.id].removed || draft[e.id].date < today || draft[e.id].cancelled)) {
+      return { success: false, error: "This would leave no upcoming date." };
+    }
+  }
+
   const renewal = await getSeriesRenewalInfo(input.seriesId);
-  const { error: saveError } = await supabase.rpc("change_series_dates", {
+  const kept = events.filter((e) => changes.has(e.id) && !draft[e.id].removed);
+  const { error: saveError } = !kept.length ? { error: null } : await supabase.rpc("change_series_dates", {
     p_series_id: input.seriesId,
-    p_changes: events
-      .filter((e) => changes.has(e.id))
-      .map((e) => {
+    p_changes: kept.map((e) => {
         const { date, cancelled } = draft[e.id];
         return {
           id: e.id,
@@ -212,13 +248,54 @@ export async function saveSeriesDates(
     return { success: false, error: "The dates could not be saved. Nothing was changed. Please try again." };
   }
 
-  const moved = events.filter((e) => changes.has(e.id) && draft[e.id].date !== e.start_date);
-  if (moved.length) {
-    const days = Number.isInteger(input.rhythmDays) && Math.abs(input.rhythmDays) <= 366 ? input.rhythmDays : 0;
-    await storeSeriesRhythm(renewal, days);
+  let warning: string | undefined;
+  if (removed.length) {
+    // A pending date also leaves the review queue.
+    const hide = async (ids: string[], patch: Record<string, unknown>) =>
+      ids.length ? (await admin.from("events").update({ hide: true, updated_by: user.id, ...patch }).in("id", ids)).error : null;
+    const failed =
+      (await hide(removed.filter((e) => e.status === "published").map((e) => e.id), {})) ??
+      (await hide(removed.filter((e) => e.status === "pending").map((e) => e.id), { status: "rejected" }));
+    if (failed) {
+      console.error("removing series dates failed:", failed.message);
+      warning = "Some dates could not be removed. Reload the page and check the list.";
+    }
   }
 
-  const published = moved.filter((e) => e.status === "published");
+  // Before adding: the rhythm continues from the dates as they are now.
+  const moved = kept.filter((e) => draft[e.id].date !== e.start_date);
+  const newRhythm = input.rhythm && renewal ? parseRhythm(input.rhythm.rule) : null;
+  if (newRhythm && input.rhythm && isIsoDate(input.rhythm.next)) {
+    const { error: rhythmError } = await admin
+      .from("event_series")
+      .update({ recurrence_rule: rhythmRule(newRhythm), rhythm_next: input.rhythm.next })
+      .eq("id", input.seriesId);
+    if (rhythmError) console.error("new series rhythm not stored:", rhythmError.message);
+  } else if (moved.length) {
+    const days = Number.isInteger(input.rhythmDays) && Math.abs(input.rhythmDays) <= 366 ? input.rhythmDays : 0;
+    const after = events.filter((e) => !draft[e.id].cancelled && draft[e.id].date >= today).map((e) => draft[e.id].date);
+    await storeSeriesRhythm(renewal, days, after);
+  }
+
+  let addedLive = false;
+  if (added.length) {
+    try {
+      const result = await addSeriesDates({
+        seriesId: input.seriesId,
+        dates: added,
+        copyTeachers: true,
+        updatedBy: user.id,
+        source: "self_submitted",
+      });
+      if (result.skipped.length) warning = `Not added: ${result.skipped.map((s) => `${s.date} (${s.reason})`).join(", ")}.`;
+      addedLive = await releaseAddedDates(input.seriesId, result.created.map((c) => c.id), Boolean(profile?.is_trusted));
+    } catch (e) {
+      console.error("adding series dates failed:", e instanceof Error ? e.message : e);
+      warning = "The new dates could not all be added. Reload the page and check the list.";
+    }
+  }
+
+  const published = [...moved, ...removed].filter((e) => e.status === "published");
   if (published.length) {
     const [{ data: series }, { data: posts }] = await Promise.all([
       admin.from("event_series").select("title").eq("id", input.seriesId).maybeSingle(),
@@ -227,7 +304,8 @@ export async function saveSeriesDates(
     const posted = new Set((posts ?? []).map((p) => p.entity_id));
     await notifyAdminSeriesDatesMoved(
       series?.title ?? "series",
-      published.length,
+      moved.length,
+      removed.length,
       published.filter((e) => posted.has(e.id)).map((e) => e.short_id),
     );
   }
@@ -238,10 +316,11 @@ export async function saveSeriesDates(
   revalidatePath(`/dashboard/series/${input.seriesId}`);
 
   const nextDate = events
-    .filter((e) => ["published", "pending"].includes(e.status) && !draft[e.id].cancelled && draft[e.id].date >= today)
+    .filter((e) => ["published", "pending"].includes(e.status) && !draft[e.id].cancelled && !draft[e.id].removed && draft[e.id].date >= today)
     .map((e) => draft[e.id].date)
+    .concat(added)
     .sort()[0];
-  return { success: true, nextDate: nextDate ?? null };
+  return { success: true, nextDate: nextDate ?? null, addedLive, warning };
 }
 
 // I-171 DEC-3b: "Extend 6 months" for an open-ended series (one with a recurrence rule), the same

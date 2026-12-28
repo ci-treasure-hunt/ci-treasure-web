@@ -62,7 +62,8 @@ export default async function DashboardSeriesPage({
           <h1 className="mt-2 font-serif text-3xl text-slate-950">{series.title}</h1>
           <p className="mt-2 text-sm text-slate-600">
             Every date is its own event, so you can still change the time, teachers or text of one date with
-            Edit. To move dates or call some off, use “Change dates”. To change the text, price or links of all upcoming dates at once, edit any one of them and
+            Edit. To move dates or call some off, or change
+            the rhythm, use “Change dates”. To change the text, price or links of all upcoming dates at once, edit any one of them and
             tick “Also apply my changes” next to Save. Past dates stay listed for the record.
           </p>
 
@@ -70,6 +71,9 @@ export default async function DashboardSeriesPage({
             seriesId={series.id}
             rows={rows}
             today={today}
+            trusted={Boolean(profile?.is_trusted)}
+            // Numbered parts (a course in modules) have no rhythm to change.
+            rhythm={series.seriesType === "recurring" ? { current: renewal?.rhythm ?? null, openEnded: Boolean(renewal) } : null}
             initialMove={move && to && isIsoDate(to) ? { id: move, to } : null}
           />
         </section>

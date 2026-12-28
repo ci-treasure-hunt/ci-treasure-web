@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { requireAdminUser } from "@/lib/admin-auth";
 import { getSeriesDetail } from "@/lib/series";
 import { getSeriesRenewalInfo, nextRenewalDates } from "@/lib/series-renewal";
+import { describeRhythm } from "@/lib/series-rhythm";
 import { AddDatesForm } from "./add-dates-form";
 import { extendSeriesAction, publishPendingDatesAction, setSeriesRecurrenceAction } from "../actions";
 
@@ -25,7 +26,7 @@ export default async function AdminSeriesDetailPage({
   const renewal = await getSeriesRenewalInfo(id);
   const renewalDates = renewal ? nextRenewalDates(renewal) : [];
   const currentRepeat =
-    series.recurrenceRule === "FREQ=WEEKLY;INTERVAL=1" ? "weekly" : series.recurrenceRule === "FREQ=WEEKLY;INTERVAL=2" ? "biweekly" : "";
+    series.recurrenceRule === "FREQ=WEEKLY;INTERVAL=1" ? "weekly" : series.recurrenceRule === "FREQ=WEEKLY;INTERVAL=2" ? "biweekly" : renewal ? "other" : "";
 
   return (
     <section>
@@ -51,6 +52,9 @@ export default async function AdminSeriesDetailPage({
               <option value="">No pattern (ends after its last date)</option>
               <option value="weekly">Every week, keeps going</option>
               <option value="biweekly">Every 2 weeks, keeps going</option>
+              {currentRepeat === "other" && renewal ? (
+                <option value="other">{describeRhythm(renewal.rhythm)}, keeps going</option>
+              ) : null}
             </select>
             <button type="submit" className="rounded-full border border-(--color-ink) px-4 py-2 text-xs font-semibold">
               Save pattern
