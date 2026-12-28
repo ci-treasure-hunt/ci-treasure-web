@@ -65,6 +65,9 @@ const NATIONAL_COMMUNITY_SLUGS: Record<string, string[]> = {
   IL: ["israeli-contact-improvisation-association"],
   // The national Facebook group; Kontakt Budapest is the city's own (2026-12-28).
   HU: ["contact-improvisation-hungary"],
+  // The countrywide community, running the San José jams and the yearly marathon; Nosara and
+  // Chirripó have their own groups (checked 2026-12-29).
+  CR: ["comunidad-de-improvisacion-de-contacto-de-costa-rica"],
   // contactimprov-japan.com, the countrywide overview in English (checked 2026-12-28).
   JP: ["contact-improv-japan"],
   // The countrywide Telegram and WhatsApp groups (2026-12-28).
