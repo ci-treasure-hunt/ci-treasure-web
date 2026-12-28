@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <main className="mx-auto min-h-screen max-w-3xl px-5 py-14 sm:px-8">
       <h1 className="font-serif text-4xl text-slate-950">Privacy Policy</h1>
       <div className="mt-8 space-y-6 text-base leading-8 text-slate-700">
-        <p className="text-sm text-slate-500">Last updated: November 2026</p>
+        <p className="text-sm text-slate-500">Last updated: December 2026</p>
         <section>
           <h2 className="font-semibold text-slate-950">1. Controller</h2>
           <p>
@@ -216,8 +216,8 @@ export default function PrivacyPage() {
           <h2 className="font-semibold text-slate-950">8. Newsletter</h2>
           <p>
             The newsletter is sent with EmailOctopus (EmailOctopus Limited, UK). When you subscribe, through the
-            form on our newsletter page, the checkbox when you create an account or pass an event on, or the button
-            in your dashboard,
+            form on our newsletter page, the checkbox when you create an account, pass an event on or sign up for
+            country alerts, or the button in your dashboard,
             our server passes your email address to EmailOctopus, which stores it and sends you an email to
             confirm your subscription. You only receive the newsletter after you confirm. Their{" "}
             <a
@@ -459,7 +459,31 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="font-semibold text-slate-950">18. Changes to this policy</h2>
+          <h2 className="font-semibold text-slate-950">18. Email alerts for a country</h2>
+          <p>
+            On some country pages you can leave your email address to hear when a new Contact Improvisation event
+            is listed in that country. We store your email address, the country, and the times you signed up,
+            confirmed, and were last emailed. We first send you one email with a link to confirm. If you do not
+            confirm, we delete the entry after about seven days. Once you have confirmed, we email you when a new
+            event in that country goes online, at most once a week, and we use the address for nothing else.
+          </p>
+          <p className="mt-2">
+            The entries are stored in our database at Supabase (Supabase Inc., US) and the emails are delivered
+            through Resend, as described in section 13. Data transfers to Supabase are governed by Standard
+            Contractual Clauses (SCCs) under Art.&nbsp;46(2)(c) GDPR. Legal basis: Art.&nbsp;6(1)(a) GDPR: your
+            consent. You can withdraw it at any time through the link in every email, which deletes the entry;
+            this does not affect the lawfulness of anything sent beforehand.
+          </p>
+          <p className="mt-2">
+            The newsletter is separate: you are signed up for it only if you tick its box in the same form, and
+            section 8 then applies. The form is protected by the Cloudflare Turnstile check described in section
+            14, and we store a daily-rotating hash of your IP address to limit repeated signups, which cannot be
+            used to identify you. Legal basis: Art.&nbsp;6(1)(f) GDPR: legitimate interest in preventing abuse of
+            the form.
+          </p>
+        </section>
+        <section>
+          <h2 className="font-semibold text-slate-950">19. Changes to this policy</h2>
           <p>
             This policy will be updated when new features affecting data processing are added. The date at the top of
             this page reflects the most recent revision.

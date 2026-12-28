@@ -90,6 +90,9 @@ jobs:
       #
       # series-dates.check.ts (I-200): moving a series' dates together, what blocks a save, and that
       # an exception on the last date doesn't throw renewals off the rhythm.
+      #
+      # country-alert-email.check.ts (I-195): the country alert email names every event once, caps long
+      # lists, and always carries the unsubscribe link.
       - name: Unit checks
         run: |
           npx --yes tsx tests/unit/url-safety.check.ts
@@ -110,3 +113,4 @@ jobs:
           npx --yes tsx tests/unit/send-photo.check.ts
           npx --yes tsx tests/unit/community-digest.check.ts
           npx --yes tsx tests/unit/series-dates.check.ts
+          npx --yes tsx tests/unit/country-alert-email.check.ts

@@ -417,3 +417,7 @@ verify_jwt = false
 # I-171 DEC-3b: called daily by pg_cron (migration 20261112120000), same bearer secret.
 [functions.series-renewal-reminders]
 verify_jwt = false
+
+# I-195 C2: called daily by pg_cron (migration 20261230090000), same bearer secret.
+[functions.country-alerts]
+verify_jwt = false

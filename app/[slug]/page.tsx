@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { CountryAlertForm } from "@/components/country-alert-form";
 import { CountryCombinedMap } from "@/components/country-combined-map";
 import { EventCard } from "@/components/event-card";
 import { FbGroupLinks } from "@/components/fb-group-links";
@@ -12,6 +13,7 @@ import { ExpandableList } from "@/components/expandable-list";
 import { CompactCommunityRow, CompactTeacherRow } from "@/components/compact-entity-row";
 import { VenueCard } from "@/components/entity-cards";
 import { COMMUNITY_SUBMIT_URL, getPrimaryJoinUrl, type Community } from "@/lib/communities";
+import { COUNTRY_ALERT_MAX_EVENTS, countryAlertsEnabled } from "@/lib/country-alerts";
 import { getAllCountrySlugs, getAllCountrySummaries, getCountryPageData } from "@/lib/country-pages";
 import { getContinent } from "@/lib/entity-continents";
 import { getCountryLabelWithArticle } from "@/lib/event-display";
@@ -365,6 +367,13 @@ export default async function CountryPage({ params }: CountryPageProps) {
                 Add it →
               </Link>
             </p>
+          </section>
+        )}
+
+        {/* I-195 C2: with little coming up, offer an email for the next event instead. */}
+        {countryAlertsEnabled() && events.length <= COUNTRY_ALERT_MAX_EVENTS && (
+          <section id="alerts" className="mb-8 scroll-mt-6">
+            <CountryAlertForm iso={iso} country={labelWithArticle} />
           </section>
         )}
 

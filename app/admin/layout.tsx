@@ -234,6 +234,9 @@ export default async function AdminLayout({
               <Link href="/admin/communities" className={manageLinkClass}>
                 Communities
               </Link>
+              <Link href="/admin/country-alerts" className={manageLinkClass}>
+                Country alerts
+              </Link>
               {adminUser ? (
                 <form action={signOut}>
                   <button type="submit" className={manageLinkClass}>
