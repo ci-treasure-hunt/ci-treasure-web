@@ -47,6 +47,8 @@ export const LANGUAGE_OPTIONS = [
   { code: "hu", label: "Hungarian" },
   { code: "sv", label: "Swedish" },
   { code: "tr", label: "Turkish" },
+  { code: "zh", label: "Mandarin" },
+  { code: "ja", label: "Japanese" },
 ] as const;
 
 const KNOWN_LANGUAGE_CODES: Set<string> = new Set(LANGUAGE_OPTIONS.map((l) => l.code));

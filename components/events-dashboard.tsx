@@ -12,6 +12,7 @@ import { DURATION_BANDS, collapseRecurringSeries, disciplineLabel, matchesDurati
 import { TELEGRAM_URL } from "@/lib/site";
 import { CONTINENT_COUNTRIES, CONTINENT_LABELS } from "@/lib/continents";
 import { EVENT_FEATURES } from "@/lib/event-features";
+import { getLanguageLabel } from "@/lib/language-label";
 import { FB_REGIONAL_GROUPS, FB_REGION_PHRASE, type FbRegion } from "@/lib/fb-groups";
 import { FbGroupLinks } from "./fb-group-links";
 
@@ -235,24 +236,13 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
   }, [events, selectedFeatures]);
 
   // Language options (I-073, built 2026-10-23): the teaching languages present in the loaded
-  // events, most frequent first, so English and the big local languages lead. Labels via
-  // Intl.DisplayNames, the same source as getLanguageLabel() in lib/events.ts (server-only module,
-  // so not importable here). A code it can't name falls back to upper case.
+  // events, most frequent first, so English and the big local languages lead.
   const languageOptions = useMemo(() => {
-    const names = new Intl.DisplayNames(["en"], { type: "language" });
-    const label = (code: string) => {
-      try {
-        const name = names.of(code);
-        return name && name.toLowerCase() !== code.toLowerCase() ? name : code.toUpperCase();
-      } catch {
-        return code.toUpperCase();
-      }
-    };
     const counts: Record<string, number> = {};
     events.forEach((e) => e.language.forEach((l) => { counts[l] = (counts[l] ?? 0) + 1; }));
     return Object.keys(counts)
-      .sort((a, b) => counts[b] - counts[a] || label(a).localeCompare(label(b)))
-      .map((code) => ({ value: code, label: label(code) }));
+      .sort((a, b) => counts[b] - counts[a] || getLanguageLabel(a).localeCompare(getLanguageLabel(b)))
+      .map((code) => ({ value: code, label: getLanguageLabel(code) }));
   }, [events]);
 
   // Only offered when it would do something, or when a shared link already turned it on.

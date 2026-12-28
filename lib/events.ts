@@ -1004,20 +1004,7 @@ export function getLevelLabel(level: string): string {
   return labels[level] ?? level;
 }
 
-// Intl.DisplayNames covers the full ISO 639-1 set natively, so a newly-used language code
-// (e.g. `vi` before this change) never needs a manual map entry again — it only fell back to
-// the raw code before because LANGUAGE_NAMES was hand-maintained and someone has to remember
-// to add each one.
-const languageDisplayNames = new Intl.DisplayNames(["en"], { type: "language" });
-
-export function getLanguageLabel(code: string): string {
-  try {
-    const name = languageDisplayNames.of(code);
-    return name && name.toLowerCase() !== code.toLowerCase() ? name : code.toUpperCase();
-  } catch {
-    return code.toUpperCase();
-  }
-}
+export { getLanguageLabel } from "@/lib/language-label";
 
 export function getLinkLabel(type: string, label?: string) {
   if (label) return label;
