@@ -13,7 +13,7 @@ import { fetchAllRows } from "@/lib/supabase/fetch-all";
 // Where the box is offered (Jan, 2026-12-28): places people travel to and ask about, and small
 // scenes. Hand-picked, not by listing count: few listings here does not mean little CI there
 // (Argentina, Japan). It stays when a country gets busy. Planned next: every country page.
-const COUNTRY_ALERT_ISOS = new Set(["NP", "LK", "PH", "MA", "CY", "ZA", "NZ", "IE", "IS"]);
+const COUNTRY_ALERT_ISOS = new Set(["NP", "LK", "PH", "MA", "CY", "ZA", "NZ", "IE", "IS", "EG"]);
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
