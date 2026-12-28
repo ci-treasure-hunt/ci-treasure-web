@@ -98,4 +98,5 @@ jobs:
           npx --yes tsx tests/unit/listed-match.check.ts
           npx --yes tsx tests/unit/community-credits.check.ts
           npx --yes tsx tests/unit/event-availability.check.ts
+          npx --yes tsx tests/unit/send-photo.check.ts
           npx --yes tsx tests/unit/series-dates.check.ts
