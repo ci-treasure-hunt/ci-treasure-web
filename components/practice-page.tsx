@@ -4,6 +4,7 @@ import { CalendarDays, ExternalLink } from "lucide-react";
 
 import { CompactTeacherRow } from "@/components/compact-entity-row";
 import { EventCard } from "@/components/event-card";
+import { PracticeCommunities } from "@/components/practice-communities";
 import { ExpandableList } from "@/components/expandable-list";
 import { getPracticeEvents } from "@/lib/events";
 import type { PracticePageConfig } from "@/lib/practice-pages";
@@ -95,6 +96,8 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
             </Link>
           </p>
         </section>
+
+        <PracticeCommunities practices={[practice]} className="mb-12" />
 
         {teachers.length > 0 && (
           <section className="mb-12">

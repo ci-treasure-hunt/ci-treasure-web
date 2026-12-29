@@ -6,6 +6,7 @@ import { CACHE_TAGS, eventTag } from "@/lib/cache-tags";
 import { buildEventSlug, slugify } from "@/lib/events";
 import { getCountryLabel } from "@/lib/event-display";
 import { EVENT_TYPE_PAGES } from "@/lib/event-type-pages";
+import { relatedNeighborPractices, WATER_PRACTICES } from "@/lib/practice-family";
 import { PRACTICE_PAGES } from "@/lib/practice-pages";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -76,6 +77,12 @@ function valuesOf(key: string, ...rows: (Row | null)[]): string[] {
   return [...out];
 }
 
+// I-197: the tags on either side of a write whose groups' pages list the row (lib/practice-family.ts).
+function neighborPracticesOf(...rows: (Row | null)[]): string[] {
+  const tags = rows.flatMap((r) => (Array.isArray(r?.discipline) ? (r.discipline as string[]) : []));
+  return relatedNeighborPractices(tags);
+}
+
 // Collects the detail pages a write affects. The lookups run in parallel; a failed lookup only
 // loses that set of pages (logged), the rest of the write's invalidation still happens.
 class AffectedPages {
@@ -129,6 +136,19 @@ class AffectedPages {
 
   communities(ids: string[]) {
     this.slugsOf("communities", "/communities", ids);
+  }
+
+  // Pages of the non-CI groups with one of these tags: they list events and groups of their practice.
+  practiceCommunities(practices: string[]) {
+    this.lookup(practices, async () => {
+      const { data, error } = await this.supabase
+        .from("communities")
+        .select("slug")
+        .overlaps("discipline", practices)
+        .not("discipline", "cs", "{contact_improvisation}");
+      if (error) throw error;
+      this.ownSlugs("/communities", ...(data as Row[]));
+    });
   }
 
   // The other side of a link table, e.g. every event a profile is credited on.
@@ -219,6 +239,9 @@ export async function POST(request: NextRequest) {
       // price and link edits, most of the ~36 event edits a day, leave community pages alone.
       if (!rec || !old || COUNTRY_BOX_FIELDS.some((f) => rec[f] !== old[f])) {
         pages.linked("communities", "country", valuesOf("country", rec, old), "id", (ids) => pages.communities(ids));
+        pages.practiceCommunities(neighborPracticesOf(rec, old));
+      } else if (String(rec.discipline) !== String(old.discipline)) {
+        pages.practiceCommunities(neighborPracticesOf(rec, old));
       }
       break;
     }
@@ -256,6 +279,17 @@ export async function POST(request: NextRequest) {
       revalidatePath("/communities");
       revalidateCountryFor(rec, old);
       pages.ownSlugs("/communities", rec, old);
+      // I-197: the practice pages and the groups of the same practice list this one by name and place.
+      const practices = neighborPracticesOf(rec, old);
+      if (
+        practices.length &&
+        (!rec || !old || ["status", "deleted_at", "slug", "name", "city", "country"].some((f) => rec[f] !== old[f]) ||
+          String(rec.discipline) !== String(old.discipline))
+      ) {
+        for (const { practice, path } of PRACTICE_PAGES) if (practices.includes(practice)) revalidatePath(path);
+        if (WATER_PRACTICES.some((p) => practices.includes(p))) revalidatePath("/water-dance");
+        pages.practiceCommunities(practices);
+      }
       const ids = valuesOf("id", record);
       pages.linked("event_organizers", "community_id", ids, "event_id", (e) => pages.events(e));
       pages.linked("community_profiles", "community_id", ids, "profile_id", (p) => pages.profiles(p));

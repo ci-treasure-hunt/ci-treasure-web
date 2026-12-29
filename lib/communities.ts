@@ -8,6 +8,7 @@ import { mapEventRow, type SupabaseEventRow } from "./events";
 import { getContinent, getContinentCountries } from "./entity-continents";
 import { collapseRecurringSeries, getCountryLabel, isUpcomingListing, upcomingClassSeriesFilter } from "./event-display";
 import { buildRing, RING_MIN_POOL, type RingEntity, type RingTier } from "./entity-ring";
+import { ownCountryFirst } from "./practice-family";
 import { safeExternalUrl } from "./url-safety";
 
 export type InvitePlatform = "telegram" | "whatsapp" | "signal" | "line";
@@ -517,7 +518,13 @@ export type CommunityRingItem = RingEntity & { city: string | null };
 async function fetchCommunityRingPool(countryIsos: string[] | null): Promise<CommunityRingItem[]> {
   if (!hasSupabaseEnv()) return [];
   const supabase = createStaticClient();
-  let query = supabase.from("communities").select("slug, name, city").is("deleted_at", null);
+  let query = supabase
+    .from("communities")
+    .select("slug, name, city")
+    // I-197: this ring runs on CI groups' pages only; other practices have their own list
+    // (getPracticeCommunities), linked from the practice pages.
+    .contains("discipline", ["contact_improvisation"])
+    .is("deleted_at", null);
   if (countryIsos) query = query.in("country", countryIsos);
 
   const { data, error } = await query;
@@ -553,6 +560,29 @@ export async function getCommunityRingNeighbors(
   }
 
   return { tier, items: buildRing(pool, slug) };
+}
+
+// I-197: groups of a practice, worldwide ones first, then by country and name, for the practice pages and for the "more groups"
+// list on a non-CI community page. CI groups that also carry the tag are included.
+export async function getPracticeCommunities(practices: readonly string[]): Promise<CommunityRingItem[]> {
+  if (!hasSupabaseEnv()) return [];
+  const supabase = createStaticClient();
+  const { data, error } = await supabase
+    .from("communities")
+    .select("slug, name, city, country")
+    .overlaps("discipline", [...practices])
+    .is("deleted_at", null);
+  // Throw rather than cache the page without its groups (I-175).
+  if (error) throw new Error(error.message);
+
+  return data
+    .map((c) => {
+      const city = displayCommunityCity(c.city, c.country);
+      const country = c.country ? getCountryLabel(c.country) : null;
+      return { slug: c.slug, name: c.name, city: [city, country].filter(Boolean).join(", ") || "Worldwide", country };
+    })
+    .sort((a, b) => (a.country ?? "").localeCompare(b.country ?? "") || a.name.localeCompare(b.name))
+    .map(({ slug, name, city }) => ({ slug, name, city }));
 }
 
 export async function getAllCommunitySlugs(): Promise<string[]> {
@@ -648,4 +678,47 @@ export async function getCommunityEventsByCountry(countryIso: string | null) {
   if (error) throw new Error(error.message);
 
   return collapseRecurringSeries((data as unknown as SupabaseEventRow[]).map(mapEventRow)).slice(0, COMMUNITY_RELATED_EVENTS_LIMIT);
+}
+
+// I-197: what a non-CI community page shows instead of the list above: upcoming events of its own
+// practice, its own country first. Online programs are left out, as on the practice pages.
+export async function getCommunityEventsByPractice(practices: readonly string[], countryIso: string | null, excludeIds: ReadonlySet<string>) {
+  if (!hasSupabaseEnv()) return [];
+
+  const supabase = createStaticClient();
+  const today = new Date().toISOString().split("T")[0];
+
+  const EVENT_COLS = "id, short_id, title, description, type, start_date, end_date, start_time, end_time, timezone, city, country, format, self_paced, cancelled, cancelled_text, availability, image_url, links, price, segments, venue_id, lat, lng, series_id, event_series(series_type)";
+
+  const { data, error } = await supabase
+    .from("events")
+    .select(EVENT_COLS)
+    .overlaps("discipline", [...practices])
+    .eq("status", "published")
+    .neq("format", "online")
+    .gte("end_date", today)
+    .or(upcomingClassSeriesFilter(today))
+    .order("start_date", { ascending: true })
+    .limit(300);
+
+  // Throw rather than cache the page with an empty box (I-175).
+  if (error) throw new Error(error.message);
+
+  const events = collapseRecurringSeries((data as unknown as SupabaseEventRow[]).map(mapEventRow)).filter((e) => !excludeIds.has(e.id));
+  return ownCountryFirst(events, countryIso).slice(0, COMMUNITY_RELATED_EVENTS_LIMIT);
+}
+
+/** I-197: whether the "CI events in this country" link on a non-CI community page has a target. */
+export async function hasUpcomingCiEvents(countryIso: string | null): Promise<boolean> {
+  if (!hasSupabaseEnv() || !countryIso) return false;
+  const supabase = createStaticClient();
+  const { count, error } = await supabase
+    .from("events")
+    .select("id", { count: "exact", head: true })
+    .eq("country", countryIso)
+    .eq("status", "published")
+    .contains("discipline", ["contact_improvisation"])
+    .gte("end_date", new Date().toISOString().split("T")[0]);
+  if (error) throw new Error(error.message);
+  return (count ?? 0) > 0;
 }

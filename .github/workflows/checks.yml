@@ -113,6 +113,7 @@ jobs:
           npx --yes tsx tests/unit/event-availability.check.ts
           npx --yes tsx tests/unit/community-practices.check.ts
           npx --yes tsx tests/unit/community-regions.check.ts
+          npx --yes tsx tests/unit/practice-family.check.ts
           npx --yes tsx tests/unit/teacher-practices.check.ts
           npx --yes tsx tests/unit/send-photo.check.ts
           npx --yes tsx tests/unit/community-digest.check.ts

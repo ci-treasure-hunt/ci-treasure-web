@@ -4,9 +4,11 @@ import { CalendarDays } from "lucide-react";
 
 import { EventCard } from "@/components/event-card";
 import { FbGroupLinks } from "@/components/fb-group-links";
+import { PracticeCommunities } from "@/components/practice-communities";
 import { FB_WATER_GROUP } from "@/lib/fb-groups";
 import { getWaterEvents, WATER_FEATURE } from "@/lib/events";
 import type { EventListItem } from "@/lib/event-display";
+import { WATER_PRACTICES } from "@/lib/practice-family";
 import { SITE_URL, SITE_OG_IMAGE } from "@/lib/site";
 
 // I-162 follow-up (2026-11-27): one page for everything that happens in water, on the I-167
@@ -127,6 +129,8 @@ export default async function WaterDancePage() {
             );
           })}
         </div>
+
+        <PracticeCommunities practices={WATER_PRACTICES} className="mt-12" />
       </div>
     </main>
   );
