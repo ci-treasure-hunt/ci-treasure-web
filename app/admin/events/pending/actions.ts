@@ -9,6 +9,7 @@ import { buildEventSlug } from "@/lib/events";
 import { fbGroupsForEvent } from "@/lib/fb-groups";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SUPPORT_EMAIL_LINES, supportHref } from "@/lib/support";
+import { ensureTitleCards } from "@/lib/title-card-store";
 
 // Share kit (nudge 5, 2026-10-15): the moment an event goes live is when the organizer is most
 // likely to pass the link on, and every share brings dancers to the listing.
@@ -203,6 +204,9 @@ export async function approveEvent(eventId: string): Promise<{ success: boolean;
     .eq("id", eventId)
     .maybeSingle();
 
+  // I-203: also catches a flyer that never arrived. Before publishing, for the announcement.
+  await ensureTitleCards([eventId]);
+
   // pending → published fires the announce Edge Function via the UPDATE trigger.
   const { error } = await admin.from("events").update({ status: "published" }).eq("id", eventId);
   if (error) {
@@ -314,6 +318,8 @@ export async function approveSeries(seriesId: string): Promise<{ success: boolea
     .eq("status", "pending")
     .order("start_date");
   if (!dates?.length) return { success: false, error: "No pending dates in this series." };
+
+  await ensureTitleCards(dates.map((d) => d.id));
 
   const { error } = await admin
     .from("events")

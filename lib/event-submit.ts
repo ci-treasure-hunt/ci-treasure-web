@@ -29,6 +29,7 @@ import {
 import { similarTitles } from "@/lib/listed-match";
 import { phoneContactsErrorMessage, resolvePhoneContacts } from "@/lib/phone-contacts";
 import { resolveExternalEventImage } from "@/lib/rehost-image";
+import { ensureTitleCards } from "@/lib/title-card-store";
 import { addSeriesDates, createSeriesFromEvent } from "@/lib/series";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -299,6 +300,7 @@ export async function insertSubmittedEvent(data: OrganizerEventFormData, ctx: Su
         copyTeachers: true,
         updatedBy: userId,
         source: ctx.source,
+        skipTitleCards: true,
       });
       repeatIds.push(...result.created.map((c) => c.id));
       if (result.skipped.length) {
@@ -309,6 +311,10 @@ export async function insertSubmittedEvent(data: OrganizerEventFormData, ctx: Su
       repeatWarning = "Event created, but the repeating dates couldn't be added. Email hello@citreasurehunt.com and we'll add them.";
     }
   }
+
+  // I-203: no picture, so we make one. Before publishing, because the announcement can't gain a
+  // photo afterwards. Not when a flyer is about to be uploaded (app/api/events/flyer).
+  if (!imageUrl && !ctx.deferPublish) await ensureTitleCards([inserted.id, ...repeatIds]);
 
   // Trusted organizers auto-publish. The announce Edge Function fires on the
   // pending→published UPDATE (not on INSERT), so publish via a follow-up update. All dates of a

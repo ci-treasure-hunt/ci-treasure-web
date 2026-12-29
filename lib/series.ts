@@ -12,6 +12,7 @@
 // teachers. Every new row lands as `pending`, so nothing goes public or gets announced until an
 // admin publishes it from the pending queue.
 
+import { ensureTitleCards } from "@/lib/title-card-store";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getEntityEmail, setEntityEmail } from "@/lib/entity-email";
 import { getEntityPhoneContacts, setEntityPhoneContacts } from "@/lib/entity-phone-contacts";
@@ -245,6 +246,8 @@ export async function addSeriesDates(opts: {
   // precedence over copyTeachers; the title falls back to the copyTeachers rule below.
   teachers?: Array<{ teacher_id: string; role: string }>;
   title?: string;
+  // The caller makes the title cards itself, or a flyer is on its way (I-203).
+  skipTitleCards?: boolean;
 }): Promise<AddDatesResult> {
   const supabase = createAdminClient();
   const result: AddDatesResult = { created: [], skipped: [] };
@@ -371,6 +374,9 @@ export async function addSeriesDates(opts: {
     if (series.series_type === "sequential") nextOrder++;
     result.created.push({ id: created.id, shortId: created.short_id, startDate: date });
   }
+
+  // A copied title card may name the template's date or title; a real picture is left alone (I-203).
+  if (!opts.skipTitleCards) await ensureTitleCards(result.created.map((c) => c.id));
 
   return result;
 }

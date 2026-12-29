@@ -15,6 +15,7 @@ import { extendSeries, getSeriesRenewalInfo, storeSeriesRhythm } from "@/lib/ser
 import { parseRhythm, rhythmRule } from "@/lib/series-rhythm";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { ensureTitleCards } from "@/lib/title-card-store";
 
 export type OrganizerAddDatesInput = {
   seriesId: string;
@@ -294,6 +295,9 @@ export async function saveSeriesDates(
       warning = "The new dates could not all be added. Reload the page and check the list.";
     }
   }
+
+  // I-203: a title card names the date.
+  await ensureTitleCards(moved.map((e) => e.id));
 
   const published = [...moved, ...removed].filter((e) => e.status === "published");
   if (published.length) {

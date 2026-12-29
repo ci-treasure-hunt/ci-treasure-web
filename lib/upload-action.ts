@@ -42,7 +42,23 @@ export async function resizeAndUploadImage(file: File, bucket: ImageBucket): Pro
   if (file.size > MAX_UPLOAD_BYTES) throw new Error(`File too large (max ${MAX_UPLOAD_MB}MB)`);
   if (!ALLOWED_TYPES.includes(file.type)) throw new Error("File must be JPEG, PNG or WEBP");
 
-  const inputBuffer = Buffer.from(await file.arrayBuffer());
+  return storeImageSet(
+    Buffer.from(await file.arrayBuffer()),
+    bucket,
+    `${Math.random().toString(36).substring(2)}-${Date.now()}.jpg`,
+  );
+}
+
+// The large/medium/small trio from image bytes. Also used for the title cards we draw ourselves
+// (lib/title-card-store.ts), whose file name says what is on them: there the same name means the
+// same picture, so an existing file may be overwritten.
+export async function storeImageSet(
+  inputBuffer: Buffer,
+  bucket: ImageBucket,
+  filePath: string,
+  options: { upsert?: boolean } = {},
+): Promise<string> {
+  const upsert = Boolean(options.upsert);
   let largeBuffer: Buffer;
   let mediumBuffer: Buffer;
   let smallBuffer: Buffer;
@@ -68,8 +84,6 @@ export async function resizeAndUploadImage(file: File, bucket: ImageBucket): Pro
   }
 
   const supabase = createAdminClient();
-  const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.jpg`;
-  const filePath = fileName;
   const mediumPath = getMediumUrl(filePath);
   const smallPath = getSmallUrl(filePath);
 
@@ -77,7 +91,7 @@ export async function resizeAndUploadImage(file: File, bucket: ImageBucket): Pro
     .from(bucket)
     // 30 days — Supabase's default is 1h, which PageSpeed Insights flagged as
     // ~14.7MB in avoidable re-fetches across the homepage's event images.
-    .upload(filePath, toStorageBody(largeBuffer, "image/jpeg"), { contentType: "image/jpeg", cacheControl: '2592000' });
+    .upload(filePath, toStorageBody(largeBuffer, "image/jpeg"), { contentType: "image/jpeg", cacheControl: '2592000', upsert });
 
   if (error) {
     throw error;
@@ -89,7 +103,7 @@ export async function resizeAndUploadImage(file: File, bucket: ImageBucket): Pro
   // for why this isn't a DB column).
   const { error: mediumError } = await supabase.storage
     .from(bucket)
-    .upload(mediumPath, toStorageBody(mediumBuffer, "image/webp"), { contentType: "image/webp", cacheControl: '2592000' });
+    .upload(mediumPath, toStorageBody(mediumBuffer, "image/webp"), { contentType: "image/webp", cacheControl: '2592000', upsert });
 
   if (mediumError) {
     await supabase.storage.from(bucket).remove([filePath]);
@@ -98,7 +112,7 @@ export async function resizeAndUploadImage(file: File, bucket: ImageBucket): Pro
 
   const { error: smallError } = await supabase.storage
     .from(bucket)
-    .upload(smallPath, toStorageBody(smallBuffer, "image/webp"), { contentType: "image/webp", cacheControl: '2592000' });
+    .upload(smallPath, toStorageBody(smallBuffer, "image/webp"), { contentType: "image/webp", cacheControl: '2592000', upsert });
 
   if (smallError) {
     await supabase.storage.from(bucket).remove([filePath, mediumPath]);

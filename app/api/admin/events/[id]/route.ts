@@ -13,6 +13,7 @@ import { communityCreditRows } from "@/lib/admin-events";
 import { setEntityEmail } from "@/lib/entity-email";
 import { setEntityPhoneContacts } from "@/lib/entity-phone-contacts";
 import { isPhoneContactUrl, phoneContactsErrorMessage, resolvePhoneContacts } from "@/lib/phone-contacts";
+import { ensureTitleCards } from "@/lib/title-card-store";
 function normalizeJsonItems<T>(items: T[]) {
   return items.length ? { items } : null;
 }
@@ -75,7 +76,7 @@ export async function PUT(
 
     const { data: current } = await supabase
       .from("events")
-      .select("lat, lng, venue_id, image_url, address")
+      .select("lat, lng, venue_id, image_url, address, status")
       .eq("id", id)
       .maybeSingle();
     const { venue_id, address, lat, lng } =
@@ -92,12 +93,16 @@ export async function PUT(
             { source: "admin", createdBy: user.id },
           );
 
+    // I-203: publishing waits until the end of this request. An event without a picture gets its
+    // title card first, because the announcement that publishing triggers can't gain a photo later.
+    const publishing = payload.status === "published" && Boolean(current) && current?.status !== "published";
+
     const { error: updateError } = await supabase
       .from("events")
       .update({
         title: payload.title,
         type: payload.type,
-        status: payload.status,
+        status: publishing ? current?.status : payload.status,
         start_date: payload.startDate,
         end_date: payload.endDate,
         // Only written when the caller actually sent the field. `payload` is untyped
@@ -205,6 +210,12 @@ export async function PUT(
           throw insertCommunitiesError;
         }
       }
+    }
+
+    await ensureTitleCards([id]);
+    if (publishing) {
+      const { error: publishError } = await supabase.from("events").update({ status: "published" }).eq("id", id);
+      if (publishError) throw publishError;
     }
 
     // The homepage list refreshes right away for the admin. This event's own page, and the

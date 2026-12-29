@@ -360,7 +360,7 @@ export function registerSubmitTools(server: McpServer) {
         id: result.slug.split("-")[0],
         title: result.title,
         message: "Saved for review. It appears on citreasurehunt.com once a person has checked it; it is not public yet.",
-        image: imageSource === "page_preview" ? "Took the event page's preview image." : imageSource === "none" ? "No image found; the reviewer will look for one." : undefined,
+        image: imageSource === "page_preview" ? "Took the event page's preview image." : imageSource === "none" ? "No image found. We made a simple title card; the reviewer will look for the event's own picture." : undefined,
         warning: result.warning,
       });
     },

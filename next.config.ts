@@ -5,7 +5,10 @@ const nextConfig: NextConfig = {
   // runtime (ERR_DLOPEN_FAILED on libvips) since 2026-08-25, breaking event-image upload,
   // profile-photo upload, and pasted-URL image rehosting. Excluding it from bundling makes
   // Next.js require() it straight from node_modules at runtime instead.
-  serverExternalPackages: ["sharp"],
+  serverExternalPackages: ["sharp", "@napi-rs/canvas"],
+  // I-203: title cards read their fonts from disk at runtime, from many routes (server actions run
+  // under the page that calls them), so the files go with every function.
+  outputFileTracingIncludes: { "/*": ["./assets/title-card/*.ttf"] },
   images: {
     remotePatterns: [
       {

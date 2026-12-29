@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { recurrenceRuleFor, type RepeatMode } from "@/lib/organizer-events";
 import { addSeriesDates, createSeriesFromEvent, parseDateList, type SeriesType } from "@/lib/series";
 import { extendSeries } from "@/lib/series-renewal";
+import { ensureTitleCards } from "@/lib/title-card-store";
 
 // requireAdminUser() only carries the email; the series/event rows record the auth user id.
 async function requireAdminUserId(): Promise<string> {
@@ -87,7 +88,10 @@ export async function publishPendingDatesAction(formData: FormData) {
   await requireAdminUser();
   const seriesId = String(formData.get("seriesId") ?? "");
   if (!seriesId) throw new Error("Missing series id.");
-  const { error } = await createAdminClient()
+  const admin = createAdminClient();
+  const { data: pending } = await admin.from("events").select("id").eq("series_id", seriesId).eq("status", "pending");
+  await ensureTitleCards((pending ?? []).map((e) => e.id));
+  const { error } = await admin
     .from("events")
     .update({ status: "published" })
     .eq("series_id", seriesId)

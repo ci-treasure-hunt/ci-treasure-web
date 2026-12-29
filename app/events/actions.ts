@@ -6,6 +6,7 @@ import { ONLINE_FREE_UNTIL, looksOnline, normalizeEventFormat } from "@/lib/even
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildEventSlug } from "@/lib/events";
 import { resolveExternalEventImage } from "@/lib/rehost-image";
+import { ensureTitleCards } from "@/lib/title-card-store";
 import { removeImageIfUnused } from "@/lib/upload-action";
 import { resolveVenueLocation } from "@/lib/geocode";
 import {
@@ -249,6 +250,7 @@ export async function updateEvent(
   // or a different price keeps it unless the organizer changed that very field. The update goes
   // through the user's own client, so RLS limits it to dates they may edit anyway.
   let seriesUpdated: number | undefined;
+  const cardIds = [eventId];
   if (options.applyToSeries && current?.series_id) {
     const changed: Record<string, unknown> = {};
     for (const key of SERIES_PROPAGATED_COLUMNS) {
@@ -283,11 +285,12 @@ export async function updateEvent(
         .neq("id", eventId)
         .gte("end_date", today)
         .in("status", ["published", "pending"])
-        .select("short_id, title");
+        .select("id, short_id, title");
       if (siblingsError) {
         return { success: false, error: `This date was saved, but the other dates were not: ${siblingsError.message}` };
       }
       seriesUpdated = siblings?.length ?? 0;
+      cardIds.push(...(siblings ?? []).map((s) => s.id as string));
       for (const s of siblings ?? []) revalidatePath(`/events/${buildEventSlug(s.short_id, s.title)}`);
 
       // New dates added later start from the series' own title and description (lib/series.ts
@@ -308,6 +311,9 @@ export async function updateEvent(
   // the RLS-guarded update matched, so the caller could edit this event. Runs after the series
   // copy above, so an image the other dates still showed is only removed once they've moved on.
   await removeImageIfUnused(current?.image_url, imageUrl);
+  // I-203: an event left without a picture gets a title card, and a card that no longer matches the
+  // title, date or place is drawn again. A picture somebody chose is never touched.
+  await ensureTitleCards(cardIds);
 
   // I-165 F3. Only reached when the RLS-guarded update above actually matched a row, so the
   // caller's permission to edit this event is already proven.

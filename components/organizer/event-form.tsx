@@ -508,6 +508,13 @@ export function OrganizerEventForm({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={form.imageUrl} alt="Preview" className="max-h-48 rounded-2xl border border-(--color-sand-strong) object-cover" />
           ) : null}
+          {!form.imageUrl || form.imageUrl.includes("/event-images/title-card-") ? (
+            <p className="text-xs text-slate-500">
+              {form.imageUrl
+                ? "We made this picture because the event had none. It is updated when you change the title, date or place. Upload your own flyer or photo to replace it."
+                : "Without a flyer or photo, we make a simple picture with the title, date and place."}
+            </p>
+          ) : null}
         </div>
       </section>
 

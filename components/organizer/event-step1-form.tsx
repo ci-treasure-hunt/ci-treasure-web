@@ -440,7 +440,7 @@ export function EventStep1Form({ availablePractices, mode }: { availablePractice
             }}
             className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-full file:border-0 file:bg-(--color-mist) file:px-4 file:py-2 file:text-sm file:font-medium"
           />
-          <p className="text-xs text-slate-500">The event&apos;s own flyer or photo, as published. JPEG, PNG or WEBP.</p>
+          <p className="text-xs text-slate-500">The event&apos;s own flyer or photo, as published. JPEG, PNG or WEBP. If you have none, we make a simple picture with the title, date and place.</p>
           {flyerFailed ? (
             <p className="text-xs text-amber-700">The image couldn&apos;t be uploaded, but the event is saved.</p>
           ) : null}

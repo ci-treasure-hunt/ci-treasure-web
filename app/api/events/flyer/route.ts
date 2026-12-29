@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { verifyEventFlyerTicket } from "@/lib/event-submit-ticket";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { removeImageSet, resizeAndUploadImage } from "@/lib/upload-action";
+import { isTitleCard } from "@/lib/title-card";
+import { removeImageIfUnused, removeImageSet, resizeAndUploadImage } from "@/lib/upload-action";
 
 // I-192 stage 3: the optional flyer from step 1 of adding an event, sent right after the save
 // (server actions can't carry the file), with the ticket submitEventStep1 just handed out. Works
@@ -42,7 +43,8 @@ export async function POST(request: NextRequest) {
     .eq("id", eventId)
     .maybeSingle();
   if (!event) return fail("This event can't be found.", 404);
-  if (event.image_url) return fail("This event already has an image.", 409);
+  // A title card we made (I-203) is only a stand-in, so the event's own flyer replaces it.
+  if (event.image_url && !isTitleCard(event.image_url)) return fail("This event already has an image.", 409);
 
   let imageUrl: string;
   try {
@@ -52,20 +54,29 @@ export async function POST(request: NextRequest) {
   }
 
   let ids = [event.id as string];
+  const replaced: Array<string | null> = [event.image_url];
   if (event.series_id) {
     const { data: siblings } = await admin
       .from("events")
-      .select("id")
+      .select("id, image_url")
       .eq("series_id", event.series_id)
-      .is("image_url", null)
       .in("status", ["pending", "published"]);
-    ids = [...new Set([event.id as string, ...(siblings ?? []).map((r) => r.id as string)])];
+    const open = (siblings ?? []).filter((r) => !r.image_url || isTitleCard(r.image_url));
+    replaced.push(...open.map((r) => r.image_url as string | null));
+    ids = [...new Set([event.id as string, ...open.map((r) => r.id as string)])];
   }
-  const { error } = await admin.from("events").update({ image_url: imageUrl }).in("id", ids).is("image_url", null);
+  // Checked again in the update itself: a picture added in the meantime stays.
+  const { error } = await admin
+    .from("events")
+    .update({ image_url: imageUrl })
+    .in("id", ids)
+    .or("image_url.is.null,image_url.like.*/event-images/title-card-*");
   if (error) {
     await removeImageSet(imageUrl, "event-images");
     return fail("Something went wrong saving the image. Please try again.", 500);
   }
+
+  for (const card of new Set(replaced)) await removeImageIfUnused(card, imageUrl);
 
   // The held-back publish for a trusted organizer (see the comment at the top).
   if (event.status === "pending" && event.user_id) {

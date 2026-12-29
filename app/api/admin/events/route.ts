@@ -11,6 +11,7 @@ import { communityCreditRows } from "@/lib/admin-events";
 import { setEntityEmail } from "@/lib/entity-email";
 import { setEntityPhoneContacts } from "@/lib/entity-phone-contacts";
 import { isPhoneContactUrl, phoneContactsErrorMessage, resolvePhoneContacts } from "@/lib/phone-contacts";
+import { ensureTitleCards } from "@/lib/title-card-store";
 function normalizeJsonItems<T>(items: T[]) {
   return items.length ? { items } : null;
 }
@@ -155,6 +156,8 @@ export async function POST(request: NextRequest) {
       const { error: communitiesError } = await supabase.from("event_organizers").insert(communityRows);
       if (communitiesError) throw communitiesError;
     }
+
+    await ensureTitleCards([data.id]);
 
     return NextResponse.json({ id: data.id });
   } catch (error) {
