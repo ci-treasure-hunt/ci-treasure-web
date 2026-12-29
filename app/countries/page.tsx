@@ -1,8 +1,12 @@
 import { Metadata } from "next";
 
 import { CountriesBrowser } from "@/components/countries-browser";
+import { MissingCountryForm } from "@/components/country-alert-form";
 import { CountriesMap } from "@/components/countries-map";
+import { COUNTRIES } from "@/lib/countries";
+import { countryAlertsEnabled, isRequestableCountry } from "@/lib/country-alerts";
 import { getCountryIndex } from "@/lib/country-index";
+import { getCountryLabel, getCountryLabelWithArticle } from "@/lib/event-display";
 import { SITE_URL, SITE_OG_IMAGE } from "@/lib/site";
 
 const TITLE = "Contact Improvisation Around the World";
@@ -42,6 +46,10 @@ export const revalidate = 86400;
 export default async function CountryGuidesPage() {
   const countries = await getCountryIndex(new Date().toISOString().slice(0, 10));
   const pageCount = countries.filter((c) => c.hasPage).length;
+  const withPage = new Set(countries.filter((c) => c.hasPage).map((c) => c.iso));
+  const missing = COUNTRIES.filter((c) => !withPage.has(c.code) && isRequestableCountry(c.code))
+    .map((c) => ({ iso: c.code, label: getCountryLabel(c.code), labelInText: getCountryLabelWithArticle(c.code) }))
+    .sort((a, b) => a.label.localeCompare(b.label));
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -98,8 +106,14 @@ export default async function CountryGuidesPage() {
                 The bigger the dot, the more we have listed. Purple: country page. Gray: listings only.
               </p>
             </div>
-            <CountriesBrowser countries={countries} />
+            <CountriesBrowser countries={countries} canRequest={countryAlertsEnabled()} />
           </>
+        )}
+
+        {countryAlertsEnabled() && (
+          <div id="missing-country" className="scroll-mt-24">
+            <MissingCountryForm choices={missing} />
+          </div>
         )}
 
         {/* Ambassador CTA — same card idiom as the per-country ambassador box on

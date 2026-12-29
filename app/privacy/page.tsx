@@ -461,7 +461,7 @@ export default function PrivacyPage() {
         <section>
           <h2 className="font-semibold text-slate-950">18. Email alerts for a country</h2>
           <p>
-            On some country pages you can leave your email address to hear when a new Contact Improvisation event
+            On some country pages, and on the Countries page for a country of your choice, you can leave your email address to hear when a new Contact Improvisation event
             is listed in that country. We store your email address, the country, and the times you signed up,
             confirmed, and were last emailed. We first send you one email with a link to confirm. If you do not
             confirm, we delete the entry after about seven days. Once you have confirmed, we email you when a new

@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import {
   confirmCountryAlert,
   hasCountryAlerts,
+  isRequestableCountry,
   removeCountryAlert,
   requestCountryAlert,
   type CountryAlertResult,
@@ -30,12 +31,13 @@ export async function signUpForCountryAlert(input: {
   token: string;
 }): Promise<CountryAlertFormResult> {
   if (typeof input?.email !== "string" || typeof input.iso !== "string") return "invalid";
-  if (!hasCountryAlerts(input.iso)) return "error";
+  if (!hasCountryAlerts(input.iso) && !isRequestableCountry(input.iso)) return "error";
   if (!(await verifyTurnstile(input.token))) return "challenge_failed";
 
-  // Only countries that have a page; the label and slug come from us, not from the browser.
+  // The label and slug come from us, not from the browser. A country without a page (the box on
+  // /countries) links to the event list filtered to it, which keeps working once it has a page.
   const page = await getCountryPageLink(input.iso);
-  if (!page) return "error";
+  if (page ? !hasCountryAlerts(input.iso) : !isRequestableCountry(input.iso)) return "error";
 
   const headersList = await headers();
   const rawIp = headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
@@ -53,7 +55,7 @@ export async function signUpForCountryAlert(input: {
   const result = await requestCountryAlert(input.email, {
     iso: input.iso,
     label: getCountryLabelWithArticle(input.iso),
-    slug: page.slug,
+    slug: page?.slug ?? `?country=${input.iso}`,
   });
   // Separate consent, separate list: EmailOctopus sends its own confirmation email. A failure there
   // is logged in lib/newsletter.ts and does not undo the country signup.

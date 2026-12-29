@@ -13,8 +13,29 @@ const ERRORS: Record<Exclude<CountryAlertFormResult, "pending">, string> = {
   error: "Something went wrong on our side. Please try again later, or email hello@citreasurehunt.com.",
 };
 
+type CountryChoice = { iso: string; label: string; labelInText: string };
+
 // I-195 C2: shown on the country pages picked in lib/country-alerts.ts (app/[slug]/page.tsx).
 export function CountryAlertForm({ iso, country }: { iso: string; country: string }) {
+  return <AlertForm iso={iso} country={country} />;
+}
+
+// The same signup on /countries, for any country that has no page yet.
+export function MissingCountryForm({ choices }: { choices: CountryChoice[] }) {
+  const [iso, setIso] = useState("");
+  const choice = choices.find((c) => c.iso === iso);
+  return <AlertForm iso={iso} country={choice?.labelInText ?? ""} picker={{ choices, onPick: setIso }} />;
+}
+
+function AlertForm({
+  iso,
+  country,
+  picker,
+}: {
+  iso: string;
+  country: string;
+  picker?: { choices: CountryChoice[]; onPick: (iso: string) => void };
+}) {
   const siteKey = process.env.NEXT_PUBLIC_CF_TURNSTILE_SITE_KEY;
   const [email, setEmail] = useState("");
   const [newsletter, setNewsletter] = useState(false);
@@ -27,7 +48,7 @@ export function CountryAlertForm({ iso, country }: { iso: string; country: strin
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!token) return;
+    if (!token || !iso) return;
     startTransition(async () => {
       const res = await signUpForCountryAlert({ email, iso, newsletter, token }).catch(() => "error" as const);
       setResult(res);
@@ -39,7 +60,7 @@ export function CountryAlertForm({ iso, country }: { iso: string; country: strin
 
   return (
     <div className="rounded-xl border border-(--color-sand-strong) border-l-4 border-l-(--color-pine) bg-white p-5">
-      <h2 className="font-serif text-xl text-slate-900">Hear about new events in {country}</h2>
+      <h2 className="font-serif text-xl text-slate-900">{picker ? "Your country is missing?" : `Hear about new events in ${country}`}</h2>
       {result === "pending" ? (
         <p role="status" className="mt-2 text-base leading-7 text-emerald-800">
           Almost done! We sent you an email. Open the link in it and press the button to confirm. If it is not there in a few minutes,
@@ -49,9 +70,27 @@ export function CountryAlertForm({ iso, country }: { iso: string; country: strin
       ) : (
         <form onSubmit={submit} onFocus={() => setStarted(true)} className="mt-2">
           <p className="text-sm leading-6 text-slate-700">
-            Leave your email and we will tell you when a new Contact Improvisation event is listed. At most one email
-            a week, and you can stop any time.
+            {picker
+              ? "Choose the country and leave your email. We will tell you when a Contact Improvisation event is listed there, and your request shows us which country page to write next. "
+              : "Leave your email and we will tell you when a new Contact Improvisation event is listed. "}
+            At most one email a week, and you can stop any time.
           </p>
+          {picker ? (
+            <select
+              required
+              aria-label="Country"
+              value={iso}
+              onChange={(e) => picker.onPick(e.target.value)}
+              className="mt-4 w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine) sm:max-w-sm"
+            >
+              <option value="">Choose a country</option>
+              {picker.choices.map((c) => (
+                <option key={c.iso} value={c.iso}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          ) : null}
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             <input
               type="email"
@@ -65,7 +104,7 @@ export function CountryAlertForm({ iso, country }: { iso: string; country: strin
             />
             <button
               type="submit"
-              disabled={pending || !token || !email}
+              disabled={pending || !token || !email || !iso}
               className="rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist) disabled:opacity-50"
             >
               {pending ? "Sending…" : "Tell me"}

@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { Search, Map, List, X, Filter } from "lucide-react";
 
 import { EventCard } from "./event-card";
@@ -762,6 +763,13 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
                 >
                   Reset Filters
                 </Button>
+                <p className="mt-4 text-sm text-slate-500">
+                  Nothing in your country yet?{" "}
+                  <Link href="/countries#missing-country" className="text-violet-600 underline underline-offset-4">
+                    We can email you when something is listed
+                  </Link>
+                  .
+                </p>
               </div>
             )}
           </div>

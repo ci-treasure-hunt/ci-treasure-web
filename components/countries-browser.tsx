@@ -10,23 +10,30 @@ import { CONTINENT_SECTIONS } from "@/lib/entity-continents";
 // "Cote" finds "Côte", "turkiye" finds "Türkiye".
 const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-export function CountriesBrowser({ countries }: { countries: CountryIndexEntry[] }) {
+export function CountriesBrowser({ countries, canRequest }: { countries: CountryIndexEntry[]; canRequest: boolean }) {
   const [query, setQuery] = useState("");
   const q = fold(query.trim());
   const shown = q ? countries.filter((c) => fold(c.label).includes(q) || c.iso.toLowerCase() === q) : countries;
 
   return (
     <div className="flex flex-col gap-10">
-      <label className="flex max-w-md flex-col gap-2 text-sm font-medium text-slate-700">
-        Find a country
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Type a country name"
-          className="w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine)"
-        />
-      </label>
+      <div className="flex flex-col items-start gap-3">
+        <label className="flex w-full max-w-md flex-col gap-2 text-sm font-medium text-slate-700">
+          Find a country
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Type a country name"
+            className="w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine)"
+          />
+        </label>
+        {canRequest && (
+          <a href="#missing-country" className="text-sm text-(--color-pine) underline underline-offset-4">
+            Your country is missing?
+          </a>
+        )}
+      </div>
 
       {shown.length === 0 && (
         <p className="text-base text-slate-600" role="status">

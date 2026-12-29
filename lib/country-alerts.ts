@@ -5,7 +5,9 @@
 // Double opt-in is ours here, not EmailOctopus's: a row without confirmed_at never gets an alert and
 // is deleted after seven days. Sending: supabase/functions/country-alerts, daily.
 
+import { COUNTRIES } from "@/lib/countries";
 import { sendEmail } from "@/lib/email";
+import { getCountryLabel } from "@/lib/event-display";
 import { notifyAdminCountryAlertConfirmed } from "@/lib/notify";
 import { SITE_URL } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -32,6 +34,14 @@ export function countryAlertsEnabled() {
 
 export function hasCountryAlerts(iso: string) {
   return countryAlertsEnabled() && COUNTRY_ALERT_ISOS.has(iso);
+}
+
+// The "Your country is missing?" box on /countries: any country without a page. Russia is left out
+// because we do not list events there, so the email would never come.
+const NOT_REQUESTABLE = new Set(["RU"]);
+
+export function isRequestableCountry(iso: string) {
+  return countryAlertsEnabled() && !NOT_REQUESTABLE.has(iso) && COUNTRIES.some((c) => c.code === iso);
 }
 
 export type CountryAlertResult = "pending" | "invalid" | "error";
@@ -165,20 +175,30 @@ export async function removeCountryAlert(token: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
-export type CountryAlertCount = { iso: string; label: string; confirmed: number; unconfirmed: number; lastSentAt: string | null };
+/** open: the box is on this country's own page. Otherwise it was asked for on /countries. */
+export type CountryAlertCount = { iso: string; label: string; open: boolean; confirmed: number; unconfirmed: number; lastSentAt: string | null };
 
 export async function countCountryAlerts(): Promise<CountryAlertCount[]> {
   const { data, error } = await fetchAllRows((from, to) =>
     createAdminClient()
       .from("country_alert_subscribers")
-      .select("id, iso, country_label, confirmed_at, last_sent_at")
+      .select("id, iso, confirmed_at, last_sent_at")
       .order("id")
       .range(from, to),
   );
   if (error) throw new Error(error.message);
-  const byIso = new Map<string, CountryAlertCount>();
+  const empty = (iso: string, label: string): CountryAlertCount => ({
+    iso,
+    label,
+    open: COUNTRY_ALERT_ISOS.has(iso),
+    confirmed: 0,
+    unconfirmed: 0,
+    lastSentAt: null,
+  });
+  // Every open country is listed, also with nobody signed up yet.
+  const byIso = new Map([...COUNTRY_ALERT_ISOS].map((iso) => [iso, empty(iso, getCountryLabel(iso))]));
   for (const row of data) {
-    const c = byIso.get(row.iso) ?? { iso: row.iso, label: row.country_label, confirmed: 0, unconfirmed: 0, lastSentAt: null };
+    const c = byIso.get(row.iso) ?? empty(row.iso, getCountryLabel(row.iso));
     if (row.confirmed_at) c.confirmed += 1;
     else c.unconfirmed += 1;
     if (row.last_sent_at && (!c.lastSentAt || row.last_sent_at > c.lastSentAt)) c.lastSentAt = row.last_sent_at;
