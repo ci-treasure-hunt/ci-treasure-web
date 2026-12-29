@@ -288,6 +288,6 @@ though where the line falls depends who you ask.
 
 ---
 
-*Part of [CI Treasure Hunt's guide series](/guides) on Contact Improvisation. Start here: [What Is
+*Part of [Learn about CI](/guides) on CI Treasure Hunt. Start here: [What Is
 Contact Improvisation?](/guides/what-is-contact-improvisation) · Next: [Jam
 Etiquette](/guides/contact-improvisation-jam-etiquette)*

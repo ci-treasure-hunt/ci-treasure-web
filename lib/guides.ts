@@ -34,20 +34,34 @@ export type Guide = {
   readingMinutes: number;
 };
 
-// Reading order, not alphabetical: the hub is meant to be walked top to bottom by someone new,
-// so the pillar leads and the practical guides follow roughly in the order a dancer meets them
-// (what it is -> vocabulary -> how it differs -> first jam -> finding it -> going away for a
-// week). Anything not listed sorts to the end alphabetically, so a newly added file still shows
-// up rather than disappearing.
-const GUIDE_ORDER = [
-  "what-is-contact-improvisation",
-  "glossary",
-  "contact-improvisation-vs-other-practices",
-  "contact-improvisation-jam-etiquette",
-  "how-to-find-ci-where-you-live",
-  "how-to-find-ci-while-traveling",
-  "first-ci-festival-prep",
+// The groups on /guides ("Learn about CI" since 2026-12-29), in reading order for someone new. A file
+// that is missing here sorts to the end and shows up in the last group, so it never disappears.
+export const GUIDE_SECTIONS: { title: string; intro: string; slugs: string[] }[] = [
+  {
+    title: "Start here",
+    intro: "What Contact Improvisation is, and what to know before your first jam.",
+    slugs: [
+      "what-is-contact-improvisation",
+      "contact-improvisation-jam-etiquette",
+      "what-to-wear-for-contact-improvisation",
+    ],
+  },
+  {
+    title: "Find a place to dance",
+    intro: "At home, on the road, and at your first festival.",
+    slugs: ["how-to-find-ci-where-you-live", "how-to-find-ci-while-traveling", "first-ci-festival-prep"],
+  },
+  {
+    title: "Go deeper",
+    intro: "The words dancers use, and how CI relates to other practices.",
+    slugs: ["glossary", "contact-improvisation-vs-other-practices"],
+  },
 ];
+
+const GUIDE_ORDER = GUIDE_SECTIONS.flatMap((s) => s.slugs);
+
+/** Menu label, breadcrumb and heading of the section. The addresses stay /guides/... */
+export const GUIDES_LABEL = "Learn about CI";
 
 // Windows checkouts (core.autocrlf) turn LF into CRLF, which silently breaks every regex below
 // written against bare \n. Normalize once, at the read boundary. Same reasoning as content-pages.ts.
@@ -237,6 +251,19 @@ export async function getGuide(slug: string): Promise<Guide | null> {
   } catch {
     return null;
   }
+}
+
+/** The guides in their groups; empty groups are left out. */
+export function groupGuides(guides: Guide[]): { title: string; intro: string; guides: Guide[] }[] {
+  const last = GUIDE_SECTIONS.length - 1;
+  return GUIDE_SECTIONS.map((section, i) => ({
+    title: section.title,
+    intro: section.intro,
+    guides: guides.filter(
+      ({ frontmatter: { slug } }) =>
+        section.slugs.includes(slug) || (i === last && !GUIDE_ORDER.includes(slug)),
+    ),
+  })).filter((section) => section.guides.length > 0);
 }
 
 export async function getAllGuides(): Promise<Guide[]> {

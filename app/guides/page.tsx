@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { getAllGuides } from "@/lib/guides";
+import { getAllGuides, groupGuides, GUIDES_LABEL } from "@/lib/guides";
 import { SITE_OG_IMAGE, SITE_URL } from "@/lib/site";
 
-const TITLE = "Contact Improvisation Guides";
+const TITLE = "Learn about Contact Improvisation";
 const DESCRIPTION =
-  "Guides to Contact Improvisation: what it is, what the words mean, how it differs from other practices, what happens at a jam, and how to find it where you live.";
+  "New to Contact Improvisation? What it is, what happens at a jam, what to wear, how to find a place to dance, and what the words mean.";
 
 export const metadata: Metadata = {
   title: `${TITLE} — CI Treasure Hunt`,
@@ -43,7 +43,7 @@ export default async function GuidesPage() {
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-      { "@type": "ListItem", position: 2, name: "Guides", item: `${SITE_URL}/guides` },
+      { "@type": "ListItem", position: 2, name: GUIDES_LABEL, item: `${SITE_URL}/guides` },
     ],
   };
 
@@ -76,17 +76,13 @@ export default async function GuidesPage() {
         <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="border-l-4 border-(--color-pine) py-1 pl-5">
             <h1 className="font-serif text-4xl tracking-tight text-slate-950 sm:text-5xl">
-              Contact Improvisation Guides
+              Learn about Contact Improvisation
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
               Contact Improvisation is easier to do than to look up. There is no governing body, no
               official curriculum, and most of what a newcomer needs to know gets passed on in
-              person. These guides write some of it down: what the practice is, what the words
-              mean, what happens at a jam, and how to find one.
-            </p>
-            <p className="mt-3 text-base text-slate-500">
-              {guides.length} {guides.length === 1 ? "guide" : "guides"} so far, with more on the
-              way.
+              person. These texts write some of it down: what the practice is, what happens at a jam,
+              how to find one, and what the words mean.
             </p>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -98,28 +94,28 @@ export default async function GuidesPage() {
           />
         </div>
 
-        {guides.length === 0 ? (
-          <p className="text-slate-500">No guides published yet.</p>
-        ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {guides.map((g) => (
-              <Link
-                key={g.frontmatter.slug}
-                href={`/guides/${g.frontmatter.slug}`}
-                className="group flex flex-col rounded-2xl border border-(--color-sand-strong) bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-(--color-pine) hover:shadow-md"
-              >
-                <h2 className="mb-2 font-serif text-xl text-slate-950">{g.frontmatter.title}</h2>
-                <p className="mb-4 text-sm leading-6 text-slate-600">
-                  {g.frontmatter.description}
-                </p>
-                <span className="mt-auto flex items-center justify-between gap-3 text-sm font-medium text-(--color-pine)">
-                  <span className="group-hover:underline">Read the guide →</span>
-                  <span className="font-normal text-slate-400">{g.readingMinutes} min</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        )}
+        {groupGuides(guides).map((section) => (
+          <section key={section.title}>
+            <h2 className="font-serif text-2xl text-slate-950 sm:text-3xl">{section.title}</h2>
+            <p className="mt-1 mb-5 text-base text-slate-600">{section.intro}</p>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {section.guides.map((g) => (
+                <Link
+                  key={g.frontmatter.slug}
+                  href={`/guides/${g.frontmatter.slug}`}
+                  className="group flex flex-col rounded-2xl border border-(--color-sand-strong) bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-(--color-pine) hover:shadow-md"
+                >
+                  <h3 className="mb-2 font-serif text-xl text-slate-950">{g.frontmatter.title}</h3>
+                  <p className="mb-4 text-sm leading-6 text-slate-600">{g.frontmatter.description}</p>
+                  <span className="mt-auto flex items-center justify-between gap-3 text-sm font-medium text-(--color-pine)">
+                    <span className="group-hover:underline">Read more →</span>
+                    <span className="font-normal text-slate-400">{g.readingMinutes} min</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
 
         {/* Guides are the top of the funnel; the directory is the thing they exist to feed.
             Without this the cluster links almost entirely to itself (55 guide-to-guide links
@@ -128,7 +124,7 @@ export default async function GuidesPage() {
           <div className="max-w-3xl">
             <h2 className="mb-2 font-serif text-xl text-slate-950">Looking for somewhere to dance?</h2>
             <p className="text-base leading-7 text-slate-700">
-              The rest of the site is the directory these guides point at: jams, festivals,
+              The rest of the site is the directory these texts point at: jams, festivals,
               teachers, venues and local communities, country by country.
             </p>
           </div>

@@ -6,7 +6,7 @@ keywords: ["contact improvisation etiquette", "contact improvisation first jam",
 ogImage: default
 author: "Jan, who started CI Treasure Hunt"
 published: 2026-08-07
-updated: 2026-10-19
+updated: 2026-12-29
 ---
 
 # Contact Improvisation Jam Etiquette
@@ -57,7 +57,8 @@ rule everywhere.
 What is close to universal: avoid zips, buckles, belts, and hard buttons, and take off rings,
 earrings, and watches. Jewelry is a common cause of the small injuries that happen at jams. Most dancers are
 barefoot, though socks are common too, especially when the floor is cold, and some people wear
-grippy dance socks so they can still turn.
+grippy dance socks so they can still turn. More on this in [what to
+wear](/guides/what-to-wear-for-contact-improvisation).
 
 Bring small cash. Jams are often donation-based or a sliding scale, and card payment is rare.
 
@@ -242,6 +243,6 @@ carefully:
 
 ---
 
-*Part of [CI Treasure Hunt's guide series](/guides) on Contact Improvisation. Related: [What Is
+*Part of [Learn about CI](/guides) on CI Treasure Hunt. Related: [What Is
 Contact Improvisation?](/guides/what-is-contact-improvisation) · [Glossary](/guides/glossary) ·
 [Finding CI While Traveling](/guides/how-to-find-ci-while-traveling)*

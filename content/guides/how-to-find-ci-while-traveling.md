@@ -155,6 +155,6 @@ practice going until the next one.
 
 ---
 
-*Part of [CI Treasure Hunt's guide series](/guides) on Contact Improvisation. Related: [What Is
+*Part of [Learn about CI](/guides) on CI Treasure Hunt. Related: [What Is
 Contact Improvisation?](/guides/what-is-contact-improvisation) · [Jam
 Etiquette](/guides/contact-improvisation-jam-etiquette) · [Glossary](/guides/glossary)*

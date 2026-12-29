@@ -144,6 +144,6 @@ can also browse everything upcoming by type: [festivals](/festivals), [workshops
 
 ---
 
-*Part of [CI Treasure Hunt's guide series](/guides) on Contact Improvisation. Related: [Contact Improvisation vs. Other
+*Part of [Learn about CI](/guides) on CI Treasure Hunt. Related: [Contact Improvisation vs. Other
 Practices](/guides/contact-improvisation-vs-other-practices) · [Jam
 Etiquette](/guides/contact-improvisation-jam-etiquette) · [Glossary](/guides/glossary)*

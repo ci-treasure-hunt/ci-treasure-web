@@ -194,15 +194,14 @@ export default async function Home() {
               >
                 glossary
               </Link>{" "}
-              explains the vocabulary, and the rest of the{" "}
+              explains the vocabulary, and{" "}
               <Link
                 href="/guides"
                 className="text-violet-600 underline underline-offset-4 hover:text-violet-800"
               >
-                guides
+                Learn about CI
               </Link>{" "}
-              cover finding a jam, festivals, and how CI differs from practices it gets confused
-              with.
+              has more: finding a jam, what to wear, festivals, and how CI differs from other practices.
             </p>
           </div>
 

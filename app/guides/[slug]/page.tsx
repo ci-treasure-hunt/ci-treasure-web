@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { formatGuideDate, getGuide, getGuideSlugs, guideOgImage } from "@/lib/guides";
+import { formatGuideDate, getGuide, getGuideSlugs, guideOgImage, GUIDES_LABEL } from "@/lib/guides";
 import { SITE_URL } from "@/lib/site";
 
 // I-172: no timed revalidation. This page's content is markdown in content/, so it can only
@@ -89,7 +89,7 @@ export default async function GuidePage({ params }: Props) {
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-      { "@type": "ListItem", position: 2, name: "Guides", item: `${SITE_URL}/guides` },
+      { "@type": "ListItem", position: 2, name: GUIDES_LABEL, item: `${SITE_URL}/guides` },
       { "@type": "ListItem", position: 3, name: frontmatter.title, item: url },
     ],
   };
@@ -112,7 +112,7 @@ export default async function GuidePage({ params }: Props) {
           </Link>
           <span className="mx-2 text-slate-300">/</span>
           <Link href="/guides" className="hover:text-slate-800 hover:underline">
-            Guides
+            {GUIDES_LABEL}
           </Link>
         </nav>
 

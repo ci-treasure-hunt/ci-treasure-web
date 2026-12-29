@@ -111,7 +111,7 @@ want it too.
 
 ---
 
-*Part of [CI Treasure Hunt's guide series](/guides) on Contact Improvisation. Related: [Finding CI
+*Part of [Learn about CI](/guides) on CI Treasure Hunt. Related: [Finding CI
 While Traveling](/guides/how-to-find-ci-while-traveling) · [Jam
 Etiquette](/guides/contact-improvisation-jam-etiquette) · [What Is Contact
 Improvisation?](/guides/what-is-contact-improvisation)*

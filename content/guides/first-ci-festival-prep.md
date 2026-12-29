@@ -6,7 +6,7 @@ keywords: ["contact improvisation festival packing list", "first CI festival", "
 ogImage: default
 author: "Jan, who started CI Treasure Hunt"
 published: 2026-08-07
-updated: 2026-09-02
+updated: 2026-12-29
 ---
 
 # Preparing for Your First Contact Improvisation Festival
@@ -68,6 +68,12 @@ desk. The catch is supply. Spots are limited, often a handful per event, and the
 registration opens and fill fast. If work exchange is how you're planning to afford the festival,
 apply the day registration opens, not the month before the event.
 
+European festivals often call these "helper" places. At Windberg and at Sweden Contact Fest in 2027,
+for example, helpers get a reduced fee for about three hours of work a day, and in Sweden they also
+arrive two days early. That is real work, and it takes time and energy away from dancing, so ask
+what the shifts look like before you apply. You can [filter our calendar by work
+exchange](/?features=work_exchange) to see which upcoming events offer it.
+
 **Camping** is usually the cheapest accommodation tier by a wide margin.
 
 Some festivals also hold lower sliding-scale places for people from groups underrepresented at that
@@ -75,8 +81,8 @@ particular event. If a festival does this, its pricing page will say so.
 
 ## What to pack for a CI festival
 
-Start with what any jam needs, covered in the [travel
-guide](/guides/how-to-find-ci-while-traveling): clothes you can move in, no jewelry, small cash. A
+Start with [what you would wear to any jam](/guides/what-to-wear-for-contact-improvisation): clothes
+you can move in and no jewelry. Bring small cash too. A
 multi-day stay adds a lot on top of that, and what it adds depends on where you're sleeping and
 what the climate is.
 
@@ -204,6 +210,6 @@ usually the ones who treat the schedule as a menu, not a checklist.
 
 ---
 
-*Part of [CI Treasure Hunt's guide series](/guides) on Contact Improvisation. Related: [Finding CI
+*Part of [Learn about CI](/guides) on CI Treasure Hunt. Related: [Finding CI
 While Traveling](/guides/how-to-find-ci-while-traveling) · [Jam
 Etiquette](/guides/contact-improvisation-jam-etiquette) · [Glossary](/guides/glossary)*

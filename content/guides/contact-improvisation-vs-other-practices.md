@@ -173,7 +173,7 @@ Bainbridge Cohen founded her school in 1973, the year after CI's first performan
 *Contact Quarterly*, CI's own journal, from 1980 to 2009; the collected essays were published by
 the journal's own book imprint. BMC works from experiential anatomy and developmental movement:
 studying the body's systems, bones, organs, fluids, nerves and more from the inside rather than
-from a diagram, and re-travelling the movement patterns infants pass through. Many CI teachers
+from a diagram, and re-traveling the movement patterns infants pass through. Many CI teachers
 hold a BMC training, and it's taught at CI festivals in its own right.
 
 **[Axis Syllabus](/axis-syllabus)** is a reference system for human movement assembled by Frey Faust, built on
@@ -246,6 +246,6 @@ doesn't settle it either.
 
 ---
 
-*Part of [CI Treasure Hunt's guide series](/guides) on Contact Improvisation. Related: [What Is
+*Part of [Learn about CI](/guides) on CI Treasure Hunt. Related: [What Is
 Contact Improvisation?](/guides/what-is-contact-improvisation) · [Glossary](/guides/glossary) ·
 [Jam Etiquette](/guides/contact-improvisation-jam-etiquette)*
