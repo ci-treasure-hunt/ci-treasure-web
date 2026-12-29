@@ -82,6 +82,9 @@ const NATIONAL_COMMUNITY_SLUGS: Record<string, string[]> = {
   // The national Facebook group for Lithuania and the national page for Latvia (2026-12-29).
   LT: ["contact-improvisation-lithuania"],
   LV: ["contact-improvisation-latvia"],
+  // The national Facebook groups (2026-12-29); Zagreb has its own group.
+  HR: ["contact-improvisation-croatia"],
+  SI: ["contact-improvisation-slovenija"],
   // The national groups; Helsinki, Jyväskylä and other Finnish cities, and Oslo, Bergen and
   // Trondheim, have their own (checked 2026-12-29).
   FI: ["contact-improvisation-finland"],
