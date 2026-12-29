@@ -51,10 +51,13 @@ export function EventDetailView({
   // once an event is actually live (share/report/claim), since the event has no public URL
   // yet and there's nothing real to claim or report.
   preview = false,
+  // "More nearby" block below the details (id="nearby"); the notice on an ended event links to it.
+  nearby = null,
 }: {
   event: EventDetail;
   countryLink: CountryLink;
   preview?: boolean;
+  nearby?: React.ReactNode;
 }) {
   // I-170: was gated to single-day events only. formatTimeRange() already handles the
   // multi-day case ("starts X first day, ends Y last day"), so a short block with a daily
@@ -220,9 +223,21 @@ export function EventDetailView({
           <div className="rounded-2xl border border-slate-300 bg-slate-100 px-5 py-4 text-sm text-slate-700">
             <span className="font-semibold text-slate-900">This event has ended.</span> It&apos;s kept here for
             reference.{" "}
-            <Link href="/" className="font-semibold text-(--color-pine) underline">
-              Browse upcoming events
-            </Link>
+            {nearby ? (
+              <>
+                <a href="#nearby" className="font-semibold text-(--color-pine) underline">
+                  See what is coming up nearby
+                </a>{" "}
+                or{" "}
+                <Link href="/" className="font-semibold text-(--color-pine) underline">
+                  browse all upcoming events
+                </Link>
+              </>
+            ) : (
+              <Link href="/" className="font-semibold text-(--color-pine) underline">
+                Browse upcoming events
+              </Link>
+            )}
             .
           </div>
         ) : null}
@@ -588,6 +603,7 @@ export function EventDetailView({
             </aside>
           </div>
         </section>
+        {nearby}
         {!preview && (
           <div className="text-center text-sm text-slate-400">
             <ReportButton entity_type="event" entity_id={event.id} entity_title={event.title} entity_slug={event.slug} />

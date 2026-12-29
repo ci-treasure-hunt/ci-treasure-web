@@ -1,6 +1,8 @@
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 
 import { EventDetailView } from "@/components/event-detail-view";
+import { EventNearbySection } from "@/components/event-nearby-section";
+import { getEventNearby } from "@/lib/event-nearby";
 import { getEventBySlug, getNextSeriesDateSlug, parseEventSlug, stripMarkdown } from "@/lib/events";
 import { buildEventFallbackDescription, getCountryLabel } from "@/lib/event-display";
 import { getCountryPageLink } from "@/lib/country-pages";
@@ -87,5 +89,13 @@ export default async function EventPage({ params }: EventPageProps) {
   const countryLink =
     event.format === "online" ? { slug: "online", label: "Online" } : await getCountryPageLink(event.country);
 
-  return <EventDetailView event={event} countryLink={countryLink} />;
+  const nearby = await getEventNearby(event);
+
+  return (
+    <EventDetailView
+      event={event}
+      countryLink={countryLink}
+      nearby={nearby && <EventNearbySection event={event} nearby={nearby} countryLink={countryLink} />}
+    />
+  );
 }
