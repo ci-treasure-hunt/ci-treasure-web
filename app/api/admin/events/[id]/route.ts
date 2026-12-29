@@ -224,7 +224,9 @@ export async function PUT(
     // every event page on any single edit, which defeats caching them.
     revalidatePath("/");
 
-    return NextResponse.json({ ok: true });
+    // The form shows the title card this save may have made (I-203).
+    const { data: saved } = await supabase.from("events").select("image_url").eq("id", id).maybeSingle();
+    return NextResponse.json({ ok: true, imageUrl: saved?.image_url ?? null });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Could not update event." },

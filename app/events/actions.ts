@@ -6,6 +6,7 @@ import { ONLINE_FREE_UNTIL, looksOnline, normalizeEventFormat } from "@/lib/even
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildEventSlug } from "@/lib/events";
 import { resolveExternalEventImage } from "@/lib/rehost-image";
+import { isTitleCard } from "@/lib/title-card";
 import { ensureTitleCards } from "@/lib/title-card-store";
 import { removeImageIfUnused } from "@/lib/upload-action";
 import { resolveVenueLocation } from "@/lib/geocode";
@@ -44,6 +45,9 @@ import {
 } from "@/lib/event-submit";
 type ActionResult = {
   success: boolean;
+  // updateEvent, only for an event without a picture of its own: the title card it has now (I-203),
+  // and whether this save made it, redrew it or left it.
+  titleCard?: { url: string; change: "made" | "redrawn" | null };
   error?: string;
   slug?: string;
   warning?: string;
@@ -314,6 +318,13 @@ export async function updateEvent(
   // I-203: an event left without a picture gets a title card, and a card that no longer matches the
   // title, date or place is drawn again. A picture somebody chose is never touched.
   await ensureTitleCards(cardIds);
+  let titleCard: ActionResult["titleCard"];
+  if (!imageUrl || isTitleCard(imageUrl)) {
+    const { data: now } = await supabase.from("events").select("image_url").eq("id", eventId).maybeSingle();
+    if (now?.image_url && isTitleCard(now.image_url)) {
+      titleCard = { url: now.image_url, change: !imageUrl ? "made" : now.image_url !== imageUrl ? "redrawn" : null };
+    }
+  }
 
   // I-165 F3. Only reached when the RLS-guarded update above actually matched a row, so the
   // caller's permission to edit this event is already proven.
@@ -358,7 +369,7 @@ export async function updateEvent(
   // immediately, same as the admin edit API route.
   revalidatePath("/");
   revalidatePath(`/events/${buildEventSlug(updated.short_id, updated.title)}`);
-  return { success: true, slug: buildEventSlug(updated.short_id, updated.title), warning, seriesUpdated };
+  return { success: true, slug: buildEventSlug(updated.short_id, updated.title), warning, seriesUpdated, titleCard };
 }
 
 // I-199: the dashboard's "Places" select. Writes only this column, with the same permission check

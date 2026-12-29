@@ -106,6 +106,7 @@ export function OrganizerEventForm({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
+  const [titleCard, setTitleCard] = useState<{ url: string; change: "made" | "redrawn" | null } | null>(null);
   const [imageUploadError, setImageUploadError] = useState<string | null>(null);
   const [applyToSeries, setApplyToSeries] = useState(false);
   const [isSaving, startSaving] = useTransition();
@@ -161,6 +162,7 @@ export function OrganizerEventForm({
     setError(null);
     setSuccess(null);
     setWarning(null);
+    setTitleCard(null);
     startSaving(async () => {
       const result = await updateEvent(eventId, form, { applyToSeries: applyToSeries && otherSeriesDates > 0 });
       if (!result.success) {
@@ -175,6 +177,11 @@ export function OrganizerEventForm({
               : "Saved.",
       );
       if (result.warning) setWarning(result.warning);
+      // I-203: the event had no picture, so it has our card now. Show it, and keep the form in step.
+      if (result.titleCard) {
+        set("imageUrl", result.titleCard.url);
+        if (result.titleCard.change) setTitleCard(result.titleCard);
+      }
       router.refresh();
     });
   }
@@ -465,6 +472,7 @@ export function OrganizerEventForm({
               placeholder="hello@yourevent.com"
             />
           </Field>
+          <div id="picture" className="scroll-mt-6" />
           <Field label="Image">
             <div className="flex flex-col gap-3">
               <div className="relative group">
@@ -638,6 +646,25 @@ export function OrganizerEventForm({
         {error ? <p className="text-sm text-rose-700">{error}</p> : null}
         {success ? <p className="text-sm text-emerald-700">{success}</p> : null}
         {warning ? <p className="text-sm text-amber-700">{warning}</p> : null}
+        {titleCard ? (
+          <div role="status" className="my-3 flex flex-col gap-3 rounded-2xl border border-(--color-sand-strong) bg-(--color-mist) p-3 sm:flex-row sm:items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={titleCard.url} alt="The picture we made for your event" className="w-40 shrink-0 rounded-xl" />
+            <p className="text-sm text-slate-700">
+              <span className="block font-semibold text-slate-900">
+                {titleCard.change === "made" ? "We made a picture for your event" : "We updated the picture of your event"}
+              </span>
+              {titleCard.change === "made"
+                ? "It had none, so we made this one from the title, date and place. "
+                : "It shows your new title, date or place. "}
+              If you have a flyer or photo,{" "}
+              <a href="#picture" className="font-semibold text-(--color-pine) underline">
+                upload it
+              </a>{" "}
+              any time and it replaces ours.
+            </p>
+          </div>
+        ) : null}
         {otherSeriesDates > 0 ? (
           <label className="mb-3 flex items-start gap-3 rounded-2xl border border-(--color-sand-strong) bg-(--color-mist) p-3 text-sm text-slate-700">
             <input

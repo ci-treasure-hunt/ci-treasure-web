@@ -6,6 +6,7 @@ import { TeacherManager } from "@/components/organizer/teacher-manager";
 import { OrganizerManager } from "@/components/organizer/organizer-manager";
 import { getKnownDisciplines, parseEventSlug } from "@/lib/events";
 import { eventRowToFormData } from "@/lib/organizer-events";
+import { isTitleCard } from "@/lib/title-card";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -182,6 +183,16 @@ export default async function EditEventPage({
                 finish later
               </Link>{" "}
               from your dashboard.
+              {isTitleCard(event.image_url) ? (
+                <>
+                  {" "}
+                  Your event had no flyer or photo, so we made a simple picture for it. You can{" "}
+                  <a href="#picture" className="font-semibold text-(--color-pine) underline">
+                    see it and replace it here
+                  </a>
+                  .
+                </>
+              ) : null}
             </p>
           ) : null}
           <p className="mt-3 text-base leading-7 text-slate-700">

@@ -80,7 +80,9 @@ export function EventForm({
       return;
     }
 
-    setSaveSuccess("Saved.");
+    const cardMade = !form.imageUrl && payload.imageUrl;
+    if (payload.imageUrl) setForm((prev) => ({ ...prev, imageUrl: payload.imageUrl }));
+    setSaveSuccess(cardMade ? "Saved. The event had no picture, so we made a title card (see Image above)." : "Saved.");
     router.refresh();
   }
 
@@ -334,7 +336,7 @@ export function EventForm({
                 </div>
               ) : (
                 <div className="flex items-center justify-center aspect-video rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-slate-400 text-sm">
-                  No image selected
+                  No image selected. Saving makes a title card.
                 </div>
               )}
             </div>

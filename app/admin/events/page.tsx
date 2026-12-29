@@ -5,6 +5,8 @@ import { requireAdminUser } from "@/lib/admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeAvailability } from "@/lib/event-availability";
 import { slugify } from "@/lib/slug";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
+import { ensureTitleCards } from "@/lib/title-card-store";
 
 type AdminEventRow = {
   id: string;
@@ -12,6 +14,7 @@ type AdminEventRow = {
   title: string;
   type: string;
   start_date: string;
+  city: string | null;
   country: string;
   status: string;
   hide: boolean;
@@ -35,6 +38,8 @@ async function toggleStatus(formData: FormData) {
   }
 
   const nextStatus = currentStatus === "published" ? "draft" : "published";
+  // I-203: before publishing, because the announcement can't gain a picture afterwards.
+  if (nextStatus === "published") await ensureTitleCards([eventId]);
   const supabase = createAdminClient();
   const { error } = await supabase.from("events").update({ status: nextStatus }).eq("id", eventId);
 
@@ -69,24 +74,30 @@ async function toggleHide(formData: FormData) {
 export default async function AdminEventsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string | string[] }>;
+  searchParams: Promise<{ status?: string | string[]; q?: string | string[] }>;
 }) {
   await requireAdminUser();
 
-  const { status } = await searchParams;
+  const { status, q } = await searchParams;
+  const query = String((Array.isArray(q) ? q[0] : q) ?? "").trim().slice(0, 100);
   const requestedStatuses = status === undefined ? [] : Array.isArray(status) ? status : [status];
   const selectedStatuses = requestedStatuses.length > 0 ? requestedStatuses : [...DEFAULT_STATUSES];
 
   const supabase = createAdminClient();
   const [{ data: events, error: eventsError }, { data: teacherLinks, error: teacherError }, { data: organizerLinks, error: organizerError }] =
     await Promise.all([
-      supabase
-        .from("events")
-        .select("id, short_id, title, type, start_date, country, status, hide, availability")
-        .in("status", selectedStatuses)
-        .order("start_date", { ascending: true }),
-      supabase.from("event_teachers").select("event_id"),
-      supabase.from("event_organizers").select("event_id"),
+      // In pages: the API cuts at 1,000 rows, and a search must not miss the ones behind that.
+      fetchAllRows((from, to) =>
+        supabase
+          .from("events")
+          .select("id, short_id, title, type, start_date, city, country, status, hide, availability")
+          .in("status", selectedStatuses)
+          .order("start_date", { ascending: true })
+          .order("id")
+          .range(from, to),
+      ),
+      fetchAllRows((from, to) => supabase.from("event_teachers").select("event_id").order("id").range(from, to)),
+      fetchAllRows((from, to) => supabase.from("event_organizers").select("event_id").order("id").range(from, to)),
     ]);
 
   if (eventsError) {
@@ -98,6 +109,14 @@ export default async function AdminEventsPage({
   if (organizerError) {
     throw new Error(organizerError.message);
   }
+
+  // Every word has to appear somewhere in the title, city or short ID; accents don't matter.
+  const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  const shown = (events as AdminEventRow[]).filter((e) => {
+    const text = fold(`${e.title} ${e.city ?? ""} ${e.short_id}`);
+    return words.every((w) => text.includes(w));
+  });
 
   const teacherCounts = new Map<string, number>();
   for (const row of teacherLinks ?? []) {
@@ -128,6 +147,14 @@ export default async function AdminEventsPage({
         method="get"
         className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border border-(--color-sand-strong) bg-(--color-mist) p-4"
       >
+        <input
+          type="search"
+          name="q"
+          defaultValue={query}
+          placeholder="Search title, city or short ID"
+          aria-label="Search events"
+          className="w-full rounded-full border border-(--color-sand-strong) bg-white px-4 py-2 text-sm text-slate-900 sm:w-72"
+        />
         <span className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">status</span>
         {STATUS_OPTIONS.map((s) => (
           <label key={s} className="flex items-center gap-1.5 text-sm text-slate-800">
@@ -139,15 +166,21 @@ export default async function AdminEventsPage({
           type="submit"
           className="rounded-full bg-(--color-ink) px-4 py-1.5 text-xs font-semibold text-(--color-mist)"
         >
-          Apply
+          Search
         </button>
         <Link
-          href={`/admin/events?${STATUS_OPTIONS.map((s) => `status=${s}`).join("&")}`}
+          href={`/admin/events?${new URLSearchParams([...(query ? [["q", query]] : []), ...STATUS_OPTIONS.map((s) => ["status", s])])}`}
           className="text-xs text-slate-500 underline"
         >
           Show all (incl. archived/rejected)
         </Link>
       </form>
+
+      <p className="mt-4 text-sm text-slate-600">
+        {shown.length} {shown.length === 1 ? "event" : "events"}
+        {query ? ` found for “${query}”` : ""}
+        {query && !shown.length ? ". Check the spelling, or use “Show all” to include archived and rejected ones." : ""}
+      </p>
 
       <div className="mt-6 overflow-x-auto pb-2">
         <div className="space-y-3 lg:min-w-[1080px]">
@@ -162,7 +195,7 @@ export default async function AdminEventsPage({
           <div>actions</div>
         </div>
 
-        {(events as AdminEventRow[]).map((event) => (
+        {shown.map((event) => (
           <div
             key={event.id}
             className="rounded-2xl bg-(--color-mist) p-4 text-sm text-slate-900 shadow-[0_10px_30px_rgba(106,75,25,0.05)]"

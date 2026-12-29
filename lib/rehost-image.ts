@@ -428,7 +428,7 @@ export async function resolveExternalEventImage(
     console.error("Event image rehost failed:", result.error);
     return {
       imageUrl: null,
-      warning: "We couldn't process that image link — the event was saved without an image.",
+      warning: "We couldn't use the picture behind that image link. Try uploading the file instead.",
     };
   }
   return { imageUrl: result.url };
