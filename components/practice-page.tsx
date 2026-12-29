@@ -90,7 +90,7 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
             ))}
           </div>
           <p className="mt-6 text-sm text-slate-600">
-            Organizing an {label} event of two days or more?{" "}
+            Organizing {/^[aeiou]/i.test(label) ? "an" : "a"} {label} event of two days or more?{" "}
             <Link href="/events/new" className="font-medium text-(--color-pine) hover:underline">
               Add it to the calendar →
             </Link>
