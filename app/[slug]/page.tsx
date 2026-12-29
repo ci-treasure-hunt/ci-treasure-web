@@ -43,6 +43,13 @@ export async function generateStaticParams() {
 const EVENTS_FIRST_MIN = 5;
 const EVENTS_FIRST_SHOWN = 6;
 
+// A year training that began months ago is not what is on now, so it goes after the coming events.
+function isLongRunning({ startDate, endDate }: { startDate: string; endDate: string | null }) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (!endDate || startDate >= today) return false;
+  return Date.parse(endDate) - Date.parse(startDate) > 14 * 86_400_000;
+}
+
 export async function generateMetadata({ params }: CountryPageProps): Promise<Metadata> {
   const { slug } = await params;
   const country = await getCountryPageData(slug);
@@ -148,8 +155,13 @@ export default async function CountryPage({ params }: CountryPageProps) {
 
   // Busy countries open with what is on now; the text follows, linked from the top (Jan, 2026-12-29).
   const eventsFirst = events.length >= EVENTS_FIRST_MIN;
-  const firstEvents = eventsFirst ? events.slice(0, EVENTS_FIRST_SHOWN) : events;
-  const moreEvents = events.slice(firstEvents.length);
+  const orderedEvents = eventsFirst
+    ? [...events.filter((e) => !isLongRunning(e)), ...events.filter(isLongRunning)]
+    : events;
+  // No button for a handful: it only pays off when it hides more than one row.
+  const firstEvents =
+    events.length > EVENTS_FIRST_SHOWN + 3 && eventsFirst ? orderedEvents.slice(0, EVENTS_FIRST_SHOWN) : orderedEvents;
+  const moreEvents = orderedEvents.slice(firstEvents.length);
 
     /* Map fixed-size and floated top-right, text flows around/below it — deliberately
         not a grid, so the map's size and the summary text's length are fully decoupled.
