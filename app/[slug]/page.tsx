@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: CountryPageProps): Promise<Me
   const labelWithArticle = getCountryLabelWithArticle(country.iso);
   const description = (
     country.isEmpty
-      ? `Looking for Contact Improvisation in ${labelWithArticle}? Nothing is listed there yet: see the nearest events and get an email when that changes.`
+      ? `Looking for Contact Improvisation in ${labelWithArticle}? Nothing is listed there yet: ${country.nearbyEvents.length > 0 ? "see the nearest events" : "read what we know so far"} and get an email when that changes.`
       : `Contact Improvisation in ${labelWithArticle}: find local communities, teachers, upcoming events, and venues, the full CI Treasure Hunt directory for ${labelWithArticle}.`
   ).slice(0, 160);
   const title = `Contact Improvisation in ${labelWithArticle}`;
