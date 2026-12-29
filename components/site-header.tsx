@@ -12,36 +12,23 @@ import { isCurrentUserAdmin } from "@/lib/admin-check-action";
 const NAV_LINKS = [
   { label: "Events", href: "/", external: false },
   { label: "Communities", href: "/communities", external: false },
-  { label: "Teachers", href: "/teachers", external: false, isNew: true },
+  { label: "Teachers", href: "/teachers", external: false },
   { label: "Venues", href: "/venues", external: false },
+  // Short on computers: the full name wraps there next to the other entries.
+  { label: "Learn about CI", shortLabel: "Learn", href: "/guides", external: false },
   { label: "Newsletter", href: "/newsletter", external: false },
 ];
 
 // I-156, decided 2026-08-30: a grouped dropdown once there were three real destinations sharing
 // one job ("learn about the project / explore beyond events"), rather than more flat nav items.
-// Guides (I-148) added 2026-09-01, called "Learn about CI" since 2026-12-29. Alphabetical, decided with Jan:
-// this menu is opened by people already on the site, and for them About and FAQ are the higher
-// intent ("who runs this", "how do I get my event listed"). The guides earn their traffic from
-// search, where a reader lands on /guides/<slug> directly and never sees this menu, so ranking
-// them first here optimizes for an audience that is not using it. Alphabetical also settles the
-// order for good rather than reopening it every time an entry is added.
+// "Learn about CI" (/guides, I-148) moved from here to the top level on 2026-12-29, Jan's call: the
+// texts are something we want people to find. The rest stays alphabetical.
 const EXPLORE_LINKS = [
   { label: "About", href: "/about" },
   { label: "Countries", href: "/countries" },
   { label: "FAQ", href: "/faq" },
   { label: "Formats & Practices", href: "/formats" },
-  { label: "Learn about CI", href: "/guides" },
 ];
-
-// Small "New" pill for recently-added nav items — remove the isNew flag above once it's
-// been live long enough that regulars have noticed (a few weeks is plenty).
-function NewBadge() {
-  return (
-    <span className="rounded-full bg-amber-100 px-1.5 py-0.5 font-sans text-[9px] font-bold tracking-widest text-amber-700 uppercase">
-      New
-    </span>
-  );
-}
 
 // I-192 stage 1 (2026-11-04): the one highlighted action in the header. Specific ("Add an
 // event"), not a generic "+ Add": events are the submission that matters most, and communities,
@@ -125,8 +112,7 @@ export function SiteHeader() {
                   rel="noreferrer"
                   className="flex items-center gap-1.5 transition hover:text-(--color-pine)"
                 >
-                  {link.label}
-                  {link.isNew && <NewBadge />}
+                  {link.shortLabel ?? link.label}
                 </a>
               ) : (
                 <Link
@@ -134,8 +120,7 @@ export function SiteHeader() {
                   href={link.href}
                   className="flex items-center gap-1.5 transition hover:text-(--color-pine)"
                 >
-                  {link.label}
-                  {link.isNew && <NewBadge />}
+                  {link.shortLabel ?? link.label}
                 </Link>
               )
             )}
@@ -223,7 +208,6 @@ export function SiteHeader() {
                 onClick={() => setOpen(false)}
               >
                 {link.label}
-                {link.isNew && <NewBadge />}
               </a>
             ) : (
               <Link
@@ -233,7 +217,6 @@ export function SiteHeader() {
                 onClick={() => setOpen(false)}
               >
                 {link.label}
-                {link.isNew && <NewBadge />}
               </Link>
             )
           )}
