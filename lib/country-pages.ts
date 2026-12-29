@@ -79,6 +79,9 @@ const NATIONAL_COMMUNITY_SLUGS: Record<string, string[]> = {
   KR: ["contact-improvisation-korea"],
   // The collective behind the national Encuentro (2026-12-28).
   CO: ["contact-improvisacion-colombia"],
+  // The national Facebook group for Lithuania and the national page for Latvia (2026-12-29).
+  LT: ["contact-improvisation-lithuania"],
+  LV: ["contact-improvisation-latvia"],
   // The national groups; Helsinki, Jyväskylä and other Finnish cities, and Oslo, Bergen and
   // Trondheim, have their own (checked 2026-12-29).
   FI: ["contact-improvisation-finland"],
