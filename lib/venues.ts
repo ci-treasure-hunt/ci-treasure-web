@@ -238,6 +238,8 @@ export type VenueListItem = {
   description: string | null;
   website: string | null;
   imageUrl: string | null;
+  lat: number | null;
+  lng: number | null;
   // Community-channel-style links (telegram, whatsapp, signal, facebook group, etc.) —
   // "website" is excluded here since it's already broken out above.
   channelLinks: VenueLinkItem[];
@@ -274,6 +276,8 @@ type VenueListRow = {
   description: string | null;
   website: string | null;
   image_url: string | null;
+  lat: number | null;
+  lng: number | null;
   instagram: string | null;
   facebook: string | null;
   youtube: string | null;
@@ -307,6 +311,8 @@ function toVenueListItem(row: VenueListRow): VenueListItem {
     description: row.description,
     website: safeExternalUrl(row.website),
     imageUrl: row.image_url,
+    lat: row.lat,
+    lng: row.lng,
     channelLinks,
   };
 }
@@ -343,7 +349,7 @@ const loadVenueList = unstable_cache(
     const supabase = createStaticClient();
     const { data, error } = await supabase
       .from("venues")
-      .select("id,name,slug,city,country,description,website,image_url,instagram,facebook,youtube,links")
+      .select("id,name,slug,city,country,description,website,image_url,lat,lng,instagram,facebook,youtube,links")
       .eq("visibility", "public")
       .eq("show_in_list", true)
       .order("country")
@@ -351,7 +357,7 @@ const loadVenueList = unstable_cache(
     if (error) throw new Error(error.message);
     return (data as unknown as VenueListRow[]).map(toVenueListItem);
   },
-  ["venue-list-v1"],
+  ["venue-list-v2"],
   { tags: [CACHE_TAGS.venues], revalidate: SNAPSHOT_REVALIDATE_SECONDS },
 );
 

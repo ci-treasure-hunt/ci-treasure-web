@@ -3,35 +3,33 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CalendarDays, ExternalLink, Facebook, Globe, Instagram, MapPin, Search, X, Filter, Youtube } from "lucide-react";
+import { MapPin, Search, X, Filter } from "lucide-react";
 
 import type { VenueListItem } from "@/lib/venues";
-import { GENERIC_ACCENT_GRADIENT } from "@/lib/event-display";
+import type { CountryMapMarker } from "@/lib/country-pages";
+import { CountryCombinedMap } from "@/components/country-combined-map";
+import { VenueCard } from "@/components/entity-cards";
 import { Button } from "@/components/ui/button";
 import { CONTINENT_COUNTRIES, CONTINENT_LABELS } from "@/lib/continents";
-import { PLATFORM_ICON_CLASS, TelegramIcon, WhatsAppIcon, SignalIcon } from "@/components/platform-icons";
-import { getMediumUrl, toCdnUrl } from "@/lib/image-url";
+import { CONTINENT_SECTIONS, getContinent } from "@/lib/entity-continents";
+import { getCountryLabelWithArticle } from "@/lib/event-display";
+import { getCountryFlag } from "@/lib/utils";
+
+// Countries with more venues than this start shortened, so Germany does not push the rest away.
+const VENUES_PER_COUNTRY = 6;
 
 type VenuesClientProps = {
   initialVenues: VenueListItem[];
   initialCountries: Array<{ value: string; label: string }>;
+  /** ISO code -> slug, only for countries that have a page. */
+  countryPageSlugs: Record<string, string>;
   initialError: string | null;
 };
-
-function channelIcon(type: string) {
-  if (type.startsWith("telegram")) return <TelegramIcon className="size-4" />;
-  if (type.startsWith("whatsapp")) return <WhatsAppIcon />;
-  if (type.startsWith("signal")) return <SignalIcon />;
-  if (type.startsWith("facebook")) return <Facebook className="size-4" />;
-  if (type === "instagram") return <Instagram className="size-4" />;
-  if (type === "youtube") return <Youtube className="size-4" />;
-  if (type === "calendar") return <CalendarDays className="size-4" />;
-  return <ExternalLink className="size-4" />;
-}
 
 export function VenuesClient({
   initialVenues,
   initialCountries,
+  countryPageSlugs,
   initialError,
 }: VenuesClientProps) {
   const searchParams = useSearchParams();
@@ -92,18 +90,41 @@ export function VenuesClient({
     });
   }, [initialVenues, searchQuery, selectedCountry]);
 
-  // Render-limiting "Load more" reveal, not real pagination (the full filtered set is already in
-  // memory) — same pattern as /communities and /teachers. Venue cards each carry a real photo, so
-  // rendering all of them (95+ and growing) meant loading every image up front for no reason
-  // (2026-08-28).
-  const VENUES_PAGE_SIZE = 24;
-  const [visibleVenueCount, setVisibleVenueCount] = useState(VENUES_PAGE_SIZE);
-  const [prevFilteredVenues, setPrevFilteredVenues] = useState(filteredVenues);
-  if (filteredVenues !== prevFilteredVenues) {
-    setPrevFilteredVenues(filteredVenues);
-    setVisibleVenueCount(VENUES_PAGE_SIZE);
-  }
-  const visibleVenues = filteredVenues.slice(0, visibleVenueCount);
+  const mapMarkers = useMemo<CountryMapMarker[]>(
+    () =>
+      filteredVenues.flatMap((v) =>
+        v.lat === null || v.lng === null
+          ? []
+          : [{
+              id: v.id,
+              type: "venue" as const,
+              title: v.name,
+              subtitle: [v.city, v.country].filter(Boolean).join(", "),
+              href: `/venues/${v.slug}`,
+              lat: v.lat,
+              lng: v.lng,
+            }],
+      ),
+    [filteredVenues],
+  );
+
+  // initialCountries is already sorted by label.
+  const countryGroups = useMemo(
+    () =>
+      initialCountries
+        .map(({ value, label }) => ({ iso: value, label, venues: filteredVenues.filter((v) => v.countryIso === value) }))
+        .filter((group) => group.venues.length > 0),
+    [initialCountries, filteredVenues],
+  );
+  // Same sections and order as /countries; "Other" only catches a country missing from that list.
+  const continentGroups = useMemo(
+    () =>
+      [...CONTINENT_SECTIONS, { key: null, label: "Other" }]
+        .map(({ key, label }) => ({ label, countries: countryGroups.filter((g) => getContinent(g.iso) === key) }))
+        .filter((c) => c.countries.length > 0),
+    [countryGroups],
+  );
+  const isFiltered = Boolean(searchQuery.trim() || selectedCountry);
 
   if (initialError) {
     return (
@@ -196,25 +217,35 @@ export function VenuesClient({
           </div>
         </div>
 
-        {/* Card grid */}
-        {filteredVenues.length > 0 ? (
-          <>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleVenues.map((venue) => (
-                <VenueCard key={venue.id} venue={venue} />
-              ))}
-            </div>
-            {visibleVenueCount < filteredVenues.length && (
-              <div className="mt-6 flex justify-center">
-                <button
-                  onClick={() => setVisibleVenueCount((c) => c + VENUES_PAGE_SIZE)}
-                  className="rounded-full border border-(--color-sand-strong) bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-(--color-pine) hover:text-(--color-pine)"
-                >
-                  Load more ({filteredVenues.length - visibleVenueCount} remaining)
-                </button>
-              </div>
-            )}
-          </>
+        <div className="mb-10">
+          <div className="h-72 w-full sm:h-96 lg:h-[460px]">
+            <CountryCombinedMap markers={mapMarkers} letPageScroll />
+          </div>
+          <p className="mt-2 hidden text-xs text-slate-500 pointer-coarse:block">Use two fingers to move the map.</p>
+        </div>
+
+        {countryGroups.length > 0 ? (
+          <div className="flex flex-col gap-14">
+            {continentGroups.map((continent) => (
+              <section key={continent.label}>
+                <h2 className="mb-6 border-b border-(--color-sand-strong) pb-2 font-serif text-3xl text-slate-950">
+                  {continent.label}
+                </h2>
+                <div className="flex flex-col gap-10">
+                  {continent.countries.map((group) => (
+                    <CountrySection
+                      key={group.iso}
+                      iso={group.iso}
+                      label={group.label}
+                      venues={group.venues}
+                      pageSlug={countryPageSlugs[group.iso]}
+                      showAll={isFiltered}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
         ) : (
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white/75 px-6 py-16 text-center">
             <p className="font-serif text-xl font-medium text-slate-900">No venues found.</p>
@@ -250,58 +281,52 @@ export function VenuesClient({
   );
 }
 
-function VenueCard({ venue }: { venue: VenueListItem }) {
-  const imageUrl = venue.imageUrl?.trim() ?? "";
-  const renderImage = imageUrl.length > 0;
+function CountrySection({
+  iso,
+  label,
+  venues,
+  pageSlug,
+  showAll,
+}: {
+  iso: string;
+  label: string;
+  venues: VenueListItem[];
+  pageSlug: string | undefined;
+  showAll: boolean;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const visible = showAll || expanded ? venues : venues.slice(0, VENUES_PER_COUNTRY);
 
   return (
-    <div className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-(--color-sand-strong) bg-white shadow-sm transition hover:shadow-lg">
-      <Link href={`/venues/${venue.slug}`} className="absolute inset-0 z-10" aria-label={venue.name} />
-
-      {renderImage ? (
-        <div className="relative h-44 border-b border-(--color-sand-strong)">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={toCdnUrl(getMediumUrl(imageUrl))} alt={venue.name} className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
-        </div>
-      ) : (
-        <div className={`h-44 border-b border-(--color-sand-strong) ${GENERIC_ACCENT_GRADIENT}`} />
-      )}
-
-      <div className="flex min-w-0 flex-1 flex-col p-4">
-        <h2 className="mb-1 font-serif text-lg text-slate-900 wrap-break-word">{venue.name}</h2>
-        <p className="mb-3 flex min-w-0 items-center gap-1 text-sm text-slate-500">
-          <MapPin className="size-3 shrink-0 text-slate-400" />
-          <span className="min-w-0 wrap-break-word">
-            {venue.city}
-            {venue.city && venue.country && ", "}
-            {venue.country}
+    <section aria-labelledby={`venues-${iso}`}>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h3 id={`venues-${iso}`} className="font-serif text-xl text-slate-950">
+          <span className="mr-2.5" aria-hidden="true">{getCountryFlag(iso)}</span>
+          {label}
+          <span className="ml-2.5 font-sans text-sm font-normal text-slate-500">
+            {venues.length} {venues.length === 1 ? "venue" : "venues"}
           </span>
-        </p>
-
-        {venue.description && (
-          <p className="mb-3 line-clamp-2 wrap-break-word text-sm text-slate-600">{venue.description}</p>
+        </h3>
+        {pageSlug && (
+          <Link href={`/${pageSlug}`} className="text-sm font-medium text-(--color-pine) hover:underline">
+            Contact Improvisation in {getCountryLabelWithArticle(iso)} &rarr;
+          </Link>
         )}
-
-        <div className="mt-auto flex flex-wrap gap-2 pt-1">
-          {venue.website && (
-            <a href={venue.website} target="_blank" rel="noopener" className={PLATFORM_ICON_CLASS} aria-label="Website">
-              <Globe className="size-4" />
-            </a>
-          )}
-          {venue.channelLinks.map((link, i) => (
-            <a
-              key={i}
-              href={link.url}
-              target="_blank"
-              rel="noopener"
-              className={PLATFORM_ICON_CLASS}
-              aria-label={link.label}
-            >
-              {channelIcon(link.type)}
-            </a>
-          ))}
-        </div>
       </div>
-    </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {visible.map((venue) => (
+          <VenueCard key={venue.id} venue={venue} headingLevel="h4" />
+        ))}
+      </div>
+      {visible.length < venues.length && (
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          className="mt-4 rounded-full border border-(--color-sand-strong) bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-(--color-pine) hover:text-(--color-pine)"
+        >
+          Show all {venues.length} venues in {getCountryLabelWithArticle(iso)}
+        </button>
+      )}
+    </section>
   );
 }

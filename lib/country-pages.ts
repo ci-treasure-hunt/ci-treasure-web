@@ -118,6 +118,8 @@ export type CountryMapMarker = {
   id: string;
   type: "event" | "venue" | "community";
   title: string;
+  /** Second popup line, e.g. the city. */
+  subtitle?: string;
   href: string;
   lat: number;
   lng: number;
@@ -197,6 +199,13 @@ export async function getCountryPageLink(iso: string | null): Promise<{ slug: st
   if (!iso || !hasSupabaseEnv()) return null;
   const pages = await loadCountryPages();
   return pages.some((p) => p.iso === iso) ? countryPageLink(iso) : null;
+}
+
+// ISO code -> slug for every country page, whatever its size: the country headings on /venues (I-205).
+export async function getCountryPageSlugs(): Promise<Record<string, string>> {
+  if (!hasSupabaseEnv()) return {};
+  const pages = await loadCountryPages();
+  return Object.fromEntries(pages.map((p) => [p.iso, countryPageLink(p.iso).slug]));
 }
 
 // Every full country page as {iso, slug, label}, sorted by label: the root layout's country band.

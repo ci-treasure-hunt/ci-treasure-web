@@ -5,15 +5,7 @@ import Link from "next/link";
 
 import { countryCounts } from "@/lib/country-counts";
 import type { CountryIndexEntry } from "@/lib/country-index";
-import type { Continent } from "@/lib/entity-continents";
-
-const SECTIONS: { key: Continent; label: string }[] = [
-  { key: "Europe", label: "Europe" },
-  { key: "Americas", label: "Americas" },
-  { key: "Asia", label: "Asia & Middle East" },
-  { key: "Oceania", label: "Oceania" },
-  { key: "Africa", label: "Africa" },
-];
+import { CONTINENT_SECTIONS } from "@/lib/entity-continents";
 
 // "Cote" finds "Côte", "turkiye" finds "Türkiye".
 const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -47,7 +39,7 @@ export function CountriesBrowser({ countries }: { countries: CountryIndexEntry[]
         </p>
       )}
 
-      {SECTIONS.map(({ key, label }) => {
+      {CONTINENT_SECTIONS.map(({ key, label }) => {
         const inSection = shown.filter((c) => c.continent === key);
         if (inSection.length === 0) return null;
         const pages = inSection.filter((c) => c.hasPage);

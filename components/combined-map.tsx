@@ -23,12 +23,16 @@ const TYPE_LABEL: Record<CountryMapMarker["type"], string> = {
 
 type CombinedMapProps = {
   markers: CountryMapMarker[];
+  /** For a full-width map in the page flow: the wheel and one-finger swipes scroll the page, not the map. */
+  letPageScroll?: boolean;
 };
 
-export default function CombinedMap({ markers }: CombinedMapProps) {
+export default function CombinedMap({ markers, letPageScroll = false }: CombinedMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const clusterGroupRef = useRef<L.MarkerClusterGroup | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
 
   // Leaflet needs the DOM: render a placeholder on the server, the map container after mount.
   useEffect(() => {
@@ -55,9 +59,12 @@ export default function CombinedMap({ markers }: CombinedMapProps) {
 
       const isMobile = window.innerWidth < 640;
       const map = L.map(mapContainerRef.current, {
-        scrollWheelZoom: true,
+        scrollWheelZoom: !letPageScroll,
+        // Two fingers still zoom and move the map on touch screens.
+        dragging: !(letPageScroll && window.matchMedia("(pointer: coarse)").matches),
         worldCopyJump: true,
-        minZoom: 2,
+        // Level 2 is wider than a phone; one step out shows (nearly) the whole world there.
+        minZoom: letPageScroll && isMobile ? 1 : 2,
       }).setView([48, 12], isMobile ? 2 : 4);
 
       L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${process.env.NEXT_PUBLIC_CARTO_API_KEY}`, {
@@ -84,51 +91,9 @@ export default function CombinedMap({ markers }: CombinedMapProps) {
       });
       map.addLayer(clusterGroup);
 
-      const bounds: L.LatLngTuple[] = [];
-
-      markers.forEach((marker) => {
-        const color = TYPE_COLOR[marker.type];
-        const icon = L.divIcon({
-          className: "",
-          html: `<div style="width:14px;height:14px;border-radius:50%;background:${color};border:2.5px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>`,
-          iconSize: [14, 14],
-          iconAnchor: [7, 7],
-          popupAnchor: [0, -7],
-        });
-
-        const leafletMarker = L.marker([marker.lat, marker.lng], { icon, alt: marker.title });
-        leafletMarker.on("add", () => {
-          const el = leafletMarker.getElement();
-          if (el) {
-            el.setAttribute("aria-label", marker.title);
-            el.setAttribute("title", marker.title);
-          }
-        });
-
-        const popupContent = `
-          <div class="p-2 space-y-1.5 font-sans text-slate-900 max-w-64 min-w-56">
-            <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase" style="background:${color}22;color:${color}">
-              ${escapeHtml(TYPE_LABEL[marker.type])}
-            </span>
-            <h4 class="font-serif text-base font-bold leading-tight text-slate-950">${escapeHtml(marker.title)}</h4>
-            <a href="${escapeHtml(marker.href)}" class="text-xs font-semibold text-violet-600 hover:text-violet-800 transition inline-block pt-1">
-              Details page &rarr;
-            </a>
-          </div>
-        `;
-        leafletMarker.bindPopup(popupContent, { closeButton: false, className: "custom-map-popup" });
-
-        clusterGroup.addLayer(leafletMarker);
-        bounds.push([marker.lat, marker.lng]);
-      });
-
-      if (bounds.length === 1) {
-        map.setView(bounds[0], 8);
-      } else if (bounds.length > 1) {
-        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 9 });
-      }
-
       mapRef.current = map;
+      clusterGroupRef.current = clusterGroup;
+      setMapReady(true);
     };
 
     initMap();
@@ -138,10 +103,64 @@ export default function CombinedMap({ markers }: CombinedMapProps) {
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
+        clusterGroupRef.current = null;
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted]);
+
+  // Separate from the setup above so filters on the page can change the markers (I-205).
+  useEffect(() => {
+    const map = mapRef.current;
+    const clusterGroup = clusterGroupRef.current;
+    if (!mapReady || !map || !clusterGroup) return;
+    clusterGroup.clearLayers();
+
+    const bounds: L.LatLngTuple[] = [];
+
+    markers.forEach((marker) => {
+      const color = TYPE_COLOR[marker.type];
+      const icon = L.divIcon({
+        className: "",
+        html: `<div style="width:14px;height:14px;border-radius:50%;background:${color};border:2.5px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>`,
+        iconSize: [14, 14],
+        iconAnchor: [7, 7],
+        popupAnchor: [0, -7],
+      });
+
+      const leafletMarker = L.marker([marker.lat, marker.lng], { icon, alt: marker.title });
+      leafletMarker.on("add", () => {
+        const el = leafletMarker.getElement();
+        if (el) {
+          el.setAttribute("aria-label", marker.title);
+          el.setAttribute("title", marker.title);
+        }
+      });
+
+      const popupContent = `
+        <div class="p-2 space-y-1.5 font-sans text-slate-900 max-w-64 min-w-56">
+          <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase" style="background:${color}22;color:${color}">
+            ${escapeHtml(TYPE_LABEL[marker.type])}
+          </span>
+          <h4 class="font-serif text-base font-bold leading-tight text-slate-950">${escapeHtml(marker.title)}</h4>
+          ${marker.subtitle ? `<p class="text-xs text-slate-500">${escapeHtml(marker.subtitle)}</p>` : ""}
+          <a href="${escapeHtml(marker.href)}" class="text-xs font-semibold text-violet-600 hover:text-violet-800 transition inline-block pt-1">
+            Details page &rarr;
+          </a>
+        </div>
+      `;
+      leafletMarker.bindPopup(popupContent, { closeButton: false, className: "custom-map-popup" });
+
+      clusterGroup.addLayer(leafletMarker);
+      bounds.push([marker.lat, marker.lng]);
+    });
+
+    if (bounds.length === 1) {
+      map.setView(bounds[0], 8);
+    } else if (bounds.length > 1) {
+      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 9 });
+    }
+  }, [markers, mapReady]);
 
   if (!mounted) {
     return <div className="h-full w-full rounded-xl border border-slate-200 bg-slate-100 animate-pulse" />;

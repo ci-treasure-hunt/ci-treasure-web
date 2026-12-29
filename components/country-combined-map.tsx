@@ -18,6 +18,6 @@ const CombinedMap = dynamic(() => import("./combined-map"), {
   ),
 });
 
-export function CountryCombinedMap({ markers }: { markers: CountryMapMarker[] }) {
-  return <CombinedMap markers={markers} />;
+export function CountryCombinedMap(props: { markers: CountryMapMarker[]; letPageScroll?: boolean }) {
+  return <CombinedMap {...props} />;
 }

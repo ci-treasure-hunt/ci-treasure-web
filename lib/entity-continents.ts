@@ -10,6 +10,15 @@
 // SEO "also browse" ring (I-150) when an entity's own country doesn't have enough siblings.
 export type Continent = "Europe" | "Americas" | "Asia" | "Africa" | "Oceania";
 
+// Section order and headings on /countries and /venues.
+export const CONTINENT_SECTIONS: { key: Continent; label: string }[] = [
+  { key: "Europe", label: "Europe" },
+  { key: "Americas", label: "Americas" },
+  { key: "Asia", label: "Asia & Middle East" },
+  { key: "Oceania", label: "Oceania" },
+  { key: "Africa", label: "Africa" },
+];
+
 const CONTINENT_COUNTRIES: Record<Continent, string[]> = {
   Americas: [
     "AG", "AR", "BB", "BO", "BR", "BS", "BZ", "CA", "CL", "CO", "CR", "CU", "DM", "DO", "EC", "GD",

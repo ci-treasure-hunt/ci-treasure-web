@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { Suspense } from "react";
 import { Globe, MapPin } from "lucide-react";
+import { getCountryPageSlugs } from "@/lib/country-pages";
 import { getVenues } from "@/lib/venues";
 import { VenuesClient } from "./venues-client";
 import { SITE_URL, SITE_OG_IMAGE } from "@/lib/site";
@@ -43,7 +44,10 @@ export const metadata: Metadata = {
 export const revalidate = 86400;
 
 export default async function VenuesPage() {
-  const { venues, countries, venueCount, countryCount, error } = await getVenues();
+  const [{ venues, countries, venueCount, countryCount, error }, countryPageSlugs] = await Promise.all([
+    getVenues(),
+    getCountryPageSlugs(),
+  ]);
 
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-10 sm:px-8 lg:px-10">
@@ -83,6 +87,7 @@ export default async function VenuesPage() {
           <VenuesClient
             initialVenues={venues}
             initialCountries={countries}
+            countryPageSlugs={countryPageSlugs}
             initialError={error}
           />
         </Suspense>
