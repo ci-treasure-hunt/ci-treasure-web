@@ -483,7 +483,20 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="font-semibold text-slate-950">19. Changes to this policy</h2>
+          <h2 className="font-semibold text-slate-950">19. Settings kept in your browser</h2>
+          <p>
+            Apart from the login cookie described in section 12, the site keeps a few small entries in your
+            browser&apos;s own storage: your choice of dark or light mode, if you use that switch, until you clear
+            your browser data; group links you have already unlocked, so that you do not have to repeat the check
+            for 30 minutes; and, until you close the tab, the last page and event filters you used, so that the
+            back button returns you there. We do not collect these entries, they contain no identifier, and they
+            are not used for tracking. You can delete them at any time in your browser settings. Legal basis:
+            Section&nbsp;25(2) no.&nbsp;2 TDDDG (German Telecommunications Digital Services Data Protection Act):
+            storage that is strictly necessary for a function you asked for.
+          </p>
+        </section>
+        <section>
+          <h2 className="font-semibold text-slate-950">20. Changes to this policy</h2>
           <p>
             This policy will be updated when new features affecting data processing are added. The date at the top of
             this page reflects the most recent revision.
