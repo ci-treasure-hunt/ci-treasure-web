@@ -1,5 +1,5 @@
-// I-197: config for the practice pages (/axis-syllabus, later /bmc). One entry drives the
-// metadata, intro, event and teacher queries and links of its page; components/practice-page.tsx
+// I-197: config for the practice pages (/axis-syllabus, /bmc). One entry drives the
+// metadata, intro, event, community and teacher queries and links of its page; components/practice-page.tsx
 // renders it and app/<path>/page.tsx is a thin wrapper. The footer strip, the sitemap and the
 // revalidate webhook read this list too, so a new practice needs an entry here and a wrapper.
 // /water-dance predates this and mixes two practices with a CI feature, so it keeps its own page.
@@ -53,4 +53,38 @@ export const AXIS_SYLLABUS_PAGE: PracticePageConfig = {
   ],
 };
 
-export const PRACTICE_PAGES: PracticePageConfig[] = [AXIS_SYLLABUS_PAGE];
+// Body-Mind Centering and BMC are registered service marks: only graduates authorized by the
+// Body-Mind Centering Association may offer work under the name. Hence the teachers note.
+export const BMC_PAGE: PracticePageConfig = {
+  practice: "bmc",
+  path: "/bmc",
+  label: "Body-Mind Centering",
+  title: "Body-Mind Centering (BMC) Workshops, Trainings & Teachers",
+  description:
+    "Upcoming Body-Mind Centering® (BMC®) workshops and trainings worldwide, with dates, places and teachers, plus where to learn more about the practice.",
+  intro:
+    "Body-Mind Centering® is an experiential study of the body through movement, touch, voice and attention, from bones, organs and fluids to the movement patterns of early childhood. Bonnie Bainbridge Cohen developed it and founded its school in the 1970s; licensed organizations now run its certification programs in several countries. Many Contact Improvisation dancers know it as a way to sense more finely while moving and touching.",
+  accent:
+    "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.28),transparent_24%),linear-gradient(135deg,#3a1f1a_0%,#a4553d_52%,#f3d9c2_100%)]",
+  teachersNote:
+    "Teachers in our directory whose work includes Body-Mind Centering. This is not a list of certified practitioners; the Body-Mind Centering Association keeps that one on bmcassociation.org.",
+  resources: [
+    {
+      href: "https://www.bodymindcentering.com/",
+      name: "The School for Body-Mind Centering",
+      description: "Bonnie Bainbridge Cohen's own school: about the practice, licensed programs, locations and a course calendar.",
+    },
+    {
+      href: "https://www.bmcassociation.org/",
+      name: "Body-Mind Centering Association",
+      description: "International membership organization, with a directory of certified professionals and online conferences.",
+    },
+    {
+      href: "https://moveus.de/",
+      name: "moveus",
+      description: "Licensed certification programs in Germany.",
+    },
+  ],
+};
+
+export const PRACTICE_PAGES: PracticePageConfig[] = [AXIS_SYLLABUS_PAGE, BMC_PAGE];

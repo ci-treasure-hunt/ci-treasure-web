@@ -71,6 +71,8 @@ const NATIONAL_COMMUNITY_SLUGS: Record<string, string[]> = {
   // ci-turkey.org, the national network, with its Facebook group (checked 2026-12-29). Ankara and
   // Çıralı have their own groups.
   TR: ["contact-improvisation-turkey"],
+  // The island-wide Facebook group (checked 2026-12-29); Taipei has its own group.
+  TW: ["contact-improvisation-taiwan"],
   // contactimprov-japan.com, the countrywide overview in English (checked 2026-12-28).
   JP: ["contact-improv-japan"],
   // The countrywide Telegram and WhatsApp groups (2026-12-28).
