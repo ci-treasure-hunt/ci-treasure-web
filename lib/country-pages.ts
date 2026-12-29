@@ -166,13 +166,16 @@ export type CountryPageData = {
 // Measured from the middle of the country (COUNTRY_POINTS), so it suits small countries; a large
 // empty country would need its own radius.
 const EMPTY_COUNTRY_RADIUS_KM = 300;
+// Laos: reaches northern Thailand (Chiang Mai, Pai).
+const EMPTY_COUNTRY_RADIUS_KM_BY_ISO: Record<string, number> = { LA: 600 };
 const MAX_NEARBY_EVENTS = 6;
 
 async function getEventsNearCountry(iso: string, today: string): Promise<EventListItem[]> {
   const point = COUNTRY_POINTS[iso];
   if (!point) return [];
   const [lat, lng] = point;
-  const dLat = EMPTY_COUNTRY_RADIUS_KM / 111;
+  const radiusKm = EMPTY_COUNTRY_RADIUS_KM_BY_ISO[iso] ?? EMPTY_COUNTRY_RADIUS_KM;
+  const dLat = radiusKm / 111;
   const dLng = dLat / Math.max(0.1, Math.cos((lat * Math.PI) / 180));
   const { data, error } = await createStaticClient()
     .from("events")
@@ -191,7 +194,7 @@ async function getEventsNearCountry(iso: string, today: string): Promise<EventLi
   // Throw like the detail pages: the previous version of the page stays up.
   if (error) throw new Error(error.message);
   return collapseRecurringSeries(((data ?? []) as unknown as SupabaseEventRow[]).map(mapEventRow))
-    .filter((e) => typeof e.lat === "number" && typeof e.lng === "number" && distanceKm(lat, lng, e.lat, e.lng) <= EMPTY_COUNTRY_RADIUS_KM)
+    .filter((e) => typeof e.lat === "number" && typeof e.lng === "number" && distanceKm(lat, lng, e.lat, e.lng) <= radiusKm)
     .slice(0, MAX_NEARBY_EVENTS);
 }
 
