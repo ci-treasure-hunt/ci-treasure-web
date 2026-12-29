@@ -137,6 +137,12 @@ export default async function CountryPage({ params }: CountryPageProps) {
   const labelWithArticle = getCountryLabelWithArticle(iso);
   const fbRegion = getFbRegion(iso);
 
+  const alertSection = hasCountryAlerts(iso) && (
+    <section id="alerts" className="mb-8 scroll-mt-6">
+      <CountryAlertForm iso={iso} country={labelWithArticle} />
+    </section>
+  );
+
   // Cross-links to the other country pages on the same continent; /countries has the rest.
   const continent = getContinent(iso);
   const otherCountries = (await getAllCountrySummaries())
@@ -252,6 +258,9 @@ export default async function CountryPage({ params }: CountryPageProps) {
             </p>
           </div>
         </header>
+
+        {/* With nothing listed yet, the email is the main offer, so it comes before events elsewhere. */}
+        {isEmpty && alertSection}
 
         {(nationalCommunities.length > 0 || communities.length > 0) && (
           // Single anchor wraps both the national-spotlight and general communities blocks —
@@ -386,11 +395,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
         )}
 
         {/* I-195 C2: in some countries, offer an email when a new event is listed. */}
-        {hasCountryAlerts(iso) && (
-          <section id="alerts" className="mb-8 scroll-mt-6">
-            <CountryAlertForm iso={iso} country={labelWithArticle} />
-          </section>
-        )}
+        {!isEmpty && alertSection}
 
         {venues.length > 0 && (
           <section id="venues" className="mb-8 scroll-mt-6">
