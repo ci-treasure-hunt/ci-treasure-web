@@ -55,6 +55,8 @@ export type EventListItem = {
   features: string[];
   // ISO 639-1 codes, for the homepage language filter (I-073).
   language: string[];
+  // For the homepage level filter (I-073); null when the event doesn't state one.
+  level?: string | null;
   cancelled: boolean;
   // I-199: null = open or unknown. Show it through lib/event-availability.ts, not directly.
   availability: EventAvailability | null;

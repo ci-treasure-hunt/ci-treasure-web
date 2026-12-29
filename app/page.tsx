@@ -60,8 +60,9 @@ function getTodayDateKey() {
 }
 
 export default async function Home() {
+  const today = getTodayDateKey();
   const [{ events: allEvents, error }, venues, communities, countryIndex] = await Promise.all([
-    getUpcomingEvents(getTodayDateKey()),
+    getUpcomingEvents(today),
     getVenueCountries(),
     getCommunityCountries(),
     getCountryIndex(getTodayDateKey()),
@@ -149,7 +150,7 @@ export default async function Home() {
             place — which shoves everything below it (this section) down in one large layout
             shift. Confirmed via Playwright layout-shift trace against production. */}
         <Suspense fallback={<div className="h-[calc(100vh-270px)] min-h-[500px]" />}>
-          <EventsDashboard events={events} />
+          <EventsDashboard events={events} today={today} />
         </Suspense>
 
         <EntityIndex

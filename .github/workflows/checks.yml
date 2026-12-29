@@ -95,6 +95,10 @@ jobs:
       #
       # country-alert-email.check.ts (I-195): the country alert email names every event once, caps long
       # lists, and always carries the unsubscribe link.
+      #
+      # event-date-range.check.ts (I-073): which events the travel dates filter keeps, first and last day
+      # included, and that half-typed dates are ignored.
+      # event-level.check.ts (I-073): the level filter offers the same levels as the event form.
       - name: Unit checks
         run: |
           npx --yes tsx tests/unit/url-safety.check.ts
@@ -119,3 +123,5 @@ jobs:
           npx --yes tsx tests/unit/community-digest.check.ts
           npx --yes tsx tests/unit/series-dates.check.ts
           npx --yes tsx tests/unit/country-alert-email.check.ts
+          npx --yes tsx tests/unit/event-date-range.check.ts
+          npx --yes tsx tests/unit/event-level.check.ts

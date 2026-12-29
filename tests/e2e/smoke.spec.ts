@@ -54,6 +54,47 @@ test.describe('Public Smoke Tests', () => {
     }
   });
 
+  // I-073. The two dates are filled back to back on purpose: the second used to overwrite the first.
+  test('travel dates filter keeps both dates and offers the exact fit', async ({ page }) => {
+    await page.goto('/');
+    const cards = page.locator('div[id^="event-card-"]');
+    await expect.poll(() => cards.count(), { timeout: 10_000 }).toBeGreaterThan(0);
+
+    const filtersToggle = page.getByRole('button', { name: /Filters/i });
+    if (await filtersToggle.isVisible()) await filtersToggle.click();
+
+    const year = new Date().getFullYear() + 1;
+    await page.getByLabel('From date').fill(`${year}-03-10`);
+    await page.getByLabel('To date').fill(`${year}-03-24`);
+    await expect(page).toHaveURL(new RegExp(`from=${year}-03-10&to=${year}-03-24`));
+
+    await page.getByLabel('Only events that fit completely').click();
+    await expect(page).toHaveURL(/fit=1/);
+    await expect(page.getByLabel('Only events that fit completely')).toBeChecked();
+
+    await page.getByLabel('Clear dates').click();
+    await expect(page).not.toHaveURL(/from=|to=|fit=/);
+  });
+
+  // I-073. Two quick clicks on purpose: both levels must stick.
+  test('level filter combines several levels', async ({ page }) => {
+    await page.goto('/');
+    const cards = page.locator('div[id^="event-card-"]');
+    await expect.poll(() => cards.count(), { timeout: 10_000 }).toBeGreaterThan(0);
+
+    const filtersToggle = page.getByRole('button', { name: /Filters/i });
+    if (await filtersToggle.isVisible()) await filtersToggle.click();
+
+    const levels = page.getByRole('group', { name: 'Filter by level' });
+    await levels.getByRole('button', { name: 'Intermediate' }).click();
+    await levels.getByRole('button', { name: 'Advanced' }).click();
+    await expect(page).toHaveURL(/level=intermediate%2Cadvanced/);
+    await expect(levels.locator('[aria-pressed="true"]')).toHaveCount(2);
+
+    await levels.getByRole('button', { name: 'Intermediate' }).click();
+    await expect(page).toHaveURL(/level=advanced/);
+  });
+
   test('event detail page renders', async ({ page }) => {
     const response = await page.goto('/events/JedO-london-contact-festival');
 

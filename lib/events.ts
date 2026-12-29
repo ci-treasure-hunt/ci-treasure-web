@@ -5,6 +5,7 @@ import { normalizeAvailability, type EventAvailability } from "@/lib/event-avail
 import { CACHE_TAGS, DETAIL_REVALIDATE_SECONDS, SNAPSHOT_REVALIDATE_SECONDS, eventTag } from "@/lib/cache-tags";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as createStaticClient } from "@/lib/supabase/static";
+import { normalizeLevel } from "@/lib/event-level";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { safeExternalUrl } from "@/lib/url-safety";
@@ -200,6 +201,7 @@ export function mapEventRow(row: SupabaseEventRow): EventListItem {
     discipline: row.discipline ?? [],
     features: sanitizeFeatures(row.features, row.type) ?? [],
     language: row.language ?? [],
+    level: normalizeLevel(row.level),
     cancelled: row.cancelled,
     availability: normalizeAvailability(row.availability),
     // Only when the query embedded event_series(series_type), i.e. the list queries below.
@@ -218,7 +220,7 @@ export function mapEventRow(row: SupabaseEventRow): EventListItem {
 // read for class series (DEC-8): mapEventRow() reduces it to a small summary, so the full
 // program never reaches the client (~25 KB across all upcoming events, 2026-10-17).
 const EVENT_LIST_COLUMNS =
-  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, format, self_paced, image_url, lat, lng, discipline, features, language, cancelled, availability, segments, series_id, event_series(series_type)";
+  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, format, self_paced, image_url, lat, lng, discipline, features, language, level, cancelled, availability, segments, series_id, event_series(series_type)";
 
 export const LINK_CANONICAL_ORDER: Record<string, number> = {
   // Event link order (unchanged from original)
@@ -396,13 +398,19 @@ const loadUpcomingEvents = unstable_cache(
     // cookies() (via the default createClient()) would force this route to
     // render dynamically on every request, defeating the page's `revalidate`.
     const supabase = createStaticClient();
-    const { data, error } = await supabase
-      .from("events")
-      .select(EVENT_LIST_COLUMNS)
-      .eq("status", "published")
-      .gte("end_date", today)
-      .or(upcomingClassSeriesFilter(today))
-      .order("start_date", { ascending: true });
+    // Paged: the API returns at most 1000 rows per request, and repeating jams add many dates at
+    // once (557 upcoming on 2026-12-29). `id` keeps the order stable across pages.
+    const { data, error } = await fetchAllRows((from, to) =>
+      supabase
+        .from("events")
+        .select(EVENT_LIST_COLUMNS)
+        .eq("status", "published")
+        .gte("end_date", today)
+        .or(upcomingClassSeriesFilter(today))
+        .order("start_date", { ascending: true })
+        .order("id")
+        .range(from, to),
+    );
 
     if (error) throw new Error(error.message);
 
@@ -411,7 +419,7 @@ const loadUpcomingEvents = unstable_cache(
     // and the crawlable index want every date.
     return ((data ?? []) as unknown as SupabaseEventRow[]).map(mapEventRow);
   },
-  ["upcoming-events-v1"],
+  ["upcoming-events-v2"],
   { tags: [CACHE_TAGS.events], revalidate: SNAPSHOT_REVALIDATE_SECONDS },
 );
 
@@ -465,7 +473,7 @@ const loadPublicEventsInRange = unstable_cache(
       isPast: row.status === "archived",
     }));
   },
-  ["public-events-in-range-v1"],
+  ["public-events-in-range-v2"],
   { tags: [CACHE_TAGS.events], revalidate: SNAPSHOT_REVALIDATE_SECONDS },
 );
 

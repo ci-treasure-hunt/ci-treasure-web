@@ -7,11 +7,14 @@ import { Search, Map, List, X, Filter } from "lucide-react";
 
 import { EventCard } from "./event-card";
 import { BackToTopButton } from "./back-to-top-button";
+import { DateRangeFilter } from "./date-range-filter";
 import { Button } from "./ui/button";
 import { DURATION_BANDS, collapseRecurringSeries, disciplineLabel, matchesDurationBand, getCountryLabel, getTypeLabel, type EventListItem } from "@/lib/event-display";
+import { matchesDateRange, normalizeDateRange, parseDateParam } from "@/lib/event-date-range";
 import { TELEGRAM_URL } from "@/lib/site";
 import { CONTINENT_COUNTRIES, CONTINENT_LABELS } from "@/lib/continents";
 import { EVENT_FEATURES } from "@/lib/event-features";
+import { EVENT_LEVELS, matchesLevels, parseLevels } from "@/lib/event-level";
 import { getLanguageLabel } from "@/lib/language-label";
 import { FB_REGIONAL_GROUPS, FB_REGION_PHRASE, type FbRegion } from "@/lib/fb-groups";
 import { FbGroupLinks } from "./fb-group-links";
@@ -31,10 +34,12 @@ const EventMap = dynamic(() => import("./map"), {
 
 type EventsDashboardProps = {
   events: EventListItem[];
+  // YYYY-MM-DD, the day the event list was built for.
+  today: string;
 };
 
 
-export function EventsDashboard({ events }: EventsDashboardProps) {
+export function EventsDashboard({ events, today }: EventsDashboardProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -52,18 +57,42 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
   const soonOnly = searchParams.get("soon") === "1";
   // I-199: off by default. Not "available only": an event without a status may still be full.
   const hideSoldOut = searchParams.get("open") === "1";
+  // I-073: travel dates
+  const dateFrom = parseDateParam(searchParams.get("from"));
+  const dateTo = parseDateParam(searchParams.get("to"));
+  const datesFit = Boolean(dateFrom && dateTo) && searchParams.get("fit") === "1";
 
-  function setParam(key: string, value: string) {
-    const params = new URLSearchParams(searchParams.toString());
-    if (value) params.set(key, value);
-    else params.delete(key);
+  // The URL updates a moment after router.replace(), so a second change in that moment (from date,
+  // then to date) must build on the first one instead of on the old URL, or it would undo it.
+  const latestParams = useRef(searchParams.toString());
+  useEffect(() => {
+    latestParams.current = searchParams.toString();
+  }, [searchParams]);
+
+  function setParams(changes: Record<string, string>) {
+    const params = new URLSearchParams(latestParams.current);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    }
     const qs = params.toString();
+    latestParams.current = qs;
     router.replace(qs ? `/?${qs}` : "/", { scroll: false });
   }
 
+  const setParam = (key: string, value: string) => setParams({ [key]: value });
+
   const setSelectedCountry = (v: string) => setParam("country", v);
   const setSelectedType = (v: string) => setParam("type", v);
-  const setSelectedMonth = (v: string) => setParam("month", v);
+  // Month and travel dates answer the same question, so choosing one clears the other.
+  const setSelectedMonth = (v: string) => setParams({ month: v, from: "", to: "", fit: "" });
+  const setDates = (next: { from?: string; to?: string; fits?: boolean }) => {
+    const current = new URLSearchParams(latestParams.current);
+    const from = next.from ?? parseDateParam(current.get("from"));
+    const to = next.to ?? parseDateParam(current.get("to"));
+    const fits = next.fits ?? current.get("fit") === "1";
+    setParams({ from, to, fit: fits && from && to ? "1" : "", ...(from || to ? { month: "" } : {}) });
+  };
   const setSelectedDuration = (v: string) => setParam("length", v);
   const setSelectedLanguage = (v: string) => setParam("lang", v);
   const setSoonOnly = (v: boolean) => setParam("soon", v ? "1" : "");
@@ -91,7 +120,8 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
   );
 
   function toggleDiscipline(value: string) {
-    const current = showAllDisciplines ? [] : selectedDisciplines;
+    const param = new URLSearchParams(latestParams.current).get("discipline");
+    const current = param === "all" ? [] : param ? param.split(",").filter(Boolean) : ["contact_improvisation"];
     const next = current.includes(value) ? current.filter((d) => d !== value) : [...current, value];
     // Deselecting the last active chip falls back to "all" (show everything) rather
     // than silently reverting to the CI default — less surprising mid-exploration.
@@ -104,10 +134,19 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
   const selectedFeatures = useMemo(() => featuresParam.split(",").filter(Boolean), [featuresParam]);
 
   function toggleFeature(slug: string) {
-    const next = selectedFeatures.includes(slug)
-      ? selectedFeatures.filter((f) => f !== slug)
-      : [...selectedFeatures, slug];
+    const current = (new URLSearchParams(latestParams.current).get("features") ?? "").split(",").filter(Boolean);
+    const next = current.includes(slug) ? current.filter((f) => f !== slug) : [...current, slug];
     setParam("features", next.join(","));
+  }
+
+  // Level (I-073): OR, like the practice chips ("all levels or beginner").
+  const levelParam = searchParams.get("level");
+  const selectedLevels = useMemo(() => parseLevels(levelParam), [levelParam]);
+
+  function toggleLevel(value: string) {
+    const current = parseLevels(new URLSearchParams(latestParams.current).get("level"));
+    const next = current.includes(value) ? current.filter((l) => l !== value) : [...current, value];
+    setParam("level", next.join(","));
   }
 
   // Interaction state
@@ -151,11 +190,13 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
   const [prevFilteredEvents, setPrevFilteredEvents] = useState<EventListItem[] | null>(null);
 
   const activeFilterCount =
-    [selectedCountry, selectedType, selectedDuration, selectedMonth, selectedLanguage, soonOnly ? "1" : "", hideSoldOut ? "1" : ""].filter(Boolean).length +
-    selectedFeatures.length;
+    [selectedCountry, selectedType, selectedDuration, selectedMonth, dateFrom || dateTo, selectedLanguage, soonOnly ? "1" : "", hideSoldOut ? "1" : ""].filter(Boolean).length +
+    selectedFeatures.length +
+    selectedLevels.length;
 
   // Reset all filters
   const resetFilters = () => {
+    latestParams.current = "";
     router.replace("/", { scroll: false });
     setSearchQuery("");
     setHighlightedEventId(null);
@@ -262,6 +303,7 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
   // Collapsed after filtering, not before: a month filter must still find a recurring series'
   // later instances (I-171). Same collapse for the "of N events" total, so both count list rows.
   const filteredEvents = useMemo(() => {
+    const dateRange = normalizeDateRange(dateFrom, dateTo);
     return collapseRecurringSeries(events.filter((event) => {
       // 0. Discipline — skip entirely when "All disciplines" is active
       if (!showAllDisciplines && selectedDisciplines.length > 0) {
@@ -307,6 +349,11 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
         return false;
       }
 
+      // 4b. Travel dates (I-073)
+      if (!matchesDateRange(event, dateRange, datesFit)) {
+        return false;
+      }
+
       // 5. Happening Soon (next 14 days)
       if (soonOnly && !isSoon(event.startDate)) {
         return false;
@@ -327,9 +374,14 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
         return false;
       }
 
+      // 8. Level (I-073): any of the selected levels
+      if (!matchesLevels(event, selectedLevels)) {
+        return false;
+      }
+
       return true;
     }));
-  }, [events, searchQuery, selectedCountry, selectedType, selectedDuration, selectedMonth, soonOnly, hideSoldOut, selectedDisciplines, showAllDisciplines, selectedFeatures, selectedLanguage]);
+  }, [events, searchQuery, selectedCountry, selectedType, selectedDuration, selectedMonth, dateFrom, dateTo, datesFit, soonOnly, hideSoldOut, selectedDisciplines, showAllDisciplines, selectedFeatures, selectedLanguage, selectedLevels]);
 
   const totalListed = useMemo(() => collapseRecurringSeries(events).length, [events]);
 
@@ -553,6 +605,9 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
               ))}
             </select>
 
+            {/* Travel dates (I-073) */}
+            <DateRangeFilter from={dateFrom} to={dateTo} fits={datesFit} today={today} onChange={setDates} />
+
             {/* Soon checkbox */}
             <label className="flex items-center gap-2 py-1 text-xs text-slate-600 cursor-pointer select-none">
               <input
@@ -582,7 +637,7 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
             <span>
               {filteredEvents.length} of {totalListed} events
             </span>
-            {(searchQuery || selectedCountry || selectedType || selectedDuration || selectedMonth || selectedLanguage || soonOnly || hideSoldOut || selectedFeatures.length > 0) && (
+            {(searchQuery || selectedCountry || selectedType || selectedDuration || selectedMonth || dateFrom || dateTo || selectedLanguage || soonOnly || hideSoldOut || selectedFeatures.length > 0 || selectedLevels.length > 0) && (
               <button
                 onClick={resetFilters}
                 className="text-violet-600 hover:text-violet-800 transition"
@@ -600,6 +655,32 @@ export function EventsDashboard({ events }: EventsDashboardProps) {
               className="w-full border-t border-slate-50 pt-3 text-xs"
             />
           )}
+
+          {/* Level (I-073) */}
+          <div role="group" aria-label="Filter by level" className="flex w-full flex-wrap items-center gap-1.5 border-t border-slate-50 pt-3">
+            <span className="mr-1 text-xs font-semibold text-slate-500">Level</span>
+            {EVENT_LEVELS.map((l) => {
+              const active = selectedLevels.includes(l.value);
+              return (
+                <button
+                  key={l.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggleLevel(l.value)}
+                  className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+                    active
+                      ? "border-violet-300 bg-violet-100 text-violet-700"
+                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                  }`}
+                >
+                  {l.label}
+                </button>
+              );
+            })}
+            {selectedLevels.length > 0 && (
+              <span className="text-xs text-slate-500">Events that do not state a level are hidden.</span>
+            )}
+          </div>
 
           {/* Features (I-184): own full-width row under the dropdowns, so the count and
               "Clear all filters" stay on the dropdowns' line on desktop. */}
