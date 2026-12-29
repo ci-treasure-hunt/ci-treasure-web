@@ -6,7 +6,7 @@ keywords: ["contact improvisation while traveling"]
 ogImage: default
 author: "Jan, who started CI Treasure Hunt"
 published: 2026-08-07
-updated: 2026-12-08
+updated: 2026-12-29
 ---
 
 # How to Find Contact Improvisation While Traveling
@@ -36,7 +36,9 @@ So the practical answer is: don't search for venues. Find the community.
 **Start with a directory.** [CI Treasure Hunt](/) maps {communityCount} CI communities across
 {communityCountries} countries, plus upcoming festivals, jams, and teachers. Search the city you're going to, and if
 nothing comes up, search the country. The nearest active scene is often one city over, and in
-smaller countries it may be the only one.
+smaller countries it may be the only one. You can also browse the [list of communities](/communities) or the
+[country pages](/countries), which put the communities, teachers, venues and upcoming events of one
+country in one place.
 
 **Then find the group chat.** This is the step people miss. A community listing gets you the
 existence of a scene. The group chat gets you this week's actual jam, which is frequently
@@ -56,16 +58,16 @@ The lists below come from the invite links in CI Treasure Hunt's own community r
 which apps CI groups actually use in a country, not which app that country uses generally, and
 those two aren't always the same thing.
 
-- **WhatsApp** appears in more countries than anything else we hold: Spain, the UK, Ireland, the
-  Netherlands, Belgium, Portugal, France, Germany, Austria, Italy, Greece, Finland, Israel, India,
-  Nepal, Thailand, Vietnam, South Korea, Australia, the United States, and across Latin America in
-  Brazil, Mexico, Argentina, Colombia, Costa Rica and Guatemala.
-- **Telegram**: Germany, Switzerland, Spain, France, Portugal, Finland, Ukraine, Russia, Georgia,
-  Kazakhstan, Egypt, India, Indonesia, Singapore, South Korea, Thailand, Australia and Uruguay.
-- **Signal**: Germany, Austria, the Netherlands, France and Denmark. Some German communities run
+- **WhatsApp** appears in more countries than anything else we hold: [Spain](/spain), the [UK](/united-kingdom), [Ireland](/ireland), the
+  [Netherlands](/netherlands), [Belgium](/belgium), [Portugal](/portugal), [France](/france), [Germany](/germany), [Austria](/austria), [Italy](/italy), [Greece](/greece), [Finland](/finland), [Israel](/israel), [India](/india),
+  [Nepal](/nepal), [Thailand](/thailand), [Vietnam](/vietnam), [South Korea](/south-korea), [Australia](/australia), the [United States](/united-states), and across Latin America in
+  [Brazil](/brazil), [Mexico](/mexico), [Argentina](/argentina), [Colombia](/colombia), [Costa Rica](/costa-rica) and Guatemala.
+- **Telegram**: Germany, [Switzerland](/switzerland), Spain, France, Portugal, Finland, Ukraine, Russia, Georgia,
+  Kazakhstan, [Egypt](/egypt), India, Indonesia, [Singapore](/singapore), South Korea, Thailand, Australia and Uruguay.
+- **Signal**: Germany, Austria, the Netherlands, France and [Denmark](/denmark). Some German communities run
   Signal and nothing else, so it's worth having if you're spending time there.
-- **LINE**: Japan and Thailand.
-- **WeChat**: mainland China, where WhatsApp has been blocked since 2017 and Telegram is
+- **LINE**: [Japan](/japan) and Thailand.
+- **WeChat**: mainland [China](/china), where WhatsApp has been blocked since 2017 and Telegram is
   unreliable. We hold no Chinese group chat on file, so this one is about the country rather than
   about our records.
 
