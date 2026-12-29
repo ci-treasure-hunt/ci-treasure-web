@@ -467,7 +467,10 @@ export function EventDetailView({
               {!preview &&
                 (event.hasNoOrganizer ? (
                   <div className="rounded-2xl border border-(--color-sand-strong) bg-(--color-mist) px-4 py-3 text-sm text-slate-700">
-                    No organizer is listed for this event yet. Were you involved as an organizer or teacher?{" "}
+                    {/* A credited community is an organizer too, only no person is named yet. */}
+                    {event.organizingCommunities.length > 0
+                      ? "Were you involved in this event as an organizer or teacher?"
+                      : "No organizer is listed for this event yet. Were you involved as an organizer or teacher?"}{" "}
                     <Link
                       href={`/dashboard/claim-event?event=${event.id}`}
                       className="font-semibold text-(--color-pine) underline"
