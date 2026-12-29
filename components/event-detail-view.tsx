@@ -27,6 +27,7 @@ import { toCdnUrl } from "@/lib/image-url";
 import { accommodationLabel, getFeature } from "@/lib/event-features";
 import { formatClassSeriesLabel, formatEventDateRange, getCountryLabel, getEventHref, getEventLocation, getTypeLabel } from "@/lib/event-display";
 import { shownAvailability } from "@/lib/event-availability";
+import { getEventTypeHref } from "@/lib/event-type-pages";
 import { SITE_URL } from "@/lib/site";
 
 function renderDescription(text: string) {
@@ -270,7 +271,7 @@ export function EventDetailView({
                     </span>
                   ) : (
                     <Link
-                      href={`/?type=${event.type}`}
+                      href={getEventTypeHref(event)}
                       className="inline-flex items-center rounded-full border border-white/80 bg-white/75 px-3 py-1 text-xs font-bold uppercase tracking-wider text-(--color-pine) transition hover:bg-white"
                     >
                       {getTypeLabel(event.type)}

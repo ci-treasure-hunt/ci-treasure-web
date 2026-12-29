@@ -10,7 +10,7 @@ import type { EventTypePageConfig } from "@/lib/event-type-pages";
 
 // Same Europe/Berlin "today" key used by the homepage (app/page.tsx's getTodayDateKey) —
 // duplicated here rather than imported since it isn't exported there; centralized in this one
-// shared component instead of five separate page files.
+// shared component instead of one page file per type.
 function getTodayDateKey() {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Berlin",
@@ -36,7 +36,7 @@ const LONG_FORM_FB_GROUPS = {
 };
 
 export async function EventTypeListing({ config }: { config: EventTypePageConfig }) {
-  const { events, error } = await getEventsByType(config.type, getTodayDateKey());
+  const { events, error } = await getEventsByType([config.type, ...(config.alsoTypes ?? [])], getTodayDateKey());
   const countryCount = new Set(events.map((e) => e.country)).size;
 
   return (
@@ -87,7 +87,25 @@ export async function EventTypeListing({ config }: { config: EventTypePageConfig
 
         {error && <p className="mb-6 text-sm text-rose-600">{error}</p>}
 
-        <FbGroupLinks {...(config.type === "workshop" ? WORKSHOP_FB_GROUPS : LONG_FORM_FB_GROUPS)} className="mb-6" />
+        {config.type === "jam" ? (
+          // One-day events are not shared in the Facebook groups; the local groups are where they live.
+          <div className="mb-8 rounded-2xl border border-(--color-sand-strong) border-l-4 border-l-(--color-pine) bg-white p-5 text-slate-700">
+            <p className="font-serif text-lg text-slate-950">Your city is not in the list?</p>
+            <p className="mt-1 text-sm leading-6">
+              Most regular jams and classes are announced only in local groups.{" "}
+              <Link href="/communities" className="font-medium text-(--color-pine) hover:underline">
+                Find a Contact Improvisation community near you
+              </Link>
+              , or look for{" "}
+              <Link href="/long-jams" className="font-medium text-(--color-pine) hover:underline">
+                long jams
+              </Link>{" "}
+              that run over several days.
+            </p>
+          </div>
+        ) : (
+          <FbGroupLinks {...(config.type === "workshop" ? WORKSHOP_FB_GROUPS : LONG_FORM_FB_GROUPS)} className="mb-6" />
+        )}
 
         {!error && events.length === 0 && (
           <p className="text-slate-600">

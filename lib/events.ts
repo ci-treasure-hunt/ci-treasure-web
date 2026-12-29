@@ -492,7 +492,7 @@ export async function getPublicEventsInRange(
 // getUpcomingEvents()'s payload — that's exactly the pattern the homepage's `?type=` filter is
 // excluded from search indexing for (filters live in client state, not in what got fetched), and
 // these pages exist specifically to be crawlable.
-export async function getEventsByType(type: string, today: string): Promise<{ events: EventListItem[]; error: string | null }> {
+export async function getEventsByType(types: string[], today: string): Promise<{ events: EventListItem[]; error: string | null }> {
   if (!hasSupabaseEnv()) {
     return {
       events: [],
@@ -506,7 +506,7 @@ export async function getEventsByType(type: string, today: string): Promise<{ ev
       .from("events")
       .select(EVENT_LIST_COLUMNS)
       .eq("status", "published")
-      .eq("type", type)
+      .in("type", types)
       .contains("discipline", ["contact_improvisation"])
       // I-191: type pages are about travelling somewhere; online programs have their own page.
       .neq("format", "online")
@@ -515,7 +515,7 @@ export async function getEventsByType(type: string, today: string): Promise<{ ev
       .order("start_date", { ascending: true });
 
     if (error) {
-      return { events: [], error: `Could not load ${type} events: ${error.message}` };
+      return { events: [], error: `Could not load ${types.join("/")} events: ${error.message}` };
     }
 
     // Recurring series (e.g. a bimonthly retreat with 7 upcoming dates) show once, at their next
@@ -529,8 +529,8 @@ export async function getEventsByType(type: string, today: string): Promise<{ ev
       events: [],
       error:
         error instanceof Error
-          ? `Could not load ${type} events: ${error.message}`
-          : `Could not load ${type} events.`,
+          ? `Could not load ${types.join("/")} events: ${error.message}`
+          : `Could not load ${types.join("/")} events.`,
     };
   }
 }

@@ -201,6 +201,8 @@ export function mapAccent(type: string) {
       "bg-[radial-gradient(circle_at_25%_15%,rgba(242,90,90,0.35),transparent_22%),linear-gradient(135deg,#2b0f1f_0%,#8c2f3a_50%,#f4a259_100%)]",
     long_jam:
       "bg-[radial-gradient(circle_at_75%_15%,rgba(255,255,255,0.3),transparent_24%),linear-gradient(135deg,#141b2e_0%,#2f4d6b_50%,#e2b26b_100%)]",
+    jam:
+      "bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.28),transparent_22%),linear-gradient(135deg,#123c3f_0%,#2f8580_52%,#f3dfae_100%)]",
   };
 
   return palette[type] ?? GENERIC_ACCENT_GRADIENT;

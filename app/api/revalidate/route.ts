@@ -214,7 +214,7 @@ export async function POST(request: NextRequest) {
       revalidatePath("/");
       // I-167: the type-listing pages (/festivals etc.) read from the same events table as the
       // homepage but are separate static routes, so they need the same on-write revalidation the
-      // homepage already gets here. Revalidating all five on every events write (not just the
+      // homepage already gets here. Revalidating all of them on every events write (not just the
       // changed row's type) is deliberately simple: type changes are rare and the operation is cheap.
       for (const typePage of EVENT_TYPE_PAGES) revalidatePath(typePage.path);
       revalidatePath("/water-dance");
