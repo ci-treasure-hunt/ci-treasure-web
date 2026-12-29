@@ -216,9 +216,20 @@
 .dark .leaflet-container a {
   color: var(--color-pine);
 }
-/* Cluster bubbles stay light green/yellow/orange, so their numbers stay dark. */
-.dark .marker-cluster {
-  color: #1e0c30;
+/* Cluster bubbles: violet instead of the plugin's green/yellow/orange, stronger with size. */
+.dark .leaflet-container .marker-cluster {
+  --cluster: #5a3a8c;
+  background: color-mix(in srgb, var(--cluster) 35%, transparent);
+  color: #fff;
+}
+.dark .leaflet-container .marker-cluster-medium {
+  --cluster: #7443bd;
+}
+.dark .leaflet-container .marker-cluster-large {
+  --cluster: #8f55e0;
+}
+.dark .leaflet-container .marker-cluster div {
+  background: var(--cluster);
 }
 .dark .leaflet-popup-content-wrapper,
 .dark .leaflet-popup-tip {
@@ -294,10 +305,12 @@
 /* Cluster icon size bumped to 48x48 in map.tsx's iconCreateFunction (was Leaflet's default
    40x40, under Lighthouse's tap-target minimum — I-136). Matching CSS: keep the same
    ~75% inner/outer ratio as Leaflet's own default (30/40), scaled up to 36/48. */
-.marker-cluster {
+/* .leaflet-container in front: the plugin's own CSS loads later and would win with its 20px/15px
+   radius, which made the bubbles slightly square. */
+.leaflet-container .marker-cluster {
   border-radius: 24px;
 }
-.marker-cluster div {
+.leaflet-container .marker-cluster div {
   width: 36px;
   height: 36px;
   margin-left: 6px;
