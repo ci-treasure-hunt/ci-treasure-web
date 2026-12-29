@@ -27,6 +27,8 @@ export function tgClient(token: string) {
 }
 
 export const countLinks = (s: string) => (s.match(/<a href=/g) ?? []).length
+// Everything Telegram counts towards its 100 formatted items per message.
+export const countEntities = (s: string) => (s.match(/<(?:a href=|b>|u>)/g) ?? []).length
 // Length as Telegram counts it: tags don't count, each entity counts as one character. Only a
 // count, never rendered, so entities collapse to a placeholder in one pass.
 export const visibleLength = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&(?:amp|lt|gt|quot);/g, '_').length

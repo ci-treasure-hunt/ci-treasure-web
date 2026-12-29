@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import {
   eventLabel, eventLine, isListed, listDates, renderEventLists, shortTitle, SLOTS, type ListEvent, type ListLinks,
 } from "../../supabase/functions/_shared/event-list";
-import { countLinks, sameList, visibleLength } from "../../supabase/functions/_shared/tg-lists";
+import { countEntities, sameList, visibleLength } from "../../supabase/functions/_shared/tg-lists";
 
 const TODAY = "2026-12-29";
 const ev = (over: Partial<ListEvent> = {}): ListEvent => ({
@@ -82,7 +82,7 @@ const check = (events: ListEvent[], posted: boolean) => {
   const out = renderEventLists(events, TODAY, links(posted));
   assert.equal(out.texts.length, SLOTS);
   for (const t of out.texts) {
-    assert.ok(countLinks(t) <= 95, `${countLinks(t)} links`);
+    assert.ok(countEntities(t) <= 95, `${countEntities(t)} formatted items`);
     assert.ok(visibleLength(t) <= 3900, `${visibleLength(t)} chars`);
   }
   const all = out.texts.join("\n");
@@ -110,7 +110,7 @@ const counts: [string, number][] = [["2026-12", 19], ["2027-01", 40], ["2027-02"
   ["2027-06", 11], ["2027-07", 12], ["2027-08", 6], ["2027-09", 2], ["2027-10", 2]];
 const flat = counts.flatMap(([m, n]) => Array<string>(n).fill(m));
 const real = check(many(flat.length, i => flat[i]).map(e => (e.start_date < TODAY ? { ...e, start_date: "2026-12-28", end_date: "2027-01-01" } : e)), true);
-assert.deepEqual(real.texts.map(t => (t.match(/^[A-Z][a-z]+ 202\d$/gm) ?? []).map(m => m.slice(0, 3)).join(" ")),
+assert.deepEqual(real.texts.map(t => (t.match(/^<b><u>[A-Z][a-z]+ 202\d<\/u><\/b>$/gm) ?? []).map(m => m.slice(6, 9)).join(" ")),
   ["Dec", "Jan", "Feb Mar", "Apr May", "Jun Jul Aug Sep Oct"]);
 assert.ok(!real.texts.join().includes("Later months will appear here"));
 

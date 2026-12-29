@@ -3,7 +3,7 @@
 // number of messages. Checked by tests/unit/event-list.check.ts.
 // Spec: ci-treasure-hunt/docs/issues/i-206-tg-event-lists.md
 import { escapeHtml, isClassSeries, slugify, soldOutText, toFlag } from './announce-format.ts'
-import { countLinks, visibleLength } from './tg-lists.ts'
+import { countEntities, visibleLength } from './tg-lists.ts'
 
 export type ListEvent = {
   short_id: string
@@ -24,7 +24,7 @@ export type ListEvent = {
 }
 
 export const SLOTS = 5
-export const MAX_LINKS = 95
+export const MAX_ENTITIES = 95
 export const MAX_CHARS = 3900
 export const LONG_LABEL = 70
 const MAX_RUNNING_DAYS = 31
@@ -32,6 +32,7 @@ const RULE = '——————————————————'
 const CALENDAR = 'https://citreasurehunt.com/events'
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
+const heading = (html: string) => `<b><u>${html}</u></b>`
 const a = (label: string, url: string) => `<a href="${url}">${escapeHtml(label)}</a>`
 
 function daySpan(start: string, end: string | null): number {
@@ -142,7 +143,7 @@ export function renderEventLists(all: ListEvent[], today: string, links: ListLin
 
   const jump = [...months.keys()]
   const head = (i: number, slotOf: Map<string, number>) => {
-    const lines = [`🏕 Upcoming CI Festivals &amp; Intensives (4+ days)${i ? ` (continued, ${i + 1})` : ''}`, 'Last updated: {DATE}',
+    const lines = [heading(`🏕 Upcoming CI Festivals &amp; Intensives (4+ days)${i ? ` (continued, ${i + 1})` : ''}`), 'Last updated: {DATE}',
       `back to ${a('🗺 THE CI TREASURE LIST - OVERVIEW', links.overview)}`]
     if (i === 0) {
       const t = links.topics
@@ -161,7 +162,7 @@ export function renderEventLists(all: ListEvent[], today: string, links: ListLin
     return lines.join('\n')
   }
   const foot = (left: number) => `${RULE}\n${left ? `+ ${left} later event${left === 1 ? '' : 's'}: ` : ''}${a('Full calendar on the website', CALENDAR)}`
-  const blockText = (b: Block) => `${RULE}\n${monthName(b.month)}${b.continued ? ' (continued)' : ''}\n${b.lines.join('\n')}`
+  const blockText = (b: Block) => `${RULE}\n${heading(`${monthName(b.month)}${b.continued ? ' (continued)' : ''}`)}\n${b.lines.join('\n')}`
   const compose = (i: number, blocks: Block[], slotOf: Map<string, number>, end: string) =>
     [head(i, slotOf), ...blocks.map(blockText), ...(end ? [end] : [])].join('\n')
 
@@ -171,7 +172,7 @@ export function renderEventLists(all: ListEvent[], today: string, links: ListLin
     const text = compose(i, blocks, worst, foot(999))
     // A month link not posted yet still needs its place.
     const unlinked = i === 0 && !links.slot(1) ? jump.length : 0
-    return countLinks(text) + unlinked <= MAX_LINKS && visibleLength(text) <= MAX_CHARS
+    return countEntities(text) + unlinked <= MAX_ENTITIES && visibleLength(text) <= MAX_CHARS
   }
 
   const even = spread([...months].map(([month, lines]) => ({ month, continued: false, lines })), fits)
