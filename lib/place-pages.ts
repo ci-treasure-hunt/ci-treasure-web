@@ -20,7 +20,12 @@ export type Place = {
   radiusKm: number;
   timeZone: string;
   teacherCities: string[];
-  summaryText: string;
+  intro: string;
+  // When someone last compared the regular jams and classes with the groups and organizers' pages.
+  lastChecked: string;
+  // The group(s) where changes are posted first, by community slug, most useful first.
+  mainCommunities: string[];
+  guide: { title: string; text: string }[];
 };
 
 const PLACES: Place[] = [
@@ -33,11 +38,27 @@ const PLACES: Place[] = [
     radiusKm: 30,
     timeZone: "Europe/Berlin",
     teacherCities: ["Berlin"],
-    summaryText: `Contact Improvisation has been taught in Berlin since the late 1970s. Christine Vilardo and Jacalyn Carley offered public workshops in West Berlin before Tanzfabrik Berlin was founded in 1978, and the practice became one of the collective's founding disciplines. From 1986, annual summer intensives brought visiting American teachers to the city. Dieter Heitkamp, Kurt Koegel and Ka Rustler shared a household at Tanzfabrik in those years, when living together was as much a part of the form as dancing together.
-
-Today there are jams on several days of the week, spread across the city. In Kreuzberg, dancers meet at Studio2, a bright top-floor studio in the former Bethanien hospital, and at the Somatische Akademie, a school for somatic movement in an old factory by the canal. PHYNIXtanzt in the Südsternhöfe hosts a Friday class and jam, marameo in Mitte has jams on Thursdays and Sundays, and K77, a small studio in a former squat in Prenzlauer Berg, runs a beginners' series through the year.
-
-Further out, Lake Studios in Friedrichshagen is a research and residency center run by dance artists, and Eden Studios in Pankow offers five studios around a garden. Movement Artisans, led by Kira Kirsch and Antoine Ragot, connects Contact Improvisation with the Axis Syllabus in a modular program.`,
+    intro: "Berlin has regular jams and classes from Monday to Sunday, in studios across the city.",
+    lastChecked: "2026-12-29",
+    mainCommunities: ["ci-in-berlin-around", "contact-improvisation-in-berlin-germany"],
+    guide: [
+      {
+        title: "Your first time",
+        text: "Start with an evening that opens with a class. The Friday class and jam at PHYNIXtanzt and the Sunday evening at marameo are open to all levels, and the Queer CI Class & Jam at Tanzfabrik welcomes beginners. The Tuesday morning jam at K77 is silent and focused, and CI on Mat is for people with some practice.",
+      },
+      {
+        title: "What to expect",
+        text: "Most sessions are drop-in and cost between 5 and 20 euros, often on a sliding scale. Be on time: some sessions close the door when they start. Jams pause around holidays, and a single date can be skipped at short notice.",
+      },
+      {
+        title: "Where people dance",
+        text: "Much of it happens in Kreuzberg, at Studio2 in the former Bethanien hospital and at Tanzfabrik. PHYNIXtanzt is close by, near Südstern. K77 is in Prenzlauer Berg, marameo in Mitte, and Lake Studios further out in Friedrichshagen.",
+      },
+      {
+        title: "A little history",
+        text: "Christine Vilardo and Jacalyn Carley offered workshops in West Berlin in the late 1970s. Tanzfabrik Berlin was founded in 1978, with Contact Improvisation as one of its founding disciplines, and from 1986 its summer intensives brought American teachers to the city.",
+      },
+    ],
   },
 ];
 
@@ -63,6 +84,7 @@ export type PlacePageData = {
   week: WeekEntry[];
   regular: RegularSession[];
   events: EventListItem[];
+  mainCommunities: Community[];
   communities: Community[];
   venues: CountryVenue[];
   teachers: CountryTeacher[];
@@ -178,7 +200,8 @@ export async function getPlacePageData(slug: string): Promise<PlacePageData | nu
   const regular = buildRegularSessions(eventRows.filter(isRegular));
   const events = collapseRecurringSeries(eventRows.filter((e) => !isRegular(e)).map(mapEventRow));
 
-  const communities = communityRows.filter((c) => inside({ lat: c.latitude ?? null, lng: c.longitude ?? null }));
+  // Country-wide associations are pinned to some city, but they are not a group you can join there.
+  const communities = communityRows.filter((c) => c.city !== "Whole Country" && inside({ lat: c.latitude ?? null, lng: c.longitude ?? null }));
   const venues: CountryVenue[] = (venueResult.data ?? []).filter(inside).map((v) => ({
     id: v.id, name: v.name, slug: v.slug, city: v.city, description: v.description, imageUrl: v.image_url, lat: v.lat, lng: v.lng,
   }));
@@ -203,6 +226,9 @@ export async function getPlacePageData(slug: string): Promise<PlacePageData | nu
     ),
   ];
 
-  return { place, today, week, regular, events, communities, venues, teachers, mapMarkers };
+  const mainCommunities = place.mainCommunities.flatMap((slug) => communities.find((c) => c.slug === slug) ?? []);
+  const otherCommunities = communities.filter((c) => !mainCommunities.includes(c));
+
+  return { place, today, week, regular, events, mainCommunities, communities: otherCommunities, venues, teachers, mapMarkers };
 }
 
