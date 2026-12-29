@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Turnstile } from "@marsidev/react-turnstile";
+import { Turnstile } from "@/components/themed-turnstile";
 import { MessageCircle, Phone } from "lucide-react";
 import {
   getProtectedPhoneContacts,
@@ -62,7 +62,7 @@ export function RevealPhoneContacts({ entityType, entityId, className }: RevealP
 
   const baseLinkClass =
     className ??
-    "inline-flex items-center justify-between rounded-xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm font-medium text-slate-900 transition hover:border-(--color-pine) hover:text-(--color-pine)";
+    "inline-flex items-center justify-between rounded-xl border border-(--color-sand-strong) bg-card px-4 py-3 text-sm font-medium text-slate-900 transition hover:border-(--color-pine) hover:text-(--color-pine)";
 
   if (contacts) {
     return (
@@ -114,7 +114,7 @@ export function RevealPhoneContacts({ entityType, entityId, className }: RevealP
             siteKey={siteKey}
             onSuccess={handleSuccess}
             onError={handleWidgetError}
-            options={{ theme: "light" }}
+           
           />
         </div>
       )}

@@ -52,7 +52,7 @@ export function ProfileReviewActions({ profileId }: { profileId: string }) {
           type="button"
           disabled={pending}
           onClick={() => act(() => approveProfile(profileId))}
-          className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="rounded-full bg-solid-emerald px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
           Approve
         </button>
@@ -80,7 +80,7 @@ export function ProfileReviewActions({ profileId }: { profileId: string }) {
             value={nudgeMessage}
             onChange={(e) => setNudgeMessage(e.target.value)}
             placeholder="What should they add? (e.g. a bio and a link) — emails them, leaves this profile pending"
-            className="w-full rounded-2xl border border-(--color-sand-strong) bg-white px-3 py-2 text-sm outline-none focus:border-(--color-pine)"
+            className="w-full rounded-2xl border border-(--color-sand-strong) bg-card px-3 py-2 text-sm outline-none focus:border-(--color-pine)"
             rows={2}
           />
           <button
@@ -100,14 +100,14 @@ export function ProfileReviewActions({ profileId }: { profileId: string }) {
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Reason shown to the submitter (optional) — rejecting deletes this profile"
-            className="w-full rounded-2xl border border-(--color-sand-strong) bg-white px-3 py-2 text-sm outline-none focus:border-(--color-pine)"
+            className="w-full rounded-2xl border border-(--color-sand-strong) bg-card px-3 py-2 text-sm outline-none focus:border-(--color-pine)"
             rows={2}
           />
           <button
             type="button"
             disabled={pending}
             onClick={() => act(() => rejectProfile(profileId, reason))}
-            className="rounded-full bg-rose-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="rounded-full bg-solid-rose px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
           >
             Confirm reject &amp; delete
           </button>

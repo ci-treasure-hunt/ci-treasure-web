@@ -36,7 +36,7 @@ export default async function NewsletterPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-card p-6 shadow-sm">
           <NewsletterForm />
           <p className="mt-4 text-xs text-slate-400">
             You will get one email to confirm, then the newsletter. Sent with EmailOctopus, spam check by

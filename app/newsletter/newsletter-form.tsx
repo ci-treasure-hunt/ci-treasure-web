@@ -1,6 +1,6 @@
 "use client";
 
-import { Turnstile } from "@marsidev/react-turnstile";
+import { Turnstile } from "@/components/themed-turnstile";
 import { useState, useTransition } from "react";
 
 import { subscribeFromForm, type NewsletterFormResult } from "./actions";
@@ -59,11 +59,11 @@ export function NewsletterForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className="w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine)"
+          className="w-full rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine)"
         />
       </label>
       {siteKey ? (
-        <Turnstile key={widgetKey} siteKey={siteKey} onSuccess={setToken} onExpire={() => setToken(null)} options={{ theme: "light" }} />
+        <Turnstile key={widgetKey} siteKey={siteKey} onSuccess={setToken} onExpire={() => setToken(null)} />
       ) : null}
       <button
         type="submit"

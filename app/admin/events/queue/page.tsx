@@ -50,7 +50,7 @@ const time = (iso: string) =>
     timeZone: "Europe/Berlin",
   });
 
-const cardClass = "rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]";
+const cardClass = "rounded-[1.75rem] border border-card-edge bg-card/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]";
 
 export default async function AdminPublishQueuePage() {
   await requireAdminUser();
@@ -172,7 +172,7 @@ export default async function AdminPublishQueuePage() {
   );
 }
 
-const smallButton = "rounded-full border border-(--color-sand-strong) bg-white px-3 py-2 text-xs font-semibold";
+const smallButton = "rounded-full border border-(--color-sand-strong) bg-card px-3 py-2 text-xs font-semibold";
 
 function EditLink({ id }: { id: string }) {
   return (

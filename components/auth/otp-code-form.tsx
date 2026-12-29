@@ -67,7 +67,7 @@ export function OtpCodeForm({ email, next }: { email: string; next: string }) {
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder="123456"
-          className="w-40 rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-base tracking-[0.3em] text-slate-950 outline-none ring-0 transition focus:border-(--color-pine)"
+          className="w-40 rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-base tracking-[0.3em] text-slate-950 outline-none ring-0 transition focus:border-(--color-pine)"
         />
         <button
           type="submit"

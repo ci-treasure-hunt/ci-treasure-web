@@ -9,7 +9,7 @@ import { listSeries } from "@/lib/series";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 
-const cardClass = "rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]";
+const cardClass = "rounded-[1.75rem] border border-card-edge bg-card/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]";
 
 type EventHit = { id: string; short_id: string; title: string; city: string | null; country: string | null; start_date: string; status: string };
 
@@ -81,7 +81,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
             defaultValue={query}
             placeholder="Find an event, person, community or venue"
             aria-label="Search everything"
-            className="min-w-0 flex-1 rounded-full border border-(--color-sand-strong) bg-white px-4 py-3 text-sm"
+            className="min-w-0 flex-1 rounded-full border border-(--color-sand-strong) bg-card px-4 py-3 text-sm"
           />
           <button type="submit" className="shrink-0 rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)">
             Search

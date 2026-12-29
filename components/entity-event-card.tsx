@@ -23,7 +23,7 @@ export function EntityEventCard({ event }: { event: EventListItem }) {
   return (
     <Link
       href={getEventHref(event)}
-      className="group flex flex-col justify-between gap-4 rounded-2xl border border-(--color-sand-strong) bg-white p-5 transition hover:border-violet-300 hover:shadow-md sm:flex-row sm:items-center"
+      className="group flex flex-col justify-between gap-4 rounded-2xl border border-(--color-sand-strong) bg-card p-5 transition hover:border-violet-300 hover:shadow-md sm:flex-row sm:items-center"
     >
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">

@@ -35,7 +35,7 @@ export default async function DonePage({
 
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-10 text-slate-900 sm:px-8 lg:px-10">
-      <div className="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-card p-6 shadow-sm">
         <h1 className="font-serif text-3xl tracking-tight text-slate-950">{content.title}</h1>
         <p className="mt-3 text-base text-slate-700">{content.body}</p>
         {newsletter === "pending" ? (

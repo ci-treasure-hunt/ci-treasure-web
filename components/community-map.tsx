@@ -11,6 +11,7 @@ import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 
 import { type Community } from "@/lib/communities";
 import { communityTypeLabel } from "@/lib/admin-communities";
+import { addBaseTiles } from "@/lib/map-tiles";
 import { escapeHtml } from "@/lib/utils";
 
 // Standard fix for Leaflet default icon markers in Next.js/Webpack environment
@@ -77,10 +78,7 @@ export default function CommunityMap({ communities, highlightedCommunityId, onMa
       }).setView([48, 12], isMobile ? 2 : 4);
 
       // CartoDB Positron - Light Grayscale/Silver tiles
-      L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${process.env.NEXT_PUBLIC_CARTO_API_KEY}`, {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      }).addTo(map);
+      addBaseTiles(L, map, "voyager");
 
       // Initialize cluster group
       const clusterGroup = L.markerClusterGroup({
@@ -285,7 +283,7 @@ export default function CommunityMap({ communities, highlightedCommunityId, onMa
       {showReset && (
         <button
           onClick={handleResetView}
-          className="absolute top-3 right-3 z-1001 flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-md backdrop-blur-sm transition hover:bg-white hover:text-violet-700"
+          className="absolute top-3 right-3 z-1001 flex items-center gap-1.5 rounded-full bg-card/95 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-md backdrop-blur-sm transition hover:bg-card hover:text-violet-700"
         >
           <Globe className="size-3.5" />
           Reset view

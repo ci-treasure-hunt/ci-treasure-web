@@ -19,7 +19,7 @@ export function EntityImage({ src, alt, credit }: EntityImageProps) {
         <img src={toCdnUrl(src)} alt={alt} className="h-auto max-h-128 w-full object-cover" />
       </div>
       {credit ? (
-        <p className="mt-2 inline-block rounded-full bg-white/80 px-2.5 py-0.5 text-xs text-slate-700 backdrop-blur-sm">
+        <p className="mt-2 inline-block rounded-full bg-card/80 px-2.5 py-0.5 text-xs text-slate-700 backdrop-blur-sm">
           {credit}
         </p>
       ) : null}

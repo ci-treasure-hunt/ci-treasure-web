@@ -103,7 +103,7 @@ function FormatCard(props: { href: string; name: string; accent: string; length?
   return (
     <Link
       href={props.href}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-(--color-sand-strong) bg-white transition hover:shadow-lg"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-(--color-sand-strong) bg-card transition hover:shadow-lg"
     >
       <div className={`flex min-h-24 items-end px-5 py-4 ${props.accent}`}>
         <h3 className="font-serif text-2xl text-white">{props.name}</h3>

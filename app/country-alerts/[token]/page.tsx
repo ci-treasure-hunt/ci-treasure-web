@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-const primary = "w-full rounded-full bg-(--color-pine) px-5 py-3 text-sm font-semibold text-white hover:opacity-90 sm:w-auto";
+const primary = "w-full rounded-full bg-(--color-pine-solid) px-5 py-3 text-sm font-semibold text-white hover:opacity-90 sm:w-auto";
 const secondary =
   "w-full rounded-full border border-(--color-sand-strong) px-5 py-3 text-sm font-medium text-slate-700 hover:border-(--color-pine) sm:w-auto";
 
@@ -25,7 +25,7 @@ export default async function CountryAlertPage({ params }: { params: Promise<{ t
 
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-10 text-slate-900 sm:px-8 lg:px-10">
-      <div className="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-card p-6 shadow-sm">
         {!alert ? (
           <>
             <h1 className="font-serif text-3xl tracking-tight text-slate-950">This link no longer works</h1>

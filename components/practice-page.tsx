@@ -53,7 +53,7 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-10 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-7xl">
-        <header className="mb-8 overflow-hidden rounded-[2rem] border border-white/80 shadow-[0_25px_90px_rgba(105,73,22,0.12)]">
+        <header className="mb-8 overflow-hidden rounded-[2rem] border border-card-edge shadow-[0_25px_90px_rgba(105,73,22,0.12)]">
           <div className={`flex min-h-52 flex-col justify-end px-6 py-8 sm:px-8 ${accent}`}>
             <div className="max-w-3xl space-y-3">
               <h1 className="font-serif text-4xl leading-tight tracking-tight text-white sm:text-5xl">{title}</h1>
@@ -61,7 +61,7 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
             </div>
           </div>
           {events.length > 0 && (
-            <div className="flex gap-8 bg-white px-6 py-4 text-sm font-medium text-slate-700 sm:px-8">
+            <div className="flex gap-8 bg-card px-6 py-4 text-sm font-medium text-slate-700 sm:px-8">
               <span className="flex items-center gap-2">
                 <CalendarDays className="size-4 text-(--color-pine)" />
                 {events.length} upcoming {events.length === 1 ? "event" : "events"}
@@ -104,7 +104,7 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
           <section className="mb-12">
             <h2 className="mb-2 font-serif text-2xl text-slate-950">Teachers</h2>
             <p className="mb-4 text-sm text-slate-600">{teachersNote}</p>
-            <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-white">
+            <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-card">
               <ExpandableList
                 itemLabel="teachers"
                 initialCount={12}
@@ -121,7 +121,7 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
             <h2 className="mb-4 font-serif text-2xl text-slate-950">Learn more</h2>
             <ul className="grid gap-4 md:grid-cols-3">
               {resources.map((r) => (
-                <li key={r.href} className="rounded-xl border border-(--color-sand-strong) bg-white p-5">
+                <li key={r.href} className="rounded-xl border border-(--color-sand-strong) bg-card p-5">
                   <a
                     href={r.href}
                     target="_blank"

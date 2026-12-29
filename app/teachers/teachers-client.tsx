@@ -164,7 +164,7 @@ export function TeachersClient({ people, countries }: Props) {
   return (
     <>
       {/* One scrolling row on phones: a dozen chips would push the list off the first screen. */}
-      <div className="mb-4 flex items-center gap-2 overflow-x-auto rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-wrap">
+      <div className="mb-4 flex items-center gap-2 overflow-x-auto rounded-xl border border-slate-200 bg-card p-3 shadow-sm sm:flex-wrap">
         <button
           onClick={() => setParam("discipline", "all")}
           aria-pressed={showAllDisciplines}
@@ -190,7 +190,7 @@ export function TeachersClient({ people, countries }: Props) {
         ))}
       </div>
 
-      <div className="mb-8 flex flex-col gap-4 rounded-xl border border-(--color-sand-strong) bg-white p-4 shadow-sm md:p-5">
+      <div className="mb-8 flex flex-col gap-4 rounded-xl border border-(--color-sand-strong) bg-card p-4 shadow-sm md:p-5">
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <Search className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-slate-400" />
@@ -199,7 +199,7 @@ export function TeachersClient({ people, countries }: Props) {
               placeholder="Search by name, city, or country..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-3 pr-4 pl-11 text-sm outline-none transition focus:border-violet-400 focus:bg-white focus:ring-2 focus:ring-violet-100"
+              className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-3 pr-4 pl-11 text-sm outline-none transition focus:border-violet-400 focus:bg-card focus:ring-2 focus:ring-violet-100"
             />
             {searchQuery && (
               <button
@@ -224,7 +224,7 @@ export function TeachersClient({ people, countries }: Props) {
               <Filter className="size-4" />
               Filters
               {activeFilterCount > 0 && !filtersOpen && (
-                <span className="rounded-full bg-violet-600 px-1.5 py-0.5 text-[10px] leading-none font-bold text-white">
+                <span className="rounded-full bg-solid-violet px-1.5 py-0.5 text-[10px] leading-none font-bold text-white">
                   {activeFilterCount}
                 </span>
               )}
@@ -242,7 +242,7 @@ export function TeachersClient({ people, countries }: Props) {
               aria-label="Filter by country"
               value={selectedCountry}
               onChange={(e) => setSelectedCountry(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-52"
+              className="w-full rounded-xl border border-slate-200 bg-card px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-52"
             >
               <option value="">All countries</option>
               {groupedCountryOptions.map((group) => (
@@ -267,7 +267,7 @@ export function TeachersClient({ people, countries }: Props) {
               aria-label="Filter by role"
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-44"
+              className="w-full rounded-xl border border-slate-200 bg-card px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-44"
             >
               <option value="">All roles</option>
               <option value="teacher">Teachers ({roleCounts.teacher})</option>
@@ -299,7 +299,7 @@ export function TeachersClient({ people, countries }: Props) {
               Claimed profiles, verified by their owner, are shown first.
             </p>
           )}
-          <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-white">
+          <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-card">
             {visiblePeople.map((person, index) => (
               <Fragment key={person.slug}>
                 {index === claimedInVisible && claimedInVisible > 0 && (
@@ -337,7 +337,7 @@ export function TeachersClient({ people, countries }: Props) {
             <div className="mt-4 flex justify-center">
               <button
                 onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-                className="rounded-full border border-(--color-sand-strong) bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-(--color-pine) hover:text-(--color-pine)"
+                className="rounded-full border border-(--color-sand-strong) bg-card px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-(--color-pine) hover:text-(--color-pine)"
               >
                 Load more ({filtered.length - visibleCount} remaining)
               </button>
@@ -345,7 +345,7 @@ export function TeachersClient({ people, countries }: Props) {
           )}
         </>
       ) : (
-        <div className="rounded-xl border border-(--color-sand-strong) bg-white p-10 text-center">
+        <div className="rounded-xl border border-(--color-sand-strong) bg-card p-10 text-center">
           <p className="text-slate-600">No one matches those filters.</p>
           <button onClick={resetFilters} className="mt-3 text-sm text-(--color-pine) underline">
             Clear filters

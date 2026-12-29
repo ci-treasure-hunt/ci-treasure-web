@@ -44,7 +44,7 @@ export function AvailabilitySelect({
         value={value}
         disabled={saving}
         onChange={(e) => change(e.target.value)}
-        className="rounded-xl border border-(--color-sand-strong) bg-white px-3 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-(--color-pine) disabled:opacity-60"
+        className="rounded-xl border border-(--color-sand-strong) bg-card px-3 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-(--color-pine) disabled:opacity-60"
       >
         {AVAILABILITY_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>

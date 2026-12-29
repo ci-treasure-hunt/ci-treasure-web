@@ -7,6 +7,7 @@ import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 
 import type { CountryMapMarker } from "@/lib/country-pages";
+import { addBaseTiles } from "@/lib/map-tiles";
 import { escapeHtml } from "@/lib/utils";
 
 const TYPE_COLOR: Record<CountryMapMarker["type"], string> = {
@@ -67,10 +68,7 @@ export default function CombinedMap({ markers, letPageScroll = false }: Combined
         minZoom: letPageScroll && isMobile ? 1 : 2,
       }).setView([48, 12], isMobile ? 2 : 4);
 
-      L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${process.env.NEXT_PUBLIC_CARTO_API_KEY}`, {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      }).addTo(map);
+      addBaseTiles(L, map, "voyager");
 
       // One shared cluster group across all three types — cluster bubbles show a type-agnostic
       // count. Breaking clusters down by type inside the bubble is a nice-to-have, not v1.
@@ -139,7 +137,7 @@ export default function CombinedMap({ markers, letPageScroll = false }: Combined
 
       const popupContent = `
         <div class="p-2 space-y-1.5 font-sans text-slate-900 max-w-64 min-w-56">
-          <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase" style="background:${color}22;color:${color}">
+          <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase map-popup-tag" style="--tag-color:${color}">
             ${escapeHtml(TYPE_LABEL[marker.type])}
           </span>
           <h4 class="font-serif text-base font-bold leading-tight text-slate-950">${escapeHtml(marker.title)}</h4>

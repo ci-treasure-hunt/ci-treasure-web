@@ -72,7 +72,7 @@ export default async function AdminLayout({
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 sm:gap-6">
         {/* On a phone the header is one row that scrolls sideways: it sits above every page, and the
             start page ("To do") already lists what waits. */}
-        <header className="flex flex-col gap-4 rounded-3xl border border-white/80 bg-white/85 p-2 shadow-[0_18px_55px_rgba(106,75,25,0.08)] sm:rounded-[1.75rem] sm:p-5">
+        <header className="flex flex-col gap-4 rounded-3xl border border-card-edge bg-card/85 p-2 shadow-[0_18px_55px_rgba(106,75,25,0.08)] sm:rounded-[1.75rem] sm:p-5">
           <div className={`items-center justify-between gap-4 ${adminUser ? "hidden sm:flex" : "flex p-2 sm:p-0"}`}>
             <Link href="/admin" className="block">
               <span className="block text-sm font-semibold uppercase tracking-[0.28em] text-(--color-pine)">Admin</span>

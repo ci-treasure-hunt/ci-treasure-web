@@ -50,7 +50,7 @@ export function InstallToHomeScreen() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex w-full items-center justify-center gap-2 bg-(--color-pine) px-4 py-2 text-sm font-semibold text-white sm:hidden"
+        className="flex w-full items-center justify-center gap-2 bg-(--color-pine-solid) px-4 py-2 text-sm font-semibold text-white sm:hidden"
       >
         <Smartphone className="size-4" />
         Add to Home Screen

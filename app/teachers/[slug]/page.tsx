@@ -229,7 +229,7 @@ export default async function TeacherPage({ params }: TeacherPageProps) {
           <BackButton />
           <ClaimCta teacher={teacher} />
         </div>
-        <section className="overflow-hidden rounded-[2rem] border border-white/80 bg-white shadow-[0_25px_90px_rgba(105,73,22,0.12)]">
+        <section className="overflow-hidden rounded-[2rem] border border-card-edge bg-card shadow-[0_25px_90px_rgba(105,73,22,0.12)]">
           <div className={`flex min-h-52 flex-col justify-end border-b border-(--color-sand-strong) ${GENERIC_ACCENT_GRADIENT} px-6 py-8 sm:px-8`}>
             <div className="max-w-3xl space-y-3">
               {/* Same grammar as the event header (2026-07-25): frosted practice pills first
@@ -358,7 +358,7 @@ export default async function TeacherPage({ params }: TeacherPageProps) {
 
               {ring.items.length > 0 && (
                 <RingSection heading={ringHeading}>
-                  <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-white">
+                  <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-card">
                     {ring.items.map((t) => (
                       <CompactTeacherRow key={t.slug} teacher={{ ...t, bio: null }} />
                     ))}
@@ -439,13 +439,13 @@ function ClaimCta({ teacher }: { teacher: { id: string; user_id: string | null; 
     <div className="ml-auto flex flex-wrap justify-end gap-2">
       <Link
         href={`/dashboard/claim?profile=${teacher.id}`}
-        className="rounded-full bg-(--color-pine) px-4 py-1.5 text-sm font-semibold text-white transition hover:opacity-90"
+        className="rounded-full bg-(--color-pine-solid) px-4 py-1.5 text-sm font-semibold text-white transition hover:opacity-90"
       >
         This is me
       </Link>
       <Link
         href="/dashboard/new-profile"
-        className="rounded-full border border-(--color-sand-strong) bg-white px-4 py-1.5 text-sm font-medium text-slate-700 transition hover:border-(--color-pine) hover:text-(--color-pine)"
+        className="rounded-full border border-(--color-sand-strong) bg-card px-4 py-1.5 text-sm font-medium text-slate-700 transition hover:border-(--color-pine) hover:text-(--color-pine)"
       >
         Create your own profile
       </Link>
@@ -458,7 +458,7 @@ function ClaimCta({ teacher }: { teacher: { id: string; user_id: string | null; 
 // from the frosted practice pills above it. Same sizing as PracticeBadge so all header pills match.
 function RoleBadge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center rounded-full border border-white/80 bg-white/75 px-3 py-1 text-xs font-bold uppercase tracking-wider text-(--color-pine)">
+    <span className="inline-flex items-center rounded-full border border-card-edge bg-card/75 px-3 py-1 text-xs font-bold uppercase tracking-wider text-(--color-pine)">
       {children}
     </span>
   );

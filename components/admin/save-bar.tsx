@@ -18,7 +18,7 @@ export function SaveBar({
   back: { href: string; label: string };
 }) {
   return (
-    <section className="sticky bottom-3 z-20 rounded-[1.75rem] border border-(--color-sand-strong) bg-white/95 p-4 shadow-[0_18px_55px_rgba(106,75,25,0.18)] backdrop-blur-sm">
+    <section className="sticky bottom-3 z-20 rounded-[1.75rem] border border-(--color-sand-strong) bg-card/95 p-4 shadow-[0_18px_55px_rgba(106,75,25,0.18)] backdrop-blur-sm">
       <div aria-live="polite">
         {error && !isSaving ? <p className="mb-2 text-sm text-rose-700">{error}</p> : null}
         {success && !isSaving ? <p className="mb-2 text-sm text-emerald-700">{success}</p> : null}

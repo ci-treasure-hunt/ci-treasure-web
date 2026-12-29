@@ -28,7 +28,7 @@ import {
 } from "@/lib/organizer-events";
 
 const inputClassName =
-  "w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm text-slate-950 outline-none ring-0 transition focus:border-(--color-pine)";
+  "w-full rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-sm text-slate-950 outline-none ring-0 transition focus:border-(--color-pine)";
 
 // No default currency: EUR was the default here until 2026-08-18, and because
 // CurrencyPicker renders a filled "Euro (EUR)" chip the instant a value is set (not a blank
@@ -188,7 +188,7 @@ export function OrganizerEventForm({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+      <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">General</h3>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <Field label="Title *">
@@ -311,7 +311,7 @@ export function OrganizerEventForm({
         </div>
       </section>
 
-      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+      <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Practice *</h3>
         <p className="mt-1 text-sm text-slate-600">
           Select the practices taught at this event, up to {MAX_PUBLIC_PRACTICES}. Contact
@@ -342,7 +342,7 @@ export function OrganizerEventForm({
 
       {/* I-184: a closed list, no free text. Kept out of Field (a <label>) on purpose: nested
           label-wrapped controls misbehave in WebKit (the 2026-10-07 picker bug). */}
-      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+      <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Features</h3>
         <p className="mt-1 text-sm text-slate-600">Check only what is part of the program.</p>
         <div className="mt-4 space-y-5">
@@ -380,7 +380,7 @@ export function OrganizerEventForm({
         </div>
       </section>
 
-      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+      <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Location</h3>
         {/* I-191: country first, with "Online" as its first entry. An online program has no place,
             so city and venue hide. Hybrid is set by admins only and survives a country change. */}
@@ -457,7 +457,7 @@ export function OrganizerEventForm({
         ) : null}
       </section>
 
-      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+      <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Details</h3>
         <div className="mt-4 space-y-4">
           <Field label="Description (Markdown supported)">
@@ -526,7 +526,7 @@ export function OrganizerEventForm({
         </div>
       </section>
 
-      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+      <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Places</h3>
         <select
           aria-label="Places"
@@ -545,7 +545,7 @@ export function OrganizerEventForm({
         </p>
       </section>
 
-              <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+              <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Cancellation</h3>
           <label className="mt-4 flex items-center gap-3 text-sm font-medium text-slate-700">
             <input
@@ -625,7 +625,7 @@ export function OrganizerEventForm({
         )}
       />
 
-      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+      <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         <h3 className="font-serif text-2xl text-slate-950">Phone & WhatsApp contact</h3>
         <p className="mt-1 text-sm text-slate-600">
           {PHONE_CONTACTS_HINT} A WhatsApp or phone link added under Links is moved here when you save.
@@ -642,7 +642,7 @@ export function OrganizerEventForm({
 
       {extraSections}
 
-      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+      <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         {error ? <p className="text-sm text-rose-700">{error}</p> : null}
         {success ? <p className="text-sm text-emerald-700">{success}</p> : null}
         {warning ? <p className="text-sm text-amber-700">{warning}</p> : null}
@@ -729,7 +729,7 @@ function ArraySection<T>({
   footer?: React.ReactNode;
 }) {
   return (
-    <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+    <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="font-serif text-2xl text-slate-950">{title}</h3>

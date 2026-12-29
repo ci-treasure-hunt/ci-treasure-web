@@ -18,7 +18,7 @@ export function EventCard({ event, compact = false }: { event: EventListItem; co
     return (
       <Link
         href={getEventHref(event)}
-        className="group block overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:shadow-md"
+        className="group block overflow-hidden rounded-lg border border-slate-200 bg-card shadow-sm transition hover:shadow-md"
       >
         <article className="flex items-start gap-3 p-3">
           <div className={`h-12 w-12 shrink-0 rounded-md border border-(--color-sand-strong) overflow-hidden ${!renderImage ? mapAccent(event.type) : ""}`}>
@@ -52,7 +52,7 @@ export function EventCard({ event, compact = false }: { event: EventListItem; co
   return (
     <Link
       href={getEventHref(event)}
-      className="group block overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:shadow-md"
+      className="group block overflow-hidden rounded-lg border border-slate-200 bg-card shadow-sm transition hover:shadow-md"
     >
       <article>
         {renderImage ? (

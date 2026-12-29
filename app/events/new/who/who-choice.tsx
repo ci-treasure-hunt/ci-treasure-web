@@ -57,7 +57,7 @@ export function WhoChoice({ eventId, ticket }: { eventId: string; ticket: string
           <button
             type="button"
             onClick={claim}
-            className="rounded-full bg-(--color-pine) px-6 py-3 text-sm font-semibold text-white"
+            className="rounded-full bg-(--color-pine-solid) px-6 py-3 text-sm font-semibold text-white"
           >
             Sign in and add details
           </button>
@@ -77,7 +77,7 @@ export function WhoChoice({ eventId, ticket }: { eventId: string; ticket: string
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               maxLength={200}
-              className="w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm text-slate-950 outline-none transition focus:border-(--color-pine)"
+              className="w-full rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-sm text-slate-950 outline-none transition focus:border-(--color-pine)"
             />
             <span className="block text-xs text-slate-500">
               We&apos;ll only use it to ask you about this event and to tell you when it&apos;s live. Never shown.
@@ -102,7 +102,7 @@ export function WhoChoice({ eventId, ticket }: { eventId: string; ticket: string
             type="button"
             onClick={share}
             disabled={isSubmitting}
-            className="rounded-full bg-(--color-pine) px-6 py-3 text-sm font-semibold text-white disabled:opacity-60"
+            className="rounded-full bg-(--color-pine-solid) px-6 py-3 text-sm font-semibold text-white disabled:opacity-60"
           >
             {isSubmitting ? "Saving..." : "Done"}
           </button>

@@ -26,7 +26,7 @@ export function ClaimConfirm({ profile }: { profile: ClaimableProfile }) {
 
   return (
     <div>
-      <div className="rounded-2xl border border-(--color-sand-strong) bg-white px-5 py-4">
+      <div className="rounded-2xl border border-(--color-sand-strong) bg-card px-5 py-4">
         <p className="font-semibold text-slate-950">{profile.name}</p>
         {profile.roles ? <p className="text-xs uppercase tracking-wide text-(--color-pine)">{profile.roles}</p> : null}
         {profile.bioSnippet ? <p className="mt-1 text-sm text-slate-600">{profile.bioSnippet}…</p> : null}

@@ -6,6 +6,7 @@ import "leaflet/dist/leaflet.css";
 
 import type { CountryIndexEntry } from "@/lib/country-index";
 import { countryCounts, listingTotal } from "@/lib/country-counts";
+import { addBaseTiles } from "@/lib/map-tiles";
 import { escapeHtml } from "@/lib/utils";
 
 // One dot per country, sized by how much is listed there. Purple: has a country page; gray: listings
@@ -24,10 +25,7 @@ export default function CountriesMapInner({ countries }: { countries: CountryInd
       zoomSnap: 0.5,
     }).setView([22, 12], small ? 0.5 : 2);
 
-    L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png?key=${process.env.NEXT_PUBLIC_CARTO_API_KEY}`, {
-      maxZoom: 7,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    }).addTo(map);
+    addBaseTiles(L, map, "voyager_nolabels", 7);
 
     // Big dots first, so a small neighbor stays on top and clickable.
     for (const c of [...countries].sort((a, b) => listingTotal(b) - listingTotal(a))) {

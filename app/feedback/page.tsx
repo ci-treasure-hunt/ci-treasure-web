@@ -41,7 +41,7 @@ export default function FeedbackPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-card p-2 shadow-sm">
           <iframe
             data-tally-src="https://tally.so/embed/yPzK4B?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
             loading="lazy"

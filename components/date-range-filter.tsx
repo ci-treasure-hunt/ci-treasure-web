@@ -52,7 +52,7 @@ export function DateRangeFilter({ from, to, fits, today, onChange }: {
       <div
         role="group"
         aria-label="Filter by dates"
-        className="flex w-full items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs transition focus-within:border-violet-400 focus-within:ring-2 focus-within:ring-violet-100 sm:w-auto"
+        className="flex w-full items-center gap-2 rounded-xl border border-slate-200 bg-card px-3 py-2 text-xs transition focus-within:border-violet-400 focus-within:ring-2 focus-within:ring-violet-100 sm:w-auto"
       >
         <DateField label="Dates from" ariaLabel="From date" value={from} min={today} onCommit={(v) => onChange({ from: v })} />
         <DateField label="to" ariaLabel="To date" value={to} min={from || today} onCommit={(v) => onChange({ to: v })} />

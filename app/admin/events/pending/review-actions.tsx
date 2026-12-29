@@ -43,7 +43,7 @@ export function EventReviewActions({
           type="button"
           disabled={pending}
           onClick={() => act(() => (series ? approveSeries(series.id) : approveEvent(eventId)))}
-          className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="rounded-full bg-solid-emerald px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
           Approve{allLabel}
         </button>
@@ -86,14 +86,14 @@ export function EventReviewActions({
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Reason shown to the organizer (optional)"
-            className="w-full rounded-2xl border border-(--color-sand-strong) bg-white px-3 py-2 text-sm outline-none focus:border-(--color-pine)"
+            className="w-full rounded-2xl border border-(--color-sand-strong) bg-card px-3 py-2 text-sm outline-none focus:border-(--color-pine)"
             rows={2}
           />
           <button
             type="button"
             disabled={pending}
             onClick={() => act(() => (series ? rejectSeries(series.id, reason) : rejectEvent(eventId, reason)))}
-            className="rounded-full bg-rose-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="rounded-full bg-solid-rose px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
           >
             Confirm reject
           </button>

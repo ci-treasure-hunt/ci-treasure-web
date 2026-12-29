@@ -130,7 +130,7 @@ export default async function CountryGuidesPage() {
           </div>
           <a
             href="mailto:hello@citreasurehunt.com"
-            className="inline-block shrink-0 self-start rounded-lg bg-(--color-pine) px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 lg:self-auto"
+            className="inline-block shrink-0 self-start rounded-lg bg-(--color-pine-solid) px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 lg:self-auto"
           >
             Get in touch →
           </a>

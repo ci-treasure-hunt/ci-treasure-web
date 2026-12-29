@@ -89,7 +89,7 @@ export default async function AdminVenuesPage({
   const listedCount = found.filter((v) => v.show_in_list).length;
 
   return (
-    <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+    <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.28em] text-(--color-pine)">Venues</p>
@@ -120,7 +120,7 @@ export default async function AdminVenuesPage({
           name="q"
           defaultValue={query}
           placeholder="Search name or city..."
-          className="rounded-full border border-(--color-sand-strong) bg-white px-4 py-1.5 text-sm"
+          className="rounded-full border border-(--color-sand-strong) bg-card px-4 py-1.5 text-sm"
         />
         <label className="flex items-center gap-1.5 text-sm text-slate-800">
           <input type="checkbox" name="new" value="1" defaultChecked={showNew} />
@@ -161,7 +161,7 @@ export default async function AdminVenuesPage({
                     <select
                       name="level"
                       defaultValue={venueLevel(venue.visibility, venue.show_in_list)}
-                      className="rounded-full border border-(--color-sand-strong) bg-white px-2 py-1 text-xs font-semibold"
+                      className="rounded-full border border-(--color-sand-strong) bg-card px-2 py-1 text-xs font-semibold"
                     >
                       {VENUE_LEVELS.map((level) => (
                         <option key={level.value} value={level.value}>

@@ -177,7 +177,7 @@ export default async function VenuePage({ params }: VenuePageProps) {
           <BackButton />
         </div>
 
-        <section className="overflow-hidden rounded-[2rem] border border-white/80 bg-white shadow-[0_25px_90px_rgba(105,73,22,0.12)]">
+        <section className="overflow-hidden rounded-[2rem] border border-card-edge bg-card shadow-[0_25px_90px_rgba(105,73,22,0.12)]">
           <div className={`flex min-h-52 flex-col justify-end border-b border-(--color-sand-strong) ${GENERIC_ACCENT_GRADIENT} px-6 py-8 sm:px-8`}>
             <div className="max-w-3xl space-y-3">
               <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-white/90">
@@ -222,7 +222,7 @@ export default async function VenuePage({ params }: VenuePageProps) {
               {associations.people.length > 0 && (
                 <section className="space-y-3">
                   <h2 className="font-serif text-2xl text-slate-950">People</h2>
-                  <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-white">
+                  <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-card">
                     {associations.people.map((p) => (
                       <CompactTeacherRow key={p.slug} teacher={p} />
                     ))}
@@ -293,7 +293,7 @@ export default async function VenuePage({ params }: VenuePageProps) {
                   <p className="text-sm text-slate-600">
                     {otherCityCommunities.length > 1 ? "Local communities" : "The local community"} to ask about regular jams and classes.
                   </p>
-                  <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-white">
+                  <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-card">
                     {otherCityCommunities.map((c) => (
                       <CompactCommunityRingRow key={c.slug} community={{ ...c, city: null }} />
                     ))}

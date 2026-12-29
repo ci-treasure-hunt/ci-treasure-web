@@ -108,7 +108,7 @@ export function EventForm({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-3xl border border-slate-200 bg-card p-6 shadow-sm">
         <div className="flex flex-col gap-2">
           <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">
             {mode === "create" ? "New event" : "Edit event"}
@@ -366,7 +366,7 @@ export function EventForm({
             <select
               value={form.availability}
               onChange={(event) => setForm({ ...form, availability: event.target.value as AdminEventFormData["availability"] })}
-              className="rounded-xl border border-(--color-sand-strong) bg-white px-3 py-1.5 text-sm text-slate-900"
+              className="rounded-xl border border-(--color-sand-strong) bg-card px-3 py-1.5 text-sm text-slate-900"
             >
               {AVAILABILITY_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -513,7 +513,7 @@ export function EventForm({
         )}
       />
 
-      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+      <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         <h3 className="font-serif text-2xl text-slate-950">Phone & WhatsApp contact</h3>
         <p className="mt-1 text-sm text-slate-600">
           Gated behind Turnstile on the event page (entity_phone_contacts). Only numbers the organizer
@@ -600,7 +600,7 @@ function JsonListSection<T>({
   footer?: React.ReactNode;
 }) {
   return (
-    <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+    <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="font-serif text-2xl text-slate-950">{title}</h3>

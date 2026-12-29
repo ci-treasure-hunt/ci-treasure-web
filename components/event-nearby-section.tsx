@@ -23,7 +23,7 @@ export function EventNearbySection({
   const teachers = event.teachers.filter((t) => t.slug);
   const teacherHeading = teachers.length === 1 ? `Upcoming with ${teachers[0].name}` : "Upcoming with these teachers";
   return (
-    <section id="nearby" className="scroll-mt-6 space-y-8 rounded-[2rem] border border-(--color-sand-strong) bg-white/70 p-6 sm:p-8">
+    <section id="nearby" className="scroll-mt-6 space-y-8 rounded-[2rem] border border-(--color-sand-strong) bg-card/70 p-6 sm:p-8">
       {sameTeachers.length > 0 && <UpcomingOnly heading={teacherHeading} events={sameTeachers} />}
       {events.length > 0 && (
         <UpcomingOnly heading={eventsHeading} events={events} />
@@ -31,7 +31,7 @@ export function EventNearbySection({
       {communities.length > 0 && (
         <div className="space-y-4">
           <h2 className="font-serif text-2xl text-slate-950">Contact Improvisation in {event.city}</h2>
-          <div className="divide-y divide-(--color-sand-strong) rounded-2xl border border-(--color-sand-strong) bg-white">
+          <div className="divide-y divide-(--color-sand-strong) rounded-2xl border border-(--color-sand-strong) bg-card">
             {communities.map((c) => (
               <CompactCommunityRingRow key={c.slug} community={c} />
             ))}

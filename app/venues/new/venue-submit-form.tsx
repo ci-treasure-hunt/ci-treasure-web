@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Turnstile } from "@marsidev/react-turnstile";
+import { Turnstile } from "@/components/themed-turnstile";
 
 import { CountryPicker } from "@/components/shared/country-picker";
 import { compressImageForUpload } from "@/lib/client-image-compress";
@@ -259,7 +259,7 @@ export function VenueSubmitForm({ signedIn }: { signedIn: boolean }) {
               onSuccess={setToken}
               onExpire={() => setToken("")}
               onError={() => setToken("")}
-              options={{ theme: "light" }}
+             
             />
           </>
         ) : null}
@@ -294,4 +294,4 @@ function Field({ label, required = false, children }: { label: string; required?
 }
 
 const inputClassName =
-  "w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm text-slate-950 outline-none ring-0 transition focus:border-(--color-pine)";
+  "w-full rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-sm text-slate-950 outline-none ring-0 transition focus:border-(--color-pine)";

@@ -40,7 +40,7 @@ export default function BackButton({ label = "Back", toEventsList = false }: Bac
   return (
     <Button
       variant="outline"
-      className="border-(--color-sand-strong) bg-white/80"
+      className="border-(--color-sand-strong) bg-card/80"
       onClick={handleBack}
     >
       <ArrowLeft className="mr-2 h-4 w-4" />

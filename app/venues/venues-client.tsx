@@ -146,7 +146,7 @@ export function VenuesClient({
   return (
     <>
         {/* Search & Filter Toolbar */}
-        <div className="mb-8 flex flex-col gap-4 rounded-xl border border-(--color-sand-strong) bg-white p-4 shadow-sm md:p-5">
+        <div className="mb-8 flex flex-col gap-4 rounded-xl border border-(--color-sand-strong) bg-card p-4 shadow-sm md:p-5">
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="relative flex-1">
               <Search className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-slate-400" />
@@ -155,7 +155,7 @@ export function VenuesClient({
                 placeholder="Search by name, city, or country..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-3 pr-4 pl-11 text-sm outline-none transition focus:border-violet-400 focus:bg-white focus:ring-2 focus:ring-violet-100"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-3 pr-4 pl-11 text-sm outline-none transition focus:border-violet-400 focus:bg-card focus:ring-2 focus:ring-violet-100"
               />
               {searchQuery && (
                 <button
@@ -179,7 +179,7 @@ export function VenuesClient({
                 <Filter className="size-4" />
                 Filters
                 {activeFilterCount > 0 && !filtersOpen && (
-                  <span className="rounded-full bg-violet-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                  <span className="rounded-full bg-solid-violet px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
                     {activeFilterCount}
                   </span>
                 )}
@@ -193,7 +193,7 @@ export function VenuesClient({
                 aria-label="Filter by country"
                 value={selectedCountry}
                 onChange={(e) => setSelectedCountry(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-44"
+                className="w-full rounded-xl border border-slate-200 bg-card px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-44"
               >
                 <option value="">All Countries</option>
                 {groupedCountryOptions.map((group) => (
@@ -251,7 +251,7 @@ export function VenuesClient({
             ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white/75 px-6 py-16 text-center">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-card/75 px-6 py-16 text-center">
             <p className="font-serif text-xl font-medium text-slate-900">No venues found.</p>
             <p className="mt-2 text-sm text-slate-500">
               Try widening your parameters or clearing the search box.
@@ -267,7 +267,7 @@ export function VenuesClient({
           </div>
         )}
 
-        <section className="mt-12 rounded-2xl bg-(--color-pine) p-8 text-center text-white">
+        <section className="mt-12 rounded-2xl bg-(--color-pine-solid) p-8 text-center text-white">
           <h2 className="mb-2 font-serif text-2xl">Is your venue missing?</h2>
           <p className="mx-auto mb-6 max-w-2xl text-sm leading-6 text-white/75">
             Add it, and organizers can pick it for their events right away. This list stays curated: we look at
@@ -275,7 +275,7 @@ export function VenuesClient({
           </p>
           <Link
             href="/venues/new"
-            className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-(--color-pine) transition hover:bg-slate-100"
+            className="inline-flex items-center gap-2 rounded-full bg-card px-6 py-3 text-sm font-medium text-(--color-pine) transition hover:bg-slate-100"
           >
             <MapPin className="size-4" />
             Add a venue
@@ -328,7 +328,7 @@ function CountrySection({
         <button
           type="button"
           onClick={() => setExpanded(true)}
-          className="mt-4 rounded-full border border-(--color-sand-strong) bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-(--color-pine) hover:text-(--color-pine)"
+          className="mt-4 rounded-full border border-(--color-sand-strong) bg-card px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-(--color-pine) hover:text-(--color-pine)"
         >
           Show all {venues.length} venues in {getCountryLabelWithArticle(iso)}
         </button>

@@ -48,7 +48,7 @@ export default async function AdminSeriesDetailPage({
           {extendError ? <p className="mt-2 text-rose-800">{extendError}</p> : null}
           <form action={setSeriesRecurrenceAction} className="mt-3 flex flex-wrap items-center gap-3">
             <input type="hidden" name="seriesId" value={series.id} />
-            <select name="repeat" defaultValue={currentRepeat} className="max-w-full rounded-xl border border-(--color-sand-strong) bg-white px-3 py-2">
+            <select name="repeat" defaultValue={currentRepeat} className="max-w-full rounded-xl border border-(--color-sand-strong) bg-card px-3 py-2">
               <option value="">No pattern (ends after its last date)</option>
               <option value="weekly">Every week, keeps going</option>
               <option value="biweekly">Every 2 weeks, keeps going</option>

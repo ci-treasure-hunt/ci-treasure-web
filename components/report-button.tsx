@@ -79,7 +79,7 @@ export function ReportButton(props: Props) {
             className="absolute inset-0 bg-black/40"
             onClick={() => setOpen(false)}
           />
-          <div className="relative w-full max-w-md rounded-[1.5rem] border border-white/80 bg-white p-6 shadow-xl">
+          <div className="relative w-full max-w-md rounded-[1.5rem] border border-card-edge bg-card p-6 shadow-xl">
             <h2 className="font-serif text-xl text-slate-950">
               Report this listing
             </h2>
@@ -120,7 +120,7 @@ export function ReportButton(props: Props) {
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     required
-                    className="w-full rounded-xl border border-(--color-sand-strong) bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-(--color-pine)"
+                    className="w-full rounded-xl border border-(--color-sand-strong) bg-card px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-(--color-pine)"
                   >
                     <option value="">Select a reason…</option>
                     {reasons.map((r) => (
@@ -141,7 +141,7 @@ export function ReportButton(props: Props) {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
-                      className="w-full rounded-xl border border-(--color-sand-strong) bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-(--color-pine)"
+                      className="w-full rounded-xl border border-(--color-sand-strong) bg-card px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-(--color-pine)"
                       placeholder="you@example.com"
                     />
                     <p className="mt-1 text-xs text-slate-500">
@@ -160,7 +160,7 @@ export function ReportButton(props: Props) {
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
                     rows={3}
-                    className="w-full rounded-xl border border-(--color-sand-strong) bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-(--color-pine)"
+                    className="w-full rounded-xl border border-(--color-sand-strong) bg-card px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-(--color-pine)"
                     placeholder="Any additional context…"
                   />
                 </div>
@@ -188,7 +188,7 @@ export function ReportButton(props: Props) {
                   <button
                     type="submit"
                     disabled={state === "submitting" || !reason}
-                    className="rounded-full bg-violet-600 px-5 py-2 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-50"
+                    className="rounded-full bg-solid-violet px-5 py-2 text-sm font-medium text-white hover:bg-solid-violet/90 disabled:opacity-50"
                   >
                     {state === "submitting" ? "Submitting…" : "Submit report"}
                   </button>

@@ -57,7 +57,7 @@ export default async function DashboardSeriesPage({
           ← Back to your dashboard
         </Link>
 
-        <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+        <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
           <p className="text-sm font-semibold uppercase tracking-[0.28em] text-(--color-pine)">Your series</p>
           <h1 className="mt-2 font-serif text-3xl text-slate-950">{series.title}</h1>
           <p className="mt-2 text-sm text-slate-600">
@@ -79,7 +79,7 @@ export default async function DashboardSeriesPage({
         </section>
 
         {renewal ? (
-          <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+          <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
             <h2 className="font-serif text-2xl text-slate-950">Keeps going</h2>
             {extended ? (
               <p className="mt-3 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
@@ -101,7 +101,7 @@ export default async function DashboardSeriesPage({
                 <input type="hidden" name="seriesId" value={series.id} />
                 <button
                   type="submit"
-                  className="rounded-full bg-(--color-pine) px-5 py-3 text-sm font-semibold text-white hover:opacity-90"
+                  className="rounded-full bg-(--color-pine-solid) px-5 py-3 text-sm font-semibold text-white hover:opacity-90"
                 >
                   Extend 6 months (until {renewalDates[renewalDates.length - 1]})
                 </button>

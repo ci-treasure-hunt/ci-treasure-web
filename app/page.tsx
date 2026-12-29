@@ -236,7 +236,7 @@ export default async function Home() {
                   <Link
                     key={c.iso}
                     href={c.href}
-                    className="flex items-center gap-1.5 rounded-full border border-(--color-sand-strong) bg-white px-3.5 py-1.5 text-sm font-medium text-slate-800 transition hover:border-(--color-pine) hover:text-(--color-pine)"
+                    className="flex items-center gap-1.5 rounded-full border border-(--color-sand-strong) bg-card px-3.5 py-1.5 text-sm font-medium text-slate-800 transition hover:border-(--color-pine) hover:text-(--color-pine)"
                   >
                     <span aria-hidden="true">{c.flag}</span>
                     {c.label}

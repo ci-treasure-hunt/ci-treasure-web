@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
 import { InstallToHomeScreen } from "@/components/install-to-home-screen";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { createClient } from "@/lib/supabase/client";
 import { isCurrentUserAdmin } from "@/lib/admin-check-action";
 
@@ -95,13 +96,13 @@ export function SiteHeader() {
           onClick={() => setOpen(false)}
         >
           CI Treasure Hunt
-          <span className="hidden rounded-full bg-(--color-pine)/10 px-2 py-0.5 font-sans min-[400px]:inline text-[10px] font-bold tracking-widest uppercase text-(--color-pine)">
+          <span className="hidden rounded-full bg-(--color-pine)/10 px-2 py-0.5 font-sans min-[400px]:inline lg:hidden xl:inline text-[10px] font-bold tracking-widest uppercase text-(--color-pine)">
             Alpha
           </span>
         </Link>
 
         {/* Desktop nav */}
-        <div className="hidden items-center gap-4 lg:flex xl:gap-6">
+        <div className="hidden items-center gap-3 lg:flex xl:gap-6">
           <nav className="flex items-center gap-3 text-sm xl:gap-5 font-medium text-slate-700">
             {NAV_LINKS.map((link) =>
               link.external ? (
@@ -146,7 +147,7 @@ export function SiteHeader() {
           </nav>
           <Link
             href={ADD_EVENT_HREF}
-            className="rounded-full bg-(--color-pine) px-4 py-1.5 text-sm font-semibold whitespace-nowrap text-white transition hover:opacity-90"
+            className="rounded-full bg-(--color-pine-solid) px-4 py-1.5 text-sm font-semibold whitespace-nowrap text-white transition hover:opacity-90"
           >
             Add an event
           </Link>
@@ -173,13 +174,14 @@ export function SiteHeader() {
               ) : null}
             </div>
           )}
+          <ThemeToggle variant="icon" />
         </div>
 
         {/* Mobile: the add button stays visible next to the hamburger, not hidden in the menu */}
         <div className="flex items-center gap-1 lg:hidden">
           <Link
             href={ADD_EVENT_HREF}
-            className="rounded-full bg-(--color-pine) px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-white transition hover:opacity-90"
+            className="rounded-full bg-(--color-pine-solid) px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-white transition hover:opacity-90"
             onClick={() => setOpen(false)}
           >
             Add event
@@ -248,6 +250,7 @@ export function SiteHeader() {
               Admin
             </Link>
           ) : null}
+          <ThemeToggle variant="row" />
         </nav>
       )}
     </header>

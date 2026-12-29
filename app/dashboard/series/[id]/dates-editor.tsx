@@ -309,7 +309,7 @@ export function SeriesDatesEditor({
                     onClick={() => update(r.id, { removed: false })}
                     disabled={pending}
                     aria-label={`Keep ${was}`}
-                    className="rounded-full border border-(--color-sand-strong) bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-(--color-pine)"
+                    className="rounded-full border border-(--color-sand-strong) bg-card px-4 py-2 text-sm font-medium text-slate-700 hover:border-(--color-pine)"
                   >
                     Keep
                   </button>
@@ -340,7 +340,7 @@ export function SeriesDatesEditor({
                       value={d.date}
                       disabled={d.cancelled || pending}
                       onChange={(e) => update(r.id, { date: e.target.value })}
-                      className="rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-2 text-sm text-slate-950 outline-none focus:border-(--color-pine) disabled:opacity-50"
+                      className="rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-2 text-sm text-slate-950 outline-none focus:border-(--color-pine) disabled:opacity-50"
                     />
                     <label className="flex items-center gap-2 text-sm text-slate-700">
                       <input
@@ -355,7 +355,7 @@ export function SeriesDatesEditor({
                   </div>
                 </div>
                 {q ? (
-                  <div className="mt-3 rounded-2xl border border-(--color-pine)/40 bg-white px-4 py-3 text-sm">
+                  <div className="mt-3 rounded-2xl border border-(--color-pine)/40 bg-card px-4 py-3 text-sm">
                     <p className="font-semibold text-slate-900">
                       Move the {q.later === 1 ? "later date" : `${q.later} later dates`} too, {describeShift(q.days)}?
                     </p>
@@ -363,7 +363,7 @@ export function SeriesDatesEditor({
                       <button
                         type="button"
                         onClick={() => answer(r, q.days, true)}
-                        className="rounded-full bg-(--color-pine) px-4 py-2 font-semibold text-white hover:opacity-90"
+                        className="rounded-full bg-(--color-pine-solid) px-4 py-2 font-semibold text-white hover:opacity-90"
                       >
                         Yes, move them all
                       </button>
@@ -398,7 +398,7 @@ export function SeriesDatesEditor({
                   value={d}
                   disabled={pending}
                   onChange={(e) => setAdded(added.map((x, j) => (j === i ? e.target.value : x)))}
-                  className="rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-2 text-sm text-slate-950 outline-none focus:border-(--color-pine)"
+                  className="rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-2 text-sm text-slate-950 outline-none focus:border-(--color-pine)"
                 />
                 <button
                   type="button"
@@ -507,7 +507,7 @@ function RhythmPicker({
   const [start, setStart] = useState(() => rows.find((r) => !r.locked && !r.cancelled)?.startDate ?? today);
   const validStart = isIsoDate(start) && start >= today;
   const fieldClass =
-    "rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-2 text-sm text-slate-950 outline-none focus:border-(--color-pine)";
+    "rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-2 text-sm text-slate-950 outline-none focus:border-(--color-pine)";
 
   if (!open) {
     return (
@@ -545,7 +545,7 @@ function RhythmPicker({
           onClick={() =>
             onFill(choice === "month" ? monthlyFrom(start) : { unit: "weeks", every: Number(choice) as 1 | 2 | 3 | 4 }, start)
           }
-          className="rounded-full bg-(--color-pine) px-5 py-2.5 font-semibold text-white disabled:opacity-50"
+          className="rounded-full bg-(--color-pine-solid) px-5 py-2.5 font-semibold text-white disabled:opacity-50"
         >
           Fill in the dates
         </button>

@@ -91,7 +91,7 @@ export function CountryPicker({
                 onChange(c.code);
                 setQuery("");
               }}
-              className="rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-2 text-left text-sm font-medium text-slate-900 hover:border-(--color-pine)"
+              className="rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-2 text-left text-sm font-medium text-slate-900 hover:border-(--color-pine)"
             >
               {c.code === ONLINE_COUNTRY ? (
                 <>

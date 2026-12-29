@@ -68,7 +68,7 @@ export function NewProfileForm({ next = null }: { next?: string | null }) {
           {similar.map((profile) => (
             <li
               key={profile.id}
-              className="flex flex-col gap-2 rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-2 rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
                 <p className="font-semibold text-slate-950">{profile.name}</p>
@@ -76,7 +76,7 @@ export function NewProfileForm({ next = null }: { next?: string | null }) {
               </div>
               <Link
                 href={`/dashboard/claim?profile=${profile.id}`}
-                className="shrink-0 rounded-full border border-(--color-pine) px-4 py-2 text-center text-sm font-semibold text-(--color-pine) hover:bg-(--color-pine) hover:text-(--color-mist)"
+                className="shrink-0 rounded-full border border-(--color-pine) px-4 py-2 text-center text-sm font-semibold text-(--color-pine) hover:bg-(--color-pine-solid) hover:text-(--color-mist)"
               >
                 This is me
               </Link>
@@ -112,7 +112,7 @@ export function NewProfileForm({ next = null }: { next?: string | null }) {
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine)"
+          className="w-full rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine)"
           placeholder="Your name"
         />
       </div>
@@ -125,7 +125,7 @@ export function NewProfileForm({ next = null }: { next?: string | null }) {
           type="url"
           value={website}
           onChange={(e) => setWebsite(e.target.value)}
-          className="w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine)"
+          className="w-full rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine)"
           placeholder="https://…"
         />
       </div>

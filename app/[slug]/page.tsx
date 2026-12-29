@@ -230,7 +230,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
       {/* <details>, not ExpandableList: the links stay in the HTML, so search engines still find every event. */}
       {moreEvents.length > 0 && (
         <details className="group mt-6">
-          <summary className="cursor-pointer rounded-xl border border-(--color-sand-strong) bg-white px-4 py-2.5 text-center text-sm font-medium text-(--color-pine) hover:border-(--color-pine) group-open:mb-6">
+          <summary className="cursor-pointer rounded-xl border border-(--color-sand-strong) bg-card px-4 py-2.5 text-center text-sm font-medium text-(--color-pine) hover:border-(--color-pine) group-open:mb-6">
             Show {moreEvents.length} more events
           </summary>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -312,12 +312,12 @@ export default async function CountryPage({ params }: CountryPageProps) {
                 <a
                   key={labelText}
                   href={`#${anchorId}`}
-                  className="rounded-xl border border-(--color-sand-strong) bg-white px-4 py-2.5 text-center transition hover:border-(--color-pine) hover:shadow-sm"
+                  className="rounded-xl border border-(--color-sand-strong) bg-card px-4 py-2.5 text-center transition hover:border-(--color-pine) hover:shadow-sm"
                 >
                   {content}
                 </a>
               ) : (
-                <div key={labelText} className="rounded-xl border border-(--color-sand-strong) bg-white px-4 py-2.5 text-center">
+                <div key={labelText} className="rounded-xl border border-(--color-sand-strong) bg-card px-4 py-2.5 text-center">
                   {content}
                 </div>
               );
@@ -370,7 +370,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
             {communities.length > 0 && (
               <section className="mb-8">
                 <h2 className="mb-3 font-serif text-xl text-slate-900">Communities</h2>
-                <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-white">
+                <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-card">
                   <ExpandableList
                     itemLabel="communities"
                     initialCount={7}
@@ -393,7 +393,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
         {teachers.length > 0 && (
           <section id="teachers" className="mb-8 scroll-mt-6">
             <h2 className="mb-3 font-serif text-xl text-slate-900">Teachers</h2>
-            <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-white">
+            <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-card">
               <ExpandableList
                 itemLabel="teachers"
                 initialCount={7}
@@ -465,7 +465,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
         )}
 
         <div className="mt-4 grid grid-cols-1 gap-4 border-t border-(--color-sand-strong) pt-6 sm:grid-cols-2">
-            <div className="rounded-xl border border-(--color-sand-strong) bg-white p-5">
+            <div className="rounded-xl border border-(--color-sand-strong) bg-card p-5">
               <h2 className="mb-3 font-serif text-lg text-slate-900">Explore other countries</h2>
               <div className="flex flex-wrap gap-2">
                 {otherCountries.map((c) => (
@@ -498,7 +498,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
             </p>
             <a
               href="mailto:hello@citreasurehunt.com"
-              className="inline-block rounded-lg bg-(--color-pine) px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
+              className="inline-block rounded-lg bg-(--color-pine-solid) px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
             >
               Get in touch →
             </a>
@@ -546,7 +546,7 @@ function NationalCommunitySpotlight({ community }: { community: Community }) {
                 href={secondaryWebsiteUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg border border-(--color-pine) px-4 py-2 text-sm font-medium text-(--color-pine) transition hover:bg-white"
+                className="rounded-lg border border-(--color-pine) px-4 py-2 text-sm font-medium text-(--color-pine) transition hover:bg-card"
               >
                 Website
               </a>
@@ -556,7 +556,7 @@ function NationalCommunitySpotlight({ community }: { community: Community }) {
                 href={joinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg bg-(--color-pine) px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
+                className="rounded-lg bg-(--color-pine-solid) px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
               >
                 Join →
               </a>

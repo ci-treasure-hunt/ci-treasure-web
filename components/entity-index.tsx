@@ -32,7 +32,7 @@ export function EntityIndex({
   const sortedGroups = Array.from(groups.entries()).sort((a, b) => a[0].localeCompare(b[0]));
 
   return (
-    <details className="mt-10 rounded-2xl border border-(--color-sand-strong) bg-white/60 p-5 text-sm text-slate-600">
+    <details className="mt-10 rounded-2xl border border-(--color-sand-strong) bg-card/60 p-5 text-sm text-slate-600">
       <summary className="cursor-pointer font-semibold text-slate-700">
         Browse all {label} ({items.length})
       </summary>

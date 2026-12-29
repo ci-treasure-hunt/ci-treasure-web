@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Turnstile } from "@marsidev/react-turnstile";
+import { Turnstile } from "@/components/themed-turnstile";
 
 import { submitEventStep1, type EventStep1Input } from "@/app/events/actions";
 import { CountryPicker } from "@/components/shared/country-picker";
@@ -536,14 +536,14 @@ export function EventStep1Form({ availablePractices, mode }: { availablePractice
             onSuccess={setToken}
             onExpire={() => setToken("")}
             onError={() => setToken("")}
-            options={{ theme: "light" }}
+           
           />
         ) : null}
         {error && !duplicate ? <p className="text-sm text-rose-700">{error}</p> : null}
         <button
           type="submit"
           disabled={isSubmitting || (!mode.signedIn && !token)}
-          className="rounded-full bg-(--color-pine) px-6 py-3 text-sm font-semibold text-white disabled:opacity-60"
+          className="rounded-full bg-(--color-pine-solid) px-6 py-3 text-sm font-semibold text-white disabled:opacity-60"
         >
           {isSubmitting ? "Saving..." : mode.signedIn && !sharing ? "Save and add details" : "Continue"}
         </button>
@@ -584,4 +584,4 @@ function Group({ label, required = false, children }: { label: string; required?
 }
 
 const inputClassName =
-  "w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm text-slate-950 outline-none ring-0 transition focus:border-(--color-pine)";
+  "w-full rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-sm text-slate-950 outline-none ring-0 transition focus:border-(--color-pine)";

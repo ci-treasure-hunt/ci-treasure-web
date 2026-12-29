@@ -40,6 +40,11 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-card-edge: var(--card-edge);
+  /* Fills that carry white text: same in light and dark mode, unlike the flipped scales below. */
+  --color-solid-violet: oklch(54.1% 0.281 293.009);
+  --color-solid-emerald: oklch(59.6% 0.145 163.225);
+  --color-solid-rose: oklch(58.6% 0.253 17.585);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -54,6 +59,7 @@
   --foreground: #1e0c30;
   --card: #ffffff;
   --card-foreground: #1e0c30;
+  --card-edge: rgb(255 255 255 / 0.8);
   --popover: #ffffff;
   --popover-foreground: #1e0c30;
   /* Repointed to the real brand tokens below (were a disconnected, effectively-unused
@@ -91,6 +97,156 @@
   --color-sand-strong: #e2d5f0;
   --color-ink: #1e0c30;
   --color-pine: #6834b2;
+  --color-pine-solid: #6834b2;
+}
+
+/* Dark mode (I-207, docs/web/design.md D-06). Components keep their normal classes: here the
+   scales are turned around instead, so text-slate-950 is always the strongest text and bg-amber-50
+   always a faint tint. Rules that follow from it: surfaces are bg-card (never bg-white), solid
+   fills under white text are bg-(--color-pine-solid) or bg-solid-*, and the 500 steps are the same
+   in both modes. */
+.dark {
+  color-scheme: dark;
+  --background: #130c1d;
+  --foreground: #ece6f3;
+  --card: #1e152b;
+  --card-foreground: #ece6f3;
+  --card-edge: rgb(255 255 255 / 0.07);
+  --popover: #1e152b;
+  --popover-foreground: #ece6f3;
+  --muted-foreground: #a99dba;
+  --destructive: oklch(0.7 0.19 22);
+  --border: #3a2d4d;
+  --input: #4a3b60;
+
+  --color-mist: #130c1d;
+  --color-sand: #2b1f3d;
+  --color-sand-strong: #3a2d4d;
+  --color-ink: #ece6f3;
+  --color-pine: #bd9af0;
+
+  --color-slate-50: #261b36;
+  --color-slate-100: #2f2341;
+  --color-slate-200: #3c2f50;
+  --color-slate-300: #55476b;
+  --color-slate-400: #9688aa;
+  --color-slate-500: #a99dba;
+  --color-slate-600: #bcb1cb;
+  --color-slate-700: #cfc6db;
+  --color-slate-800: #dfd8e9;
+  --color-slate-900: #ece6f3;
+  --color-slate-950: #f6f2fa;
+
+  --color-violet-50: #291b42;
+  --color-violet-100: #362357;
+  --color-violet-200: #4a3275;
+  --color-violet-300: #634499;
+  --color-violet-400: #8460c0;
+  --color-violet-600: #bd9af0;
+  --color-violet-700: #cbb0f5;
+  --color-violet-800: #d9c6f8;
+
+  --color-amber-50: #2e2211;
+  --color-amber-100: #402e13;
+  --color-amber-200: #5a4119;
+  --color-amber-300: #7a5921;
+  --color-amber-700: #f0be5c;
+  --color-amber-800: #f5cd7e;
+  --color-amber-900: #f8dba1;
+  --color-amber-950: #fbe8c4;
+
+  --color-yellow-50: #2f270f;
+  --color-yellow-100: #413613;
+  --color-yellow-200: #584a19;
+  --color-yellow-700: #ecc94b;
+  --color-yellow-800: #f1d674;
+
+  --color-rose-50: #35151f;
+  --color-rose-100: #4a1b2a;
+  --color-rose-200: #682638;
+  --color-rose-300: #8a354b;
+  --color-rose-600: #fb8197;
+  --color-rose-700: #fd9bac;
+  --color-rose-800: #feb5c1;
+  --color-rose-950: #ffdce2;
+  --color-red-600: #fb8585;
+
+  --color-emerald-50: #10291f;
+  --color-emerald-100: #15392b;
+  --color-emerald-200: #1d503c;
+  --color-emerald-600: #4fce9f;
+  --color-emerald-700: #6fdab1;
+  --color-emerald-800: #92e5c5;
+  --color-green-100: #15392b;
+  --color-green-800: #92e5c5;
+
+  --color-sky-50: #10263a;
+  --color-sky-100: #15344e;
+  --color-sky-200: #1e496c;
+  --color-sky-800: #9ad4f7;
+  --color-sky-900: #bbe2fa;
+  --color-blue-50: #14233f;
+  --color-blue-700: #97bdfa;
+}
+
+/* The typography plugin bakes in its own fixed greys instead of using the variables above. */
+.dark .prose {
+  --tw-prose-body: var(--color-slate-700);
+  --tw-prose-headings: var(--color-slate-900);
+  --tw-prose-lead: var(--color-slate-600);
+  --tw-prose-links: var(--color-slate-900);
+  --tw-prose-bold: var(--color-slate-900);
+  --tw-prose-counters: var(--color-slate-500);
+  --tw-prose-bullets: var(--color-slate-400);
+  --tw-prose-hr: var(--color-slate-200);
+  --tw-prose-quotes: var(--color-slate-900);
+  --tw-prose-quote-borders: var(--color-slate-200);
+  --tw-prose-captions: var(--color-slate-500);
+  --tw-prose-code: var(--color-slate-900);
+  --tw-prose-pre-code: var(--color-slate-800);
+  --tw-prose-pre-bg: var(--color-slate-50);
+  --tw-prose-th-borders: var(--color-slate-300);
+  --tw-prose-td-borders: var(--color-slate-200);
+}
+
+/* Leaflet ships its own light colors for popups, controls and the area behind the tiles. */
+.dark .leaflet-container {
+  background: #1a1a1c;
+}
+.dark .leaflet-container a {
+  color: var(--color-pine);
+}
+/* Cluster bubbles stay light green/yellow/orange, so their numbers stay dark. */
+.dark .marker-cluster {
+  color: #1e0c30;
+}
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background: var(--card);
+  color: var(--foreground);
+}
+.dark .leaflet-bar a,
+.dark .leaflet-bar a.leaflet-disabled {
+  background-color: var(--card);
+  border-bottom-color: var(--border);
+  color: var(--foreground);
+}
+.dark .leaflet-bar a.leaflet-disabled {
+  color: var(--color-slate-300);
+}
+.dark .leaflet-container .leaflet-control-attribution {
+  background: rgb(19 12 29 / 0.8);
+  color: var(--color-slate-500);
+}
+
+/* Type label in the combined map's popups; --tag-color is the marker color, set inline. */
+.map-popup-tag {
+  background: color-mix(in srgb, var(--tag-color) 13%, transparent);
+  color: var(--tag-color);
+}
+.dark .map-popup-tag {
+  background: color-mix(in srgb, var(--tag-color) 30%, transparent);
+  color: color-mix(in srgb, var(--tag-color) 45%, white);
 }
 
 /* Leaflet custom map pin markers */

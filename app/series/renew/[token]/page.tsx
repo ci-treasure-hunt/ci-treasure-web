@@ -36,7 +36,7 @@ export default async function SeriesRenewPage({
 
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-10 text-slate-900 sm:px-8 lg:px-10">
-      <div className="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-card p-6 shadow-sm">
         {!info ? (
           <>
             <h1 className="font-serif text-3xl tracking-tight text-slate-950">This link has already been used</h1>
@@ -74,7 +74,7 @@ export default async function SeriesRenewPage({
                 <input type="hidden" name="token" value={token} />
                 <button
                   type="submit"
-                  className="w-full rounded-full bg-(--color-pine) px-5 py-3 text-sm font-semibold text-white hover:opacity-90 sm:w-auto"
+                  className="w-full rounded-full bg-(--color-pine-solid) px-5 py-3 text-sm font-semibold text-white hover:opacity-90 sm:w-auto"
                 >
                   Yes, still running: extend 6 months
                 </button>

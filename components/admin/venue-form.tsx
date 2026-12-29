@@ -112,7 +112,7 @@ export function VenueForm({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-3xl border border-slate-200 bg-card p-6 shadow-sm">
         <div className="flex flex-col gap-2">
           <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">
             {mode === "create" ? "New venue" : "Edit venue"}
@@ -273,7 +273,7 @@ export function VenueForm({
                 <p className="text-sm text-slate-500">None stored.</p>
               ) : (
                 form.invites.map((inv) => (
-                  <div key={inv.platform} className="flex flex-col gap-2 rounded-xl border border-(--color-sand-strong) bg-white p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                  <div key={inv.platform} className="flex flex-col gap-2 rounded-xl border border-(--color-sand-strong) bg-card p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <p className="font-medium text-slate-900">{INVITE_PLATFORM_LABEL[inv.platform]}</p>
                       <p className="truncate text-xs text-slate-500">{inv.url}</p>
@@ -418,4 +418,4 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 const INVITE_PLATFORM_LABEL = { telegram: "Telegram", whatsapp: "WhatsApp", signal: "Signal", line: "LINE" } as const;
 
 const inputClassName =
-  "w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm text-slate-950 outline-none ring-0 transition focus:border-(--color-pine)";
+  "w-full rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-sm text-slate-950 outline-none ring-0 transition focus:border-(--color-pine)";

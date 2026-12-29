@@ -21,7 +21,7 @@ export async function PracticeCommunities({ practices, className }: { practices:
           See them on the map →
         </Link>
       </p>
-      <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-white">
+      <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-card">
         <ExpandableList
           itemLabel="communities"
           initialCount={12}

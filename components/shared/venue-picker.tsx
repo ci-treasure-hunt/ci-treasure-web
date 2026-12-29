@@ -166,7 +166,7 @@ export function VenuePicker({
                 e.preventDefault();
                 selectVenue(venue);
               }}
-              className="rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-2 text-left text-sm font-medium text-slate-900 hover:border-(--color-pine)"
+              className="rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-2 text-left text-sm font-medium text-slate-900 hover:border-(--color-pine)"
             >
               {venue.name} <span className="text-slate-500">— {venue.city}, {venue.country}</span>
             </button>

@@ -103,7 +103,7 @@ export default async function GuidesPage() {
                 <Link
                   key={g.frontmatter.slug}
                   href={`/guides/${g.frontmatter.slug}`}
-                  className="group flex flex-col rounded-2xl border border-(--color-sand-strong) bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-(--color-pine) hover:shadow-md"
+                  className="group flex flex-col rounded-2xl border border-(--color-sand-strong) bg-card p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-(--color-pine) hover:shadow-md"
                 >
                   <h3 className="mb-2 font-serif text-xl text-slate-950">{g.frontmatter.title}</h3>
                   <p className="mb-4 text-sm leading-6 text-slate-600">{g.frontmatter.description}</p>
@@ -131,13 +131,13 @@ export default async function GuidesPage() {
           <div className="flex shrink-0 flex-wrap gap-3">
             <Link
               href="/"
-              className="inline-block rounded-lg bg-(--color-pine) px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
+              className="inline-block rounded-lg bg-(--color-pine-solid) px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
             >
               Browse events →
             </Link>
             <Link
               href="/communities"
-              className="inline-block rounded-lg border border-(--color-sand-strong) bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:border-(--color-pine) hover:text-(--color-pine)"
+              className="inline-block rounded-lg border border-(--color-sand-strong) bg-card px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:border-(--color-pine) hover:text-(--color-pine)"
             >
               Find a community
             </Link>

@@ -57,7 +57,7 @@ export default async function AdminProfilesPage({
   const { page, pages, rows } = paginate(found, params.page);
 
   return (
-    <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+    <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.28em] text-(--color-pine)">Profiles</p>
@@ -82,13 +82,13 @@ export default async function AdminProfilesPage({
           defaultValue={query}
           placeholder="Search name or city"
           aria-label="Search profiles"
-          className="w-full rounded-full border border-(--color-sand-strong) bg-white px-4 py-2 text-sm sm:w-72"
+          className="w-full rounded-full border border-(--color-sand-strong) bg-card px-4 py-2 text-sm sm:w-72"
         />
         <select
           name="view"
           defaultValue={view}
           aria-label="Which profiles"
-          className="rounded-full border border-(--color-sand-strong) bg-white px-3 py-2 text-sm"
+          className="rounded-full border border-(--color-sand-strong) bg-card px-3 py-2 text-sm"
         >
           {VIEWS.map((v) => (
             <option key={v.value} value={v.value}>

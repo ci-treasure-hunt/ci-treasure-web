@@ -244,7 +244,7 @@ export function EventDetailView({
         ) : null}
 
         <section
-          className={`overflow-hidden rounded-[2rem] border border-white/80 bg-white shadow-[0_25px_90px_rgba(105,73,22,0.12)] ${
+          className={`overflow-hidden rounded-[2rem] border border-card-edge bg-card shadow-[0_25px_90px_rgba(105,73,22,0.12)] ${
             event.isPast ? "opacity-75 grayscale-[0.35]" : ""
           }`}
         >
@@ -266,13 +266,13 @@ export function EventDetailView({
                     </div>
                   ) : null}
                   {preview ? (
-                    <span className="inline-flex items-center rounded-full border border-white/80 bg-white/75 px-3 py-1 text-xs font-bold uppercase tracking-wider text-(--color-pine)">
+                    <span className="inline-flex items-center rounded-full border border-card-edge bg-card/75 px-3 py-1 text-xs font-bold uppercase tracking-wider text-(--color-pine)">
                       {getTypeLabel(event.type)}
                     </span>
                   ) : (
                     <Link
                       href={getEventTypeHref(event)}
-                      className="inline-flex items-center rounded-full border border-white/80 bg-white/75 px-3 py-1 text-xs font-bold uppercase tracking-wider text-(--color-pine) transition hover:bg-white"
+                      className="inline-flex items-center rounded-full border border-card-edge bg-card/75 px-3 py-1 text-xs font-bold uppercase tracking-wider text-(--color-pine) transition hover:bg-card"
                     >
                       {getTypeLabel(event.type)}
                     </Link>
@@ -292,7 +292,7 @@ export function EventDetailView({
                   className="max-h-120 w-auto max-w-2xl rounded-2xl drop-shadow-lg"
                 />
                 {event.imageCredit ? (
-                  <p className="mt-2 inline-block rounded-full bg-white/80 px-2.5 py-0.5 text-xs text-slate-700 backdrop-blur-sm">
+                  <p className="mt-2 inline-block rounded-full bg-card/80 px-2.5 py-0.5 text-xs text-slate-700 backdrop-blur-sm">
                     {event.imageCredit}
                   </p>
                 ) : null}
@@ -532,7 +532,7 @@ export function EventDetailView({
                         // Referrer-Policy: strict-origin-when-cross-origin means only the bare
                         // origin is sent, never the event path.
                         rel="noopener"
-                        className="inline-flex items-center justify-between rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm font-medium text-slate-900 transition hover:border-(--color-pine) hover:text-(--color-pine)"
+                        className="inline-flex items-center justify-between rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-sm font-medium text-slate-900 transition hover:border-(--color-pine) hover:text-(--color-pine)"
                       >
                         {getLinkLabel(item.type, item.label)}
                         <ExternalLink className="size-4" />
@@ -547,14 +547,14 @@ export function EventDetailView({
                   )}
                   {event.hasEmail ? (
                     preview ? (
-                      <div className="inline-flex items-center justify-between rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm font-medium text-slate-900">
+                      <div className="inline-flex items-center justify-between rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-sm font-medium text-slate-900">
                         {event.contactEmail}
                       </div>
                     ) : (
                       <RevealEmail
                         entityType="event"
                         entityId={event.id}
-                        className="inline-flex items-center justify-between rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm font-medium text-slate-900 transition hover:border-(--color-pine) hover:text-(--color-pine)"
+                        className="inline-flex items-center justify-between rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-sm font-medium text-slate-900 transition hover:border-(--color-pine) hover:text-(--color-pine)"
                       />
                     )
                   ) : null}
@@ -564,7 +564,7 @@ export function EventDetailView({
                     ? event.contactPhones.map((c) => (
                         <div
                           key={`${c.channel}-${c.number}`}
-                          className="inline-flex items-center justify-between rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm font-medium text-slate-900"
+                          className="inline-flex items-center justify-between rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-sm font-medium text-slate-900"
                         >
                           {PHONE_CONTACT_CHANNEL_LABELS[c.channel]}
                           {c.label ? ` · ${c.label}` : ""} {c.number}
@@ -574,14 +574,14 @@ export function EventDetailView({
                         <RevealPhoneContacts
                           entityType="event"
                           entityId={event.id}
-                          className="inline-flex items-center justify-between rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm font-medium text-slate-900 transition hover:border-(--color-pine) hover:text-(--color-pine)"
+                          className="inline-flex items-center justify-between rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-sm font-medium text-slate-900 transition hover:border-(--color-pine) hover:text-(--color-pine)"
                         />
                       ) : null}
                 </div>
               </section>
 
               {event.priceItems.length || event.priceNotes ? (
-                <section className="rounded-[1.75rem] border border-(--color-sand-strong) bg-white p-5">
+                <section className="rounded-[1.75rem] border border-(--color-sand-strong) bg-card p-5">
                   <h2 className="font-serif text-2xl text-slate-950">Pricing</h2>
                   {event.priceItems.length ? (
                     <div className="mt-4 space-y-3">
@@ -657,7 +657,7 @@ function PeopleSection({
               <Link
                 key={`${item.name}-${item.role ?? "role"}`}
                 href={`/teachers/${item.slug}`}
-                className="group rounded-full border border-(--color-sand-strong) bg-white px-4 py-2 text-sm text-slate-700 transition hover:border-(--color-pine) hover:shadow-sm"
+                className="group rounded-full border border-(--color-sand-strong) bg-card px-4 py-2 text-sm text-slate-700 transition hover:border-(--color-pine) hover:shadow-sm"
               >
                 {content}
               </Link>
@@ -667,7 +667,7 @@ function PeopleSection({
           return (
             <div
               key={`${item.name}-${item.role ?? "role"}`}
-              className="rounded-full border border-(--color-sand-strong) bg-white px-4 py-2 text-sm text-slate-700"
+              className="rounded-full border border-(--color-sand-strong) bg-card px-4 py-2 text-sm text-slate-700"
             >
               {content}
             </div>
@@ -709,8 +709,8 @@ function SeriesSection({
             <div
               className={`rounded-[1.5rem] p-5 shadow-sm sm:p-6 ${
                 isCurrent
-                  ? "border-2 border-(--color-pine) bg-white"
-                  : "border border-(--color-sand-strong) bg-white transition hover:shadow-md"
+                  ? "border-2 border-(--color-pine) bg-card"
+                  : "border border-(--color-sand-strong) bg-card transition hover:shadow-md"
               }`}
             >
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
@@ -750,7 +750,7 @@ function SeriesSection({
             <span className="group-open:hidden">Show {folded.length} more dates</span>
             <span className="hidden group-open:inline">Hide more dates</span>
           </summary>
-          <ul className="mt-3 divide-y divide-(--color-sand-strong) rounded-[1.5rem] border border-(--color-sand-strong) bg-white">
+          <ul className="mt-3 divide-y divide-(--color-sand-strong) rounded-[1.5rem] border border-(--color-sand-strong) bg-card">
             {folded.map((sibling) => (
               <li key={sibling.id}>
                 <Link

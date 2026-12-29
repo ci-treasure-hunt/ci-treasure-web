@@ -46,7 +46,7 @@ export function ClaimSearch() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search your name…"
-          className="w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine)"
+          className="w-full rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine)"
         />
         <button
           type="submit"
@@ -78,7 +78,7 @@ export function ClaimSearch() {
                     type="button"
                     onClick={() => claim(profile.id)}
                     disabled={claimingId !== null}
-                    className="shrink-0 rounded-full border border-(--color-pine) px-4 py-2 text-sm font-semibold text-(--color-pine) hover:bg-(--color-pine) hover:text-(--color-mist) disabled:opacity-50"
+                    className="shrink-0 rounded-full border border-(--color-pine) px-4 py-2 text-sm font-semibold text-(--color-pine) hover:bg-(--color-pine-solid) hover:text-(--color-mist) disabled:opacity-50"
                   >
                     {claimingId === profile.id ? "Submitting…" : "This is me"}
                   </button>

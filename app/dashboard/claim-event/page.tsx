@@ -47,7 +47,7 @@ export default async function ClaimEventPage({
         <Link href={`/events/${eventSlug}`} className="text-sm font-medium text-(--color-pine) hover:underline">
           ← Back to event
         </Link>
-        <div className="mt-4 rounded-[1.75rem] border border-white/80 bg-white/90 p-8 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+        <div className="mt-4 rounded-[1.75rem] border border-card-edge bg-card/90 p-8 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
           <p className="text-sm font-semibold uppercase tracking-[0.28em] text-(--color-pine)">Claim this event</p>
           <h1 className="mt-3 font-serif text-4xl text-slate-950">{event.title}</h1>
           <p className="mt-1 text-sm text-slate-600">

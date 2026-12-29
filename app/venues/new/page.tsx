@@ -38,7 +38,7 @@ export default async function NewVenuePage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-card p-6 shadow-sm">
           <VenueSubmitForm signedIn={Boolean(user)} />
         </div>
       </section>

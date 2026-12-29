@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-10 text-slate-900 sm:px-8 lg:px-10">
-      <div className="mx-auto max-w-2xl rounded-[1.75rem] border border-white/80 bg-white/90 p-8 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+      <div className="mx-auto max-w-2xl rounded-[1.75rem] border border-card-edge bg-card/90 p-8 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         <p className="text-sm font-semibold uppercase tracking-[0.28em] text-(--color-pine)">Connect</p>
         {children}
       </div>
@@ -122,7 +122,7 @@ export default async function ConsentPage({
           type="submit"
           name="decision"
           value="approve"
-          className="rounded-full bg-(--color-pine) px-6 py-3 text-sm font-semibold text-white"
+          className="rounded-full bg-(--color-pine-solid) px-6 py-3 text-sm font-semibold text-white"
         >
           Allow
         </button>

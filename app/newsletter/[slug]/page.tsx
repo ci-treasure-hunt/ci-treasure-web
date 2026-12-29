@@ -127,7 +127,7 @@ export default async function NewsletterIssuePage({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: html }}
         />
 
-        <div className="mt-12 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="mt-12 rounded-xl border border-slate-200 bg-card p-6 shadow-sm">
           <h2 className="mb-1 font-serif text-xl text-slate-950">Get the next issue in your inbox</h2>
           <p className="mb-4 text-sm text-slate-500">
             A monthly digest of upcoming events, new communities, and what&apos;s moving in the CI world.

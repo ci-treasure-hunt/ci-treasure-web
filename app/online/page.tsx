@@ -61,7 +61,7 @@ export default async function OnlinePage() {
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-10 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-7xl">
-        <header className="mb-8 overflow-hidden rounded-[2rem] border border-white/80 shadow-[0_25px_90px_rgba(105,73,22,0.12)]">
+        <header className="mb-8 overflow-hidden rounded-[2rem] border border-card-edge shadow-[0_25px_90px_rgba(105,73,22,0.12)]">
           <div className={`flex min-h-52 flex-col justify-end px-6 py-8 sm:px-8 ${ONLINE_ACCENT}`}>
             <div className="max-w-3xl space-y-3">
               <h1 className="font-serif text-4xl leading-tight tracking-tight text-white sm:text-5xl">{TITLE}</h1>
@@ -74,7 +74,7 @@ export default async function OnlinePage() {
               </p>
             </div>
           </div>
-          <div className="flex flex-col gap-2 bg-white px-6 py-4 text-sm font-medium text-slate-700 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-8">
+          <div className="flex flex-col gap-2 bg-card px-6 py-4 text-sm font-medium text-slate-700 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-8">
             {events.length > 0 ? (
               <span className="flex items-center gap-2">
                 <CalendarDays className="size-4 text-(--color-pine)" />
@@ -105,7 +105,7 @@ export default async function OnlinePage() {
           {events.map((event) => (
             <div key={event.id} className="flex flex-col gap-2">
               {event.discipline.length > 0 && (
-                <p className="text-xs font-medium uppercase tracking-wide text-[#4b4f8c]">
+                <p className="text-xs font-medium uppercase tracking-wide text-[#4b4f8c] dark:text-[#b3b6ee]">
                   {event.discipline.map(disciplineLabel).join(" · ")}
                 </p>
               )}

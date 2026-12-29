@@ -28,7 +28,7 @@ export default async function WhoPage({
           <h1 className="font-serif text-3xl tracking-tight text-slate-950 sm:text-4xl">{title.slice(0, 200) || "Your event"}</h1>
           <p className="mt-2 text-base text-slate-600">One more question: who are you for this event?</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-card p-6 shadow-sm">
           <WhoChoice eventId={e} ticket={t} />
         </div>
       </div>

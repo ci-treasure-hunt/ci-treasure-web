@@ -49,7 +49,7 @@ export function SegmentsSection({ segments, teacherProfiles = [], variant = "pro
           return (
           <div
             key={`${segment.title}-${index}`}
-            className="rounded-[1.5rem] border border-(--color-sand-strong) bg-white p-5 shadow-sm transition hover:shadow-md sm:p-6"
+            className="rounded-[1.5rem] border border-(--color-sand-strong) bg-card p-5 shadow-sm transition hover:shadow-md sm:p-6"
           >
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
               <h3 className={`font-serif text-xl leading-tight ${segment.cancelled ? "text-slate-400 line-through" : "text-slate-900"}`}>
@@ -116,7 +116,7 @@ export function SegmentsSection({ segments, teacherProfiles = [], variant = "pro
       {showCollapseToggle && !isExpanded && (
         <button
           onClick={() => setIsExpanded(true)}
-          className="w-full rounded-[1.5rem] border border-dashed border-(--color-sand-strong) bg-white/50 py-4 text-sm font-medium text-slate-500 transition hover:bg-white hover:text-(--color-pine)"
+          className="w-full rounded-[1.5rem] border border-dashed border-(--color-sand-strong) bg-card/50 py-4 text-sm font-medium text-slate-500 transition hover:bg-card hover:text-(--color-pine)"
         >
           + {segments.items.length - 2} more segments
         </button>
@@ -131,7 +131,7 @@ function SessionList({ segments }: { segments: SegmentsData }) {
   return (
     <section className="space-y-4">
       <h2 className="font-serif text-2xl text-slate-950">Sessions</h2>
-      <ol className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-[1.5rem] border border-(--color-sand-strong) bg-white">
+      <ol className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-[1.5rem] border border-(--color-sand-strong) bg-card">
         {segments.items.map((segment, index) => {
           const when = formatSegmentWhen(segment);
           return (

@@ -15,7 +15,7 @@ import { PHONE_CONTACTS_HINT, type PhoneContactInput } from "@/lib/phone-contact
 import { readProfileLinks } from "@/lib/profile-links";
 
 const inputClassName =
-  "w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm text-slate-950 outline-none ring-0 transition focus:border-(--color-pine)";
+  "w-full rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-sm text-slate-950 outline-none ring-0 transition focus:border-(--color-pine)";
 
 type ProfileRow = {
   name: string;
@@ -199,7 +199,7 @@ export function ProfileEditForm({
         // (the upload route stores no credit); the person adds the new one and saves the profile.
         onUploaded={() => setForm((prev) => ({ ...prev, image_credit: "" }))}
       />
-      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+      <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Basic Info</h3>
         <div className="mt-4 space-y-4">
           <Field label="Name">
@@ -270,7 +270,7 @@ export function ProfileEditForm({
         </div>
       </section>
 
-      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+      <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Roles</h3>
         <div className="mt-4 space-y-2">
           <RoleCheckbox
@@ -304,7 +304,7 @@ export function ProfileEditForm({
           Controlled vocabulary from SELF_SELECTABLE_PRACTICES; the server re-validates against
           the same list, so a teacher can only ever store an approved practice (no free text). */}
       {form.is_teacher && (
-        <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+        <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">
             What you teach {form.discipline.length > 0 ? `(${form.discipline.length} of 3)` : null}
           </h3>
@@ -346,7 +346,7 @@ export function ProfileEditForm({
         </section>
       )}
 
-      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+      <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Contact & Social</h3>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <Field label="Public Email">
@@ -519,7 +519,7 @@ export function ProfileEditForm({
               type="button"
               onClick={handleToggleDeactivate}
               disabled={dangerPending}
-              className="shrink-0 rounded-full border border-rose-300 bg-white px-5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+              className="shrink-0 rounded-full border border-rose-300 bg-card px-5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
             >
               {deactivated ? "Reactivate profile" : "Deactivate profile"}
             </button>
@@ -542,7 +542,7 @@ export function ProfileEditForm({
                       type="button"
                       onClick={handleRequestDeletion}
                       disabled={dangerPending}
-                      className="rounded-full bg-rose-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-rose-800 disabled:opacity-50"
+                      className="rounded-full bg-rose-700 dark:bg-solid-rose px-5 py-2 text-sm font-semibold text-white transition hover:bg-rose-800 dark:hover:bg-solid-rose/90 disabled:opacity-50"
                     >
                       Confirm request
                     </button>
@@ -559,7 +559,7 @@ export function ProfileEditForm({
                     type="button"
                     onClick={() => setConfirmingDeletion(true)}
                     disabled={dangerPending}
-                    className="shrink-0 rounded-full border border-rose-300 bg-white px-5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                    className="shrink-0 rounded-full border border-rose-300 bg-card px-5 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
                   >
                     Request permanent deletion
                   </button>
@@ -668,7 +668,7 @@ function PhotoUploadSection({
   const displayUrl = previewUrl || imageUrl;
 
   return (
-    <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+    <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
       <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Photo</h3>
       <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start">
         <div className="h-40 w-40 shrink-0 overflow-hidden rounded-2xl border border-(--color-sand-strong) bg-(--color-sand)/30">

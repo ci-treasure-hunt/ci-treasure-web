@@ -20,7 +20,7 @@ export function VenueCard({ venue, roleLabel, upcomingLabel, headingLevel: Headi
   // Anchor-text/a11y fix (I-132 follow-up): description stays outside the <Link> — only the
   // name/image are the link, so a screen reader doesn't announce the whole card as one link.
   return (
-    <div className="flex overflow-hidden rounded-2xl border border-(--color-sand-strong) bg-white shadow-sm transition hover:shadow-lg">
+    <div className="flex overflow-hidden rounded-2xl border border-(--color-sand-strong) bg-card shadow-sm transition hover:shadow-lg">
       <Link href={`/venues/${venue.slug}`} className={`relative min-h-24 w-24 shrink-0 border-r border-(--color-sand-strong) ${!renderImage ? GENERIC_ACCENT_GRADIENT : ""}`}>
         {renderImage && (
           // eslint-disable-next-line @next/next/no-img-element

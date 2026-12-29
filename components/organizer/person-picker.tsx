@@ -14,7 +14,7 @@ type ProfileResult = {
 };
 
 const inputClassName =
-  "w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm text-slate-950 outline-none ring-0 transition focus:border-(--color-pine)";
+  "w-full rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-sm text-slate-950 outline-none ring-0 transition focus:border-(--color-pine)";
 
 /**
  * Create-mode people picker, generalized 2026-09-19 to cover both teachers and organizers
@@ -104,7 +104,7 @@ export function PersonPicker({
   }
 
   return (
-    <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+    <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
       <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">{title}</h3>
       <p className="mt-1 text-sm text-slate-600">{description}</p>
 
@@ -145,7 +145,7 @@ export function PersonPicker({
                 key={result.id}
                 type="button"
                 onClick={() => addPerson(result.id, result.name)}
-                className="rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-left text-sm font-medium text-slate-900"
+                className="rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-left text-sm font-medium text-slate-900"
               >
                 {result.name}
                 {result.city ? <span className="text-slate-500"> — {[result.city, result.country].filter(Boolean).join(", ")}</span> : null}

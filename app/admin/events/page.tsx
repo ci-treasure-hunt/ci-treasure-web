@@ -131,7 +131,7 @@ export default async function AdminEventsPage({
   }
 
   return (
-    <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+    <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.28em] text-(--color-pine)">Events</p>
@@ -153,7 +153,7 @@ export default async function AdminEventsPage({
           defaultValue={query}
           placeholder="Search title, city or short ID"
           aria-label="Search events"
-          className="w-full rounded-full border border-(--color-sand-strong) bg-white px-4 py-2 text-sm text-slate-900 sm:w-72"
+          className="w-full rounded-full border border-(--color-sand-strong) bg-card px-4 py-2 text-sm text-slate-900 sm:w-72"
         />
         <span className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">status</span>
         {STATUS_OPTIONS.map((s) => (

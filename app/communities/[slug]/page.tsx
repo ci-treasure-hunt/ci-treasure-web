@@ -228,7 +228,7 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
           <BackButton />
         </div>
 
-        <section className="overflow-hidden rounded-[2rem] border border-white/80 bg-white shadow-[0_25px_90px_rgba(105,73,22,0.12)]">
+        <section className="overflow-hidden rounded-[2rem] border border-card-edge bg-card shadow-[0_25px_90px_rgba(105,73,22,0.12)]">
           {/* I-124 (I-111 3b): same header contract as venues and teachers (design.md D-03): gradient,
               white text, min-h-52 anchored to the bottom. Same row grammar as the teacher header:
               pills first (the solid pill is the type, what kind of community this is; activity level
@@ -238,7 +238,7 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
               {community.type || community.activity_level || practicesToDisplay(community.discipline).length > 0 ? (
                 <div className="flex flex-wrap gap-2">
                   {community.type ? (
-                    <span className="inline-flex items-center rounded-full border border-white/80 bg-white/75 px-3 py-1 text-xs font-bold uppercase tracking-wider text-(--color-pine)">
+                    <span className="inline-flex items-center rounded-full border border-card-edge bg-card/75 px-3 py-1 text-xs font-bold uppercase tracking-wider text-(--color-pine)">
                       {communityTypeLabel(community.type, community.discipline)}
                     </span>
                   ) : null}
@@ -322,7 +322,7 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
               {community.associatedPeople.length > 0 && (
                 <section className="space-y-3">
                   <h2 className="font-serif text-2xl text-slate-950">People</h2>
-                  <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-white">
+                  <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-card">
                     <ExpandableList
                       itemLabel="people"
                       initialCount={7}
@@ -436,7 +436,7 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
 
               {ringItems.length > 0 && (
                 <RingSection heading={ringHeading}>
-                  <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-white">
+                  <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-card">
                     {ringItems.map((c) => (
                       <CompactCommunityRingRow key={c.slug} community={c} />
                     ))}
@@ -519,7 +519,7 @@ function EventListItem({ event }: { event: EventListItemType }) {
   return (
     <Link
       href={getEventHref(event)}
-      className="group flex flex-col justify-between gap-4 rounded-2xl border border-(--color-sand-strong) bg-white p-5 transition hover:border-violet-300 hover:shadow-md sm:flex-row sm:items-center"
+      className="group flex flex-col justify-between gap-4 rounded-2xl border border-(--color-sand-strong) bg-card p-5 transition hover:border-violet-300 hover:shadow-md sm:flex-row sm:items-center"
     >
       <div className="space-y-2">
         <div className="flex items-center gap-2">
@@ -560,7 +560,7 @@ function SocialLink({ href, icon, label }: { href: string; icon: React.ReactNode
       target="_blank"
       // noopener, not noreferrer — see components/social-link.tsx (I-173 attribution)
       rel="noopener"
-      className="inline-flex items-center justify-between rounded-xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm font-medium text-slate-900 transition hover:border-(--color-pine) hover:text-(--color-pine)"
+      className="inline-flex items-center justify-between rounded-xl border border-(--color-sand-strong) bg-card px-4 py-3 text-sm font-medium text-slate-900 transition hover:border-(--color-pine) hover:text-(--color-pine)"
     >
       <span className="flex items-center gap-3">
         <span className="text-(--color-pine)">{icon}</span>

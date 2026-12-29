@@ -25,7 +25,7 @@ export function CountriesBrowser({ countries, canRequest }: { countries: Country
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Type a country name"
-            className="w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine)"
+            className="w-full rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine)"
           />
         </label>
         {canRequest && (
@@ -62,7 +62,7 @@ export function CountriesBrowser({ countries, canRequest }: { countries: Country
                   <Link
                     key={c.iso}
                     href={c.href}
-                    className="group flex flex-col rounded-2xl border border-(--color-sand-strong) bg-white p-4 shadow-sm sm:p-5 transition hover:-translate-y-0.5 hover:border-(--color-pine) hover:shadow-md"
+                    className="group flex flex-col rounded-2xl border border-(--color-sand-strong) bg-card p-4 shadow-sm sm:p-5 transition hover:-translate-y-0.5 hover:border-(--color-pine) hover:shadow-md"
                   >
                     <h3 className="flex items-center gap-2.5 font-serif text-xl text-slate-950 group-hover:text-(--color-pine)">
                       <span className="text-2xl leading-none" aria-hidden="true">

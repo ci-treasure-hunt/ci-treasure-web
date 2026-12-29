@@ -423,7 +423,7 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
           rather than nested in "Extended filters", and deliberately has no caption label
           ("All practices" carries the meaning on its own). Contact Improvisation
           pre-selected; multi-select otherwise; options derived live from event data. */}
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-card p-3 shadow-sm">
         <button
           onClick={() => setParam("discipline", "all")}
           className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
@@ -448,7 +448,7 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+      <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-card p-4 shadow-sm md:p-5">
         <div className="flex flex-col gap-3 sm:flex-row">
           {/* Search bar */}
           <div className="relative flex-1">
@@ -458,7 +458,7 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
               placeholder="Search by keyword, city, or country..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-3 pr-4 pl-11 text-sm outline-none transition focus:border-violet-400 focus:bg-white focus:ring-2 focus:ring-violet-100"
+              className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-3 pr-4 pl-11 text-sm outline-none transition focus:border-violet-400 focus:bg-card focus:ring-2 focus:ring-violet-100"
             />
             {searchQuery && (
               <button
@@ -483,7 +483,7 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
               <Filter className="size-4" />
               Filters
               {activeFilterCount > 0 && !filtersOpen && (
-                <span className="rounded-full bg-violet-600 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                <span className="rounded-full bg-solid-violet px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
                   {activeFilterCount}
                 </span>
               )}
@@ -526,7 +526,7 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
               aria-label="Filter by country"
               value={selectedCountry}
               onChange={(e) => setSelectedCountry(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-44"
+              className="w-full rounded-xl border border-slate-200 bg-card px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-44"
             >
               <option value="">All Countries</option>
               {groupedCountryOptions.groups.map((group) => (
@@ -551,7 +551,7 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
               aria-label="Filter by event type"
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-44"
+              className="w-full rounded-xl border border-slate-200 bg-card px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-44"
             >
               <option value="">All Event Types</option>
               {typeOptions.map((opt) => (
@@ -566,7 +566,7 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
               aria-label="Filter by length"
               value={selectedDuration}
               onChange={(e) => setSelectedDuration(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-44"
+              className="w-full rounded-xl border border-slate-200 bg-card px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-44"
             >
               <option value="">Any Length</option>
               {DURATION_BANDS.map((band) => (
@@ -581,7 +581,7 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
               aria-label="Filter by language"
               value={selectedLanguage}
               onChange={(e) => setSelectedLanguage(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-44"
+              className="w-full rounded-xl border border-slate-200 bg-card px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-44"
             >
               <option value="">Any Language</option>
               {languageOptions.map((opt) => (
@@ -596,7 +596,7 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
               aria-label="Filter by month"
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-44"
+              className="w-full rounded-xl border border-slate-200 bg-card px-3 py-2 text-xs text-slate-700 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-100 sm:w-44"
             >
               <option value="">All Months</option>
               {monthOptions.map((opt) => (
@@ -750,7 +750,7 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
                 )}
               </>
             ) : (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white/75 px-6 py-16 text-center">
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-card/75 px-6 py-16 text-center">
                 <p className="font-serif text-xl text-slate-900 font-medium">No gatherings found matching filters.</p>
                 <p className="mt-2 text-sm text-slate-500">
                   Try widening your parameters or clearing the search box.
@@ -802,7 +802,7 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
       </div>
 
       {/* Is your event missing? */}
-      <p className="rounded-xl border border-slate-200 bg-white px-6 py-5 text-center text-sm text-slate-600">
+      <p className="rounded-xl border border-slate-200 bg-card px-6 py-5 text-center text-sm text-slate-600">
         Is your event missing?{" "}
         <a
           href={TELEGRAM_URL}

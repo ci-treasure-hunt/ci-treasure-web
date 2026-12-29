@@ -5,7 +5,7 @@
 // behind Turnstile because the text lands in an admin queue.
 
 import { useState, useTransition } from "react";
-import { Turnstile } from "@marsidev/react-turnstile";
+import { Turnstile } from "@/components/themed-turnstile";
 
 import { GROUP_LINK_FIELD, SUGGESTION_FIELDS, SUGGESTION_TYPES, TYPES_WITH_FIELDS } from "@/lib/community-suggest-options";
 import { suggestCommunityEdit } from "@/lib/community-suggest-action";
@@ -79,7 +79,7 @@ export function SuggestEditButton({ communityId, communityName }: { communityId:
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[1.5rem] border border-white/80 bg-white p-6 text-left shadow-xl">
+          <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[1.5rem] border border-card-edge bg-card p-6 text-left shadow-xl">
             <h2 className="font-serif text-xl text-slate-950">Suggest an edit</h2>
             <p className="mt-1 text-sm text-slate-500">{communityName}</p>
 
@@ -188,7 +188,7 @@ export function SuggestEditButton({ communityId, communityName }: { communityId:
                   onSuccess={setToken}
                   onExpire={() => setToken("")}
                   onError={() => setToken("")}
-                  options={{ theme: "light", size: "flexible" }}
+                  options={{ size: "flexible" }}
                 />
 
                 {error ? <p className="text-sm text-red-600">{error}</p> : null}
@@ -215,4 +215,4 @@ export function SuggestEditButton({ communityId, communityName }: { communityId:
 }
 
 const inputClassName =
-  "w-full rounded-xl border border-(--color-sand-strong) bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-(--color-pine)";
+  "w-full rounded-xl border border-(--color-sand-strong) bg-card px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-(--color-pine)";

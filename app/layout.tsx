@@ -10,6 +10,7 @@ import "./globals.css";
 import NavigationTracker from "@/components/navigation-tracker";
 import ServiceWorkerRegistration from "@/components/service-worker-registration";
 import { supportHref } from "@/lib/support";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { SiteHeader } from "@/components/site-header";
 import { getFullCountryPageLinks } from "@/lib/country-pages";
 import { getCountryLabelWithArticle } from "@/lib/event-display";
@@ -107,7 +108,8 @@ export default async function RootLayout({
   const countryLinks = await getFullCountryPageLinks();
 
   return (
-    <html lang="en">
+    // suppressHydrationWarning: THEME_INIT_SCRIPT adds the `dark` class before React starts.
+    <html lang="en" suppressHydrationWarning>
       {/* Half the homepage/entity-page images load from this origin — preconnecting lets the
           browser open the connection (DNS + TCP + TLS) ahead of the first actual image request
           instead of discovering it mid-render. Flagged by PageSpeed Insights (I-136). Rendered
@@ -117,6 +119,8 @@ export default async function RootLayout({
           wrapped version never appeared in rendered output). */}
       <link rel="preconnect" href="https://ormttcjjsumbmvyennfx.supabase.co" />
       <body className={`${sans.variable} ${serif.variable} antialiased`}>
+        {/* First in <body>, so the saved mode is set before anything is painted (I-207). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c") }}
@@ -181,7 +185,7 @@ export default async function RootLayout({
               </div>
             </nav>
           )}
-          <footer className="border-t border-slate-200 bg-white">
+          <footer className="border-t border-slate-200 bg-card">
             <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-6 px-5 py-8 text-sm text-slate-700 sm:px-8 lg:grid lg:grid-cols-3 lg:items-center lg:px-10">
               <div className="flex flex-col items-center gap-4 lg:items-start">
                 <p className="font-serif text-2xl text-slate-950">CI Treasure Hunt</p>

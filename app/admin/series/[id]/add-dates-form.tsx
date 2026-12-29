@@ -6,7 +6,7 @@ import Link from "next/link";
 import { addDatesAction, type AddDatesState } from "../actions";
 
 const inputClass =
-  "rounded-xl border border-(--color-sand-strong) bg-white px-3 py-2 text-sm outline-none focus:border-(--color-pine)";
+  "rounded-xl border border-(--color-sand-strong) bg-card px-3 py-2 text-sm outline-none focus:border-(--color-pine)";
 
 export function AddDatesForm({
   seriesId,

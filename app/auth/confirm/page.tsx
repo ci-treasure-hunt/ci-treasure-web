@@ -101,7 +101,7 @@ export default async function AuthConfirmPage({
 
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-10 text-slate-900 sm:px-8 lg:px-10">
-      <div className="mx-auto max-w-2xl rounded-[1.75rem] border border-white/80 bg-white/90 p-8 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+      <div className="mx-auto max-w-2xl rounded-[1.75rem] border border-card-edge bg-card/90 p-8 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
         <p className="text-sm font-semibold uppercase tracking-[0.28em] text-(--color-pine)">Sign in</p>
         <h1 className="mt-3 font-serif text-4xl text-slate-950">Finish signing in</h1>
         <p className="mt-4 text-base leading-7 text-slate-700">

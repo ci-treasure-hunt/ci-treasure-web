@@ -94,7 +94,7 @@ export default async function AdminReportsPage({
             return (
               <div
                 key={r.id}
-                className="rounded-[1.5rem] border border-(--color-sand-strong) bg-white p-5 space-y-3"
+                className="rounded-[1.5rem] border border-(--color-sand-strong) bg-card p-5 space-y-3"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="space-y-1">
@@ -169,7 +169,7 @@ export default async function AdminReportsPage({
                     <div className="flex gap-3">
                       <button
                         formAction={resolveReport}
-                        className="rounded-full bg-(--color-pine) px-4 py-1.5 text-sm font-medium text-white hover:opacity-90"
+                        className="rounded-full bg-(--color-pine-solid) px-4 py-1.5 text-sm font-medium text-white hover:opacity-90"
                       >
                         Resolve
                       </button>

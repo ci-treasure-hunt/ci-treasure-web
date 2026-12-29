@@ -41,7 +41,7 @@ export function GoogleButton({ next }: { next: string }) {
         type="button"
         onClick={signIn}
         disabled={busy}
-        className="flex w-full items-center justify-center gap-3 rounded-full border border-(--color-sand-strong) bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:border-(--color-pine) disabled:opacity-50 sm:w-auto"
+        className="flex w-full items-center justify-center gap-3 rounded-full border border-(--color-sand-strong) bg-card px-5 py-3 text-sm font-semibold text-slate-800 transition hover:border-(--color-pine) disabled:opacity-50 sm:w-auto"
       >
         <svg aria-hidden="true" viewBox="0 0 18 18" className="h-[18px] w-[18px]">
           <path

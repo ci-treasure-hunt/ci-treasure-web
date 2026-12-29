@@ -229,7 +229,7 @@ export default async function DashboardPage({
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-6 text-slate-900 sm:px-8 lg:px-10">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-        <header className="flex flex-col gap-4 rounded-[1.75rem] border border-white/80 bg-white/85 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)] sm:flex-row sm:items-center sm:justify-between">
+        <header className="flex flex-col gap-4 rounded-[1.75rem] border border-card-edge bg-card/85 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)] sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.28em] text-(--color-pine)">Your dashboard</p>
             <h1 className="mt-2 font-serif text-3xl text-slate-950">
@@ -275,7 +275,7 @@ export default async function DashboardPage({
         {showNewsletterReminder ? <NewsletterReminder email={user.email!} /> : null}
 
         {!profile && pendingClaim ? (
-          <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-8 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+          <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-8 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
             <h2 className="font-serif text-2xl text-slate-950">Claim pending review</h2>
             <p className="mt-3 text-base leading-7 text-slate-700">
               Your claim for <span className="font-semibold">{pendingClaim.name}</span> is waiting for an admin to
@@ -284,7 +284,7 @@ export default async function DashboardPage({
             </p>
           </section>
         ) : !profile ? (
-          <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-8 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+          <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-8 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
             {claimSuggestion ? <ClaimSuggestionCard suggestion={claimSuggestion} /> : null}
             <h2 className={`font-serif text-2xl text-slate-950${claimSuggestion ? " mt-8" : ""}`}>
               {claimSuggestion ? "Not you?" : "Find your profile"}
@@ -348,7 +348,7 @@ export default async function DashboardPage({
               </section>
             ) : null}
 
-            <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+            <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="font-serif text-2xl text-slate-950">Events you organize</h2>
                 <div className="flex items-center gap-4">
@@ -384,7 +384,7 @@ export default async function DashboardPage({
                         </span>
                         <Link
                           href={`/dashboard/series/${s.id}`}
-                          className="self-start rounded-full border border-(--color-sand-strong) bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:border-(--color-pine) hover:text-(--color-pine)"
+                          className="self-start rounded-full border border-(--color-sand-strong) bg-card px-4 py-2 text-sm font-medium text-slate-700 hover:border-(--color-pine) hover:text-(--color-pine)"
                         >
                           See all dates · add more
                         </Link>
@@ -404,7 +404,7 @@ export default async function DashboardPage({
             </section>
 
             {teachEvents.length > 0 && (
-              <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+              <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <h2 className="font-serif text-2xl text-slate-950">Events you teach</h2>
                   {profile && (
@@ -421,7 +421,7 @@ export default async function DashboardPage({
             )}
 
             {musicEvents.length > 0 && (
-              <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+              <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <h2 className="font-serif text-2xl text-slate-950">Events you play music for</h2>
                   {profile && (
@@ -489,7 +489,7 @@ function SubmittedThanks({ live, eventSlug, fbGroups }: { live: boolean; eventSl
 function ProfileGaps({ gaps }: { gaps: string[] }) {
   const list = gaps.length === 1 ? gaps[0] : `${gaps.slice(0, -1).join(", ")} and ${gaps[gaps.length - 1]}`;
   return (
-    <section className="flex flex-col gap-3 rounded-[1.75rem] border border-(--color-sand-strong) bg-white/90 p-6 sm:flex-row sm:items-center sm:justify-between">
+    <section className="flex flex-col gap-3 rounded-[1.75rem] border border-(--color-sand-strong) bg-card/90 p-6 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h2 className="font-serif text-xl text-slate-950">Complete your profile</h2>
         <p className="mt-1 text-sm leading-6 text-slate-700">
@@ -619,7 +619,7 @@ function ClaimSuggestionCard({ suggestion }: { suggestion: ClaimSuggestion }) {
           ? "We have a profile listed with the email address you signed in with."
           : "We have a profile listed with the name on your Google account."}
       </p>
-      <div className="mt-4 rounded-xl bg-white px-4 py-3">
+      <div className="mt-4 rounded-xl bg-card px-4 py-3">
         <a
           href={`/teachers/${suggestion.slug}`}
           target="_blank"
@@ -715,7 +715,7 @@ const SHARED_STATUS: Record<string, { label: string; style: string }> = {
 function SharedEventList({ events }: { events: SharedEvent[] }) {
   const live = events.filter((e) => e.status === "published").length;
   return (
-    <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+    <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="font-serif text-2xl text-slate-950">Events you passed on</h2>

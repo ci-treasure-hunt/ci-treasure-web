@@ -85,7 +85,7 @@ export function SuggestPerson({
               key={m.id}
               type="button"
               onClick={() => void onPick(m.id, m.name, false)}
-              className="rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-left text-sm font-medium text-slate-900 hover:border-(--color-pine)"
+              className="rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-left text-sm font-medium text-slate-900 hover:border-(--color-pine)"
             >
               {m.name}
               {m.bioSnippet ? <span className="block text-xs text-slate-500">{m.bioSnippet}…</span> : null}
@@ -112,7 +112,7 @@ export function SuggestPerson({
         type="button"
         disabled={isPending}
         onClick={checkThenSuggest}
-        className="mt-2 rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-left text-sm font-medium text-slate-900 hover:border-(--color-pine) disabled:opacity-50"
+        className="mt-2 rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-left text-sm font-medium text-slate-900 hover:border-(--color-pine) disabled:opacity-50"
       >
         {isPending ? "Checking…" : `Suggest "${name}" as a new ${kind}`}
       </button>

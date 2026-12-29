@@ -200,7 +200,7 @@ export default async function EditEventPage({
             re-approval.
           </p>
           {event.series_id ? (
-            <p className="mt-3 rounded-2xl border border-(--color-sand-strong) bg-white/80 px-4 py-3 text-sm text-slate-700">
+            <p className="mt-3 rounded-2xl border border-(--color-sand-strong) bg-card/80 px-4 py-3 text-sm text-slate-700">
               This is one date of a repeating event. Changes here apply to this date only
               {otherSeriesDates > 0 ? ", unless you tick “Also apply my changes” next to Save" : ""}.{" "}
               <Link href={`/dashboard/series/${event.series_id}`} className="font-semibold text-(--color-pine) underline">
@@ -227,7 +227,7 @@ export default async function EditEventPage({
         </div>
 
         {hasSegments ? (
-          <section className="mt-6 rounded-[1.75rem] border border-white/80 bg-white/70 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+          <section className="mt-6 rounded-[1.75rem] border border-card-edge bg-card/70 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
             <h3 className="font-serif text-2xl text-slate-950">Session schedule</h3>
             <p className="mt-1 text-sm text-slate-600">
               Read-only here. Contact an admin to update the schedule.

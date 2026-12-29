@@ -1,6 +1,6 @@
 "use client";
 
-import { Turnstile } from "@marsidev/react-turnstile";
+import { Turnstile } from "@/components/themed-turnstile";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
@@ -59,7 +59,7 @@ function AlertForm({
   }
 
   return (
-    <div className="rounded-xl border border-(--color-sand-strong) border-l-4 border-l-(--color-pine) bg-white p-5">
+    <div className="rounded-xl border border-(--color-sand-strong) border-l-4 border-l-(--color-pine) bg-card p-5">
       <h2 className="font-serif text-xl text-slate-900">{picker ? "Your country is missing?" : `Hear about new events in ${country}`}</h2>
       {result === "pending" ? (
         <p role="status" className="mt-2 text-base leading-7 text-emerald-800">
@@ -81,7 +81,7 @@ function AlertForm({
               aria-label="Country"
               value={iso}
               onChange={(e) => picker.onPick(e.target.value)}
-              className="mt-4 w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine) sm:max-w-sm"
+              className="mt-4 w-full rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine) sm:max-w-sm"
             >
               <option value="">Choose a country</option>
               {picker.choices.map((c) => (
@@ -100,7 +100,7 @@ function AlertForm({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine) sm:max-w-sm"
+              className="w-full rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-base text-slate-950 outline-none transition focus:border-(--color-pine) sm:max-w-sm"
             />
             <button
               type="submit"
@@ -121,7 +121,7 @@ function AlertForm({
           </label>
           {started && siteKey ? (
             <div className="mt-3">
-              <Turnstile key={widgetKey} siteKey={siteKey} onSuccess={setToken} onExpire={() => setToken(null)} options={{ theme: "light" }} />
+              <Turnstile key={widgetKey} siteKey={siteKey} onSuccess={setToken} onExpire={() => setToken(null)} />
             </div>
           ) : null}
           {result ? (

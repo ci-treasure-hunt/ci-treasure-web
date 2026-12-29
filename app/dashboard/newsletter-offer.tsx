@@ -63,7 +63,7 @@ export function NewsletterOffer({ email }: { email: string }) {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <section className="rounded-[1.75rem] border border-(--color-sand-strong) bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+    <section className="rounded-[1.75rem] border border-(--color-sand-strong) bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
       {children}
     </section>
   );

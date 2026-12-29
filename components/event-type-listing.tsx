@@ -42,7 +42,7 @@ export async function EventTypeListing({ config }: { config: EventTypePageConfig
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-10 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-7xl">
-        <header className="mb-8 overflow-hidden rounded-[2rem] border border-white/80 shadow-[0_25px_90px_rgba(105,73,22,0.12)]">
+        <header className="mb-8 overflow-hidden rounded-[2rem] border border-card-edge shadow-[0_25px_90px_rgba(105,73,22,0.12)]">
           {/* Same gradient-band pattern as /teachers/[slug] and /venues/[slug] — the type's
               accent color is otherwise invisible on this page, since EventCard only falls back
               to it when an event has no photo, and nearly every event here does. */}
@@ -59,7 +59,7 @@ export async function EventTypeListing({ config }: { config: EventTypePageConfig
               styled against a colored background. The bar renders for the guide alone when there
               are no events, which is exactly when a reader has least else to do here. */}
           {(events.length > 0 || config.guide) && (
-            <div className="flex flex-col gap-2 bg-white px-6 py-4 text-sm font-medium text-slate-700 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-8">
+            <div className="flex flex-col gap-2 bg-card px-6 py-4 text-sm font-medium text-slate-700 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:px-8">
               {events.length > 0 && (
                 <div className="flex gap-8">
                   <span className="flex items-center gap-2">
@@ -89,7 +89,7 @@ export async function EventTypeListing({ config }: { config: EventTypePageConfig
 
         {config.type === "jam" ? (
           // One-day events are not shared in the Facebook groups; the local groups are where they live.
-          <div className="mb-8 rounded-2xl border border-(--color-sand-strong) border-l-4 border-l-(--color-pine) bg-white p-5 text-slate-700">
+          <div className="mb-8 rounded-2xl border border-(--color-sand-strong) border-l-4 border-l-(--color-pine) bg-card p-5 text-slate-700">
             <p className="font-serif text-lg text-slate-950">Your city is not in the list?</p>
             <p className="mt-1 text-sm leading-6">
               Most regular jams and classes are announced only in local groups.{" "}

@@ -23,7 +23,7 @@ export default function NewCommunityPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-card p-6 shadow-sm">
           <CommunitySubmitForm />
         </div>
       </section>

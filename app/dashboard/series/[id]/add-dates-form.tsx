@@ -11,7 +11,7 @@ import { type OrganizerTeacherItem } from "@/lib/organizer-events";
 import { addOrganizerSeriesDates, type OrganizerAddDatesResult } from "./actions";
 
 const inputClass =
-  "w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm text-slate-950 outline-none transition focus:border-(--color-pine)";
+  "w-full rounded-2xl border border-(--color-sand-strong) bg-card px-4 py-3 text-sm text-slate-950 outline-none transition focus:border-(--color-pine)";
 
 type Mode = "same" | "pick";
 
@@ -64,7 +64,7 @@ export function SeriesAddDatesForm({
   }
 
   return (
-    <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+    <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
       <h2 className="font-serif text-2xl text-slate-950">Add dates</h2>
       <p className="mt-2 text-sm text-slate-600">
         New dates copy everything from {latest ? `the latest date (${latest.date})` : "the series"}: time, place,

@@ -29,7 +29,7 @@ export function CommunityReviewActions({ communityId }: { communityId: string })
           type="button"
           disabled={pending}
           onClick={() => act(() => approveCommunity(communityId))}
-          className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="rounded-full bg-solid-emerald px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
           Approve
         </button>
@@ -55,14 +55,14 @@ export function CommunityReviewActions({ communityId }: { communityId: string })
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Reason (internal, kept in admin notes)"
-            className="w-full rounded-2xl border border-(--color-sand-strong) bg-white px-3 py-2 text-sm outline-none focus:border-(--color-pine)"
+            className="w-full rounded-2xl border border-(--color-sand-strong) bg-card px-3 py-2 text-sm outline-none focus:border-(--color-pine)"
             rows={2}
           />
           <button
             type="button"
             disabled={pending}
             onClick={() => act(() => rejectCommunity(communityId, reason))}
-            className="rounded-full bg-rose-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="rounded-full bg-solid-rose px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
           >
             Confirm reject
           </button>

@@ -92,7 +92,7 @@ export default async function AdminCommunitiesPage({
     .eq("status", "pending");
 
   return (
-    <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+    <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.28em] text-(--color-pine)">Communities</p>
@@ -130,7 +130,7 @@ export default async function AdminCommunitiesPage({
             {s}
           </label>
         ))}
-        <select name="type" defaultValue={selectedType} className="rounded-full border border-(--color-sand-strong) bg-white px-3 py-1.5 text-sm">
+        <select name="type" defaultValue={selectedType} className="rounded-full border border-(--color-sand-strong) bg-card px-3 py-1.5 text-sm">
           <option value="">all types</option>
           {COMMUNITY_TYPES.map((t) => (
             <option key={t} value={t}>{t}</option>
@@ -145,7 +145,7 @@ export default async function AdminCommunitiesPage({
           name="q"
           defaultValue={query}
           placeholder="Search name or city..."
-          className="rounded-full border border-(--color-sand-strong) bg-white px-4 py-1.5 text-sm"
+          className="rounded-full border border-(--color-sand-strong) bg-card px-4 py-1.5 text-sm"
         />
         <button type="submit" className="rounded-full bg-(--color-ink) px-4 py-1.5 text-xs font-semibold text-(--color-mist)">
           Apply

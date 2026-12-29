@@ -26,14 +26,14 @@ export function ResolveSuggestionActions({ suggestionId }: { suggestionId: strin
         value={note}
         onChange={(e) => setNote(e.target.value)}
         placeholder="Note (optional, internal)"
-        className="w-full rounded-2xl border border-(--color-sand-strong) bg-white px-3 py-2 text-sm outline-none focus:border-(--color-pine)"
+        className="w-full rounded-2xl border border-(--color-sand-strong) bg-card px-3 py-2 text-sm outline-none focus:border-(--color-pine)"
       />
       <div className="flex gap-2">
         <button
           type="button"
           disabled={pending}
           onClick={() => resolve("applied")}
-          className="rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="rounded-full bg-solid-emerald px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
           Applied
         </button>

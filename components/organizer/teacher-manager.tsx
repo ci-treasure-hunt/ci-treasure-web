@@ -109,7 +109,7 @@ export function TeacherManager({
   }
 
   return (
-    <section className="mt-6 rounded-[1.75rem] border border-white/80 bg-white/70 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
+    <section className="mt-6 rounded-[1.75rem] border border-card-edge bg-card/70 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
       <h3 className="font-serif text-2xl text-slate-950">Teachers</h3>
       <p className="mt-1 text-sm text-slate-600">
         Add or remove teachers and musicians linked to this event.
@@ -134,7 +134,7 @@ export function TeacherManager({
                 value={teacher.role}
                 onChange={(e) => handleUpdateRole(teacher.id, e.target.value)}
                 disabled={isPending}
-                className="rounded-full border border-(--color-sand-strong) bg-white px-3 py-1 text-xs font-medium text-slate-700 focus:border-(--color-pine) focus:outline-none disabled:opacity-50"
+                className="rounded-full border border-(--color-sand-strong) bg-card px-3 py-1 text-xs font-medium text-slate-700 focus:border-(--color-pine) focus:outline-none disabled:opacity-50"
               >
                 {ROLES.map((role) => (
                   <option key={role} value={role}>
@@ -165,7 +165,7 @@ export function TeacherManager({
               placeholder="Search by name..."
               value={search}
               onChange={(e) => handleSearch(e.target.value)}
-              className="w-full rounded-full border border-(--color-sand-strong) bg-white py-2 pl-10 pr-4 text-sm text-slate-900 focus:border-(--color-pine) focus:outline-none"
+              className="w-full rounded-full border border-(--color-sand-strong) bg-card py-2 pl-10 pr-4 text-sm text-slate-900 focus:border-(--color-pine) focus:outline-none"
             />
             {isSearching && (
               <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-slate-400" />
@@ -188,7 +188,7 @@ export function TeacherManager({
           )}
 
           {results.length > 0 && (
-            <ul className="absolute z-10 mt-2 w-full rounded-2xl border border-(--color-sand-strong) bg-white py-2 shadow-lg">
+            <ul className="absolute z-10 mt-2 w-full rounded-2xl border border-(--color-sand-strong) bg-card py-2 shadow-lg">
               {results.map((profile) => (
                 <li key={profile.id}>
                   <button
@@ -221,7 +221,7 @@ export function TeacherManager({
             <select
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value)}
-              className="rounded-full border border-(--color-sand-strong) bg-white px-3 py-1 text-xs font-medium text-slate-700 focus:border-(--color-pine) focus:outline-none"
+              className="rounded-full border border-(--color-sand-strong) bg-card px-3 py-1 text-xs font-medium text-slate-700 focus:border-(--color-pine) focus:outline-none"
             >
               {ROLES.map((role) => (
                 <option key={role} value={role}>
@@ -232,7 +232,7 @@ export function TeacherManager({
             <button
               onClick={handleAdd}
               disabled={isPending}
-              className="flex items-center gap-1 rounded-full bg-(--color-pine) px-4 py-1.5 text-xs font-bold text-white hover:bg-(--color-pine-strong) disabled:opacity-50"
+              className="flex items-center gap-1 rounded-full bg-(--color-pine-solid) px-4 py-1.5 text-xs font-bold text-white hover:bg-(--color-pine-strong) disabled:opacity-50"
             >
               {isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
               Add

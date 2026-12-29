@@ -50,7 +50,7 @@ export default async function NewEventPage() {
             </p>
           ) : null}
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-200 bg-card p-6 shadow-sm">
           <EventStep1Form availablePractices={availablePractices} mode={{ signedIn: Boolean(user), hasProfile }} />
         </div>
       </div>
