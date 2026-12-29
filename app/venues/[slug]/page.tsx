@@ -231,7 +231,7 @@ export default async function VenuePage({ params }: VenuePageProps) {
 
                 <div className="space-y-8">
                   <div className="space-y-4">
-                    <h3 className="text-sm font-bold uppercase tracking-widest text-slate-500">
+                    <h3 id="upcoming" className="scroll-mt-6 text-sm font-bold uppercase tracking-widest text-slate-500">
                       Upcoming Events
                     </h3>
                     {upcoming.length > 0 ? (

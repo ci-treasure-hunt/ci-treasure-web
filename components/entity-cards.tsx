@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin } from "lucide-react";
+import { CalendarDays, MapPin } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { GENERIC_ACCENT_GRADIENT } from "@/lib/event-display";
@@ -8,9 +8,10 @@ import { getMediumUrl, toCdnUrl } from "@/lib/image-url";
 // Built for I-132's country pages (Venues section), reused wherever a venue connection deserves
 // real presence rather than a bare link — I-153's community/profile cross-links included, since
 // venues reliably have real photography in a way communities and profiles mostly don't yet.
-export function VenueCard({ venue, roleLabel, headingLevel: Heading = "h3" }: {
+export function VenueCard({ venue, roleLabel, upcomingLabel, headingLevel: Heading = "h3" }: {
   venue: { name: string; slug: string; city: string | null; description: string | null; imageUrl: string | null };
   roleLabel?: string | null;
+  upcomingLabel?: string;
   headingLevel?: "h3" | "h4";
 }) {
   const imageUrl = venue.imageUrl?.trim() ?? "";
@@ -33,6 +34,14 @@ export function VenueCard({ venue, roleLabel, headingLevel: Heading = "h3" }: {
         </Heading>
         {venue.city && <p className="text-sm text-slate-500">{venue.city}</p>}
         {venue.description && <p className="mt-1 line-clamp-2 text-sm text-slate-600">{venue.description}</p>}
+        {upcomingLabel && (
+          <p className="mt-2 text-sm font-medium text-(--color-pine)">
+            <Link href={`/venues/${venue.slug}#upcoming`} className="inline-flex items-center gap-1.5 hover:underline">
+              <CalendarDays className="size-4 shrink-0" aria-hidden="true" />
+              {upcomingLabel}
+            </Link>
+          </p>
+        )}
       </div>
     </div>
   );

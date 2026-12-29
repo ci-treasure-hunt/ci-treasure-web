@@ -2,6 +2,7 @@ import { createAdminClient, hasAdminCredentials } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, SNAPSHOT_REVALIDATE_SECONDS } from "@/lib/cache-tags";
+import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { createClient as createStaticClient } from "@/lib/supabase/static";
 import { mapEventRow, SupabaseEventRow, LinkItem, getLinkLabel, linkSortKey } from "./events";
 import { upcomingClassSeriesFilter } from "./event-display";
@@ -360,6 +361,56 @@ const loadVenueList = unstable_cache(
   ["venue-list-v2"],
   { tags: [CACHE_TAGS.venues], revalidate: SNAPSHOT_REVALIDATE_SECONDS },
 );
+
+// Venue id -> "3 upcoming events", for the cards on /venues. A recurring series counts as one event;
+// a venue whose only entry is such a series shows its dates instead ("24 upcoming dates").
+// Deliberately not tagged `events`: /venues would inherit the tag and re-render after each of the
+// ~50 event writes a day (I-175). A count can therefore lag behind a new event by about a day.
+const loadUpcomingLabelsByVenue = unstable_cache(
+  async (today: string): Promise<Record<string, string>> => {
+    const supabase = createStaticClient();
+    const { data, error } = await fetchAllRows((from, to) =>
+      supabase
+        .from("events")
+        .select("id, venue_id, series_id, event_series(series_type)")
+        .eq("status", "published")
+        .not("venue_id", "is", null)
+        .not("cancelled", "is", true)
+        .gte("end_date", today)
+        .or(upcomingClassSeriesFilter(today))
+        .order("id")
+        .range(from, to),
+    );
+    if (error) throw new Error(error.message);
+
+    type Row = { id: string; venue_id: string; series_id: string | null; event_series: { series_type: string } | null };
+    const byVenue = new Map<string, { dates: number; entries: Set<string> }>();
+    for (const row of data as unknown as Row[]) {
+      const venue = byVenue.get(row.venue_id) ?? { dates: 0, entries: new Set<string>() };
+      venue.dates += 1;
+      venue.entries.add(row.event_series?.series_type === "recurring" && row.series_id ? row.series_id : row.id);
+      byVenue.set(row.venue_id, venue);
+    }
+    return Object.fromEntries(
+      Array.from(byVenue, ([id, { dates, entries }]) => [
+        id,
+        entries.size > 1 ? `${entries.size} upcoming events` : dates > 1 ? `${dates} upcoming dates` : "1 upcoming event",
+      ]),
+    );
+  },
+  ["venue-upcoming-labels-v1"],
+  { revalidate: SNAPSHOT_REVALIDATE_SECONDS },
+);
+
+// The label is an extra: if it cannot load, the venue list still renders without it.
+export async function getUpcomingLabelsByVenue(today: string): Promise<Record<string, string>> {
+  try {
+    return await loadUpcomingLabelsByVenue(today);
+  } catch (error) {
+    console.error("Upcoming events per venue failed to load", error);
+    return {};
+  }
+}
 
 export async function getVenues(): Promise<VenuesResponse> {
   try {

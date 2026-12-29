@@ -23,6 +23,8 @@ type VenuesClientProps = {
   initialCountries: Array<{ value: string; label: string }>;
   /** ISO code -> slug, only for countries that have a page. */
   countryPageSlugs: Record<string, string>;
+  /** Venue id -> "3 upcoming events"; venues without upcoming events are missing. */
+  upcomingLabels: Record<string, string>;
   initialError: string | null;
 };
 
@@ -30,6 +32,7 @@ export function VenuesClient({
   initialVenues,
   initialCountries,
   countryPageSlugs,
+  upcomingLabels,
   initialError,
 }: VenuesClientProps) {
   const searchParams = useSearchParams();
@@ -239,6 +242,7 @@ export function VenuesClient({
                       label={group.label}
                       venues={group.venues}
                       pageSlug={countryPageSlugs[group.iso]}
+                      upcomingLabels={upcomingLabels}
                       showAll={isFiltered}
                     />
                   ))}
@@ -286,12 +290,14 @@ function CountrySection({
   label,
   venues,
   pageSlug,
+  upcomingLabels,
   showAll,
 }: {
   iso: string;
   label: string;
   venues: VenueListItem[];
   pageSlug: string | undefined;
+  upcomingLabels: Record<string, string>;
   showAll: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -315,7 +321,7 @@ function CountrySection({
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {visible.map((venue) => (
-          <VenueCard key={venue.id} venue={venue} headingLevel="h4" />
+          <VenueCard key={venue.id} venue={venue} upcomingLabel={upcomingLabels[venue.id]} headingLevel="h4" />
         ))}
       </div>
       {visible.length < venues.length && (

@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { Suspense } from "react";
 import { Globe, MapPin } from "lucide-react";
 import { getCountryPageSlugs } from "@/lib/country-pages";
-import { getVenues } from "@/lib/venues";
+import { getUpcomingLabelsByVenue, getVenues } from "@/lib/venues";
 import { VenuesClient } from "./venues-client";
 import { SITE_URL, SITE_OG_IMAGE } from "@/lib/site";
 import { EntityIndex } from "@/components/entity-index";
@@ -44,9 +44,10 @@ export const metadata: Metadata = {
 export const revalidate = 86400;
 
 export default async function VenuesPage() {
-  const [{ venues, countries, venueCount, countryCount, error }, countryPageSlugs] = await Promise.all([
+  const [{ venues, countries, venueCount, countryCount, error }, countryPageSlugs, upcomingLabels] = await Promise.all([
     getVenues(),
     getCountryPageSlugs(),
+    getUpcomingLabelsByVenue(new Date().toISOString().slice(0, 10)),
   ]);
 
   return (
@@ -88,6 +89,7 @@ export default async function VenuesPage() {
             initialVenues={venues}
             initialCountries={countries}
             countryPageSlugs={countryPageSlugs}
+            upcomingLabels={upcomingLabels}
             initialError={error}
           />
         </Suspense>
