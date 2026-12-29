@@ -95,6 +95,8 @@ const NATIONAL_COMMUNITY_SLUGS: Record<string, string[]> = {
   PE: ["contacto-improvisacion-peru"],
   UY: ["contact-improvisacion-uruguay"],
   UA: ["contact-impro-ukraine"],
+  // The national Facebook group; Bucharest and Cluj have their own (2026-12-29).
+  RO: ["contact-improvisation-romania"],
 };
 
 export type CountrySummary = {
