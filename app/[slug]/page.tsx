@@ -12,11 +12,13 @@ import { FB_REGIONAL_GROUPS, FB_REGION_PHRASE, getFbRegion } from "@/lib/fb-grou
 import { ExpandableList } from "@/components/expandable-list";
 import { CompactCommunityRow, CompactTeacherRow } from "@/components/compact-entity-row";
 import { VenueCard } from "@/components/entity-cards";
+import { PlacePage } from "@/components/place-page";
 import { COMMUNITY_SUBMIT_URL, getPrimaryJoinUrl, type Community } from "@/lib/communities";
 import { hasCountryAlerts } from "@/lib/country-alerts";
 import { getAllCountrySlugs, getAllCountrySummaries, getCountryPageData } from "@/lib/country-pages";
 import { getContinent } from "@/lib/entity-continents";
 import { getCountryLabelWithArticle } from "@/lib/event-display";
+import { getPlace, getPlacePageData } from "@/lib/place-pages";
 import { getCountryFlag } from "@/lib/utils";
 import { SITE_URL } from "@/lib/site";
 
@@ -53,7 +55,17 @@ function isLongRunning({ startDate, endDate }: { startDate: string; endDate: str
 export async function generateMetadata({ params }: CountryPageProps): Promise<Metadata> {
   const { slug } = await params;
   const country = await getCountryPageData(slug);
-  if (!country) return {};
+  if (!country) {
+    // I-133 test stage: city pages are noindexed until approved.
+    const place = getPlace(slug);
+    if (!place) return {};
+    return {
+      title: `Contact Improvisation in ${place.name}: jams, classes and workshops — CI Treasure Hunt`,
+      description: `Where to dance Contact Improvisation in ${place.name}: regular jams and classes, workshops, venues, groups and teachers.`,
+      alternates: { canonical: `${SITE_URL}/${place.slug}` },
+      robots: { index: false, follow: false },
+    };
+  }
 
   // Sliced to 160 as a safety net: length varies with the country name (e.g. "Bosnia and
   // Herzegovina" alone pushes this past the target band), and nothing currently populated is
@@ -139,7 +151,11 @@ function renderSourceCitations(text: string): ReactNode[] {
 export default async function CountryPage({ params }: CountryPageProps) {
   const { slug } = await params;
   const country = await getCountryPageData(slug);
-  if (!country) notFound();
+  if (!country) {
+    const placeData = await getPlacePageData(slug);
+    if (placeData) return <PlacePage data={placeData} />;
+    notFound();
+  }
 
   const { label, iso, summaryText, summaryUpdatedAt, nationalCommunities, communities, teachers, events, venues, mapMarkers, isEmpty, nearbyEvents } = country;
   const [summaryBody, summarySources] = splitSummarySources(summaryText);
