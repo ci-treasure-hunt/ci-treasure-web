@@ -197,6 +197,11 @@ and sensation instead of by steps, often very slow, and unconcerned with looking
 number of CI teachers also work in butoh, and it appears on European CI festival programs, usually
 as a morning practice or a single workshop rather than a strand of its own.
 
+**[Water dance and aquatic bodywork](/water-dance)** take movement into the water. In water dance,
+dancing in or under water is the practice itself. In aquatic bodywork, such as Watsu, one person
+floats while another moves them. Both change what weight, balance and touch feel like, and some CI
+festivals and retreats also take the dance into a lake or the sea.
+
 One practical difference between this group and the practices above: several of them are
 trademarked, with training that leads to a certificate. 5Rhythms and Body-Mind Centering are both
 registered marks with their own teacher certification, and AcroYoga teachers are certified by the

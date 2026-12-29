@@ -5,6 +5,7 @@ import { CalendarDays } from "lucide-react";
 import { EventCard } from "@/components/event-card";
 import { FbGroupLinks } from "@/components/fb-group-links";
 import { PracticeCommunities } from "@/components/practice-communities";
+import { PracticeGuideLink } from "@/components/practice-guide-link";
 import { FB_WATER_GROUP } from "@/lib/fb-groups";
 import { getWaterEvents, WATER_FEATURE } from "@/lib/events";
 import type { EventListItem } from "@/lib/event-display";
@@ -129,6 +130,8 @@ export default async function WaterDancePage() {
         </div>
 
         <PracticeCommunities practices={WATER_PRACTICES} className="mt-12" />
+
+        <PracticeGuideLink className="mt-8" />
       </div>
     </main>
   );

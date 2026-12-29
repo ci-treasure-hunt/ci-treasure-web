@@ -5,6 +5,7 @@ import { CalendarDays, ExternalLink } from "lucide-react";
 import { CompactTeacherRow } from "@/components/compact-entity-row";
 import { EventCard } from "@/components/event-card";
 import { PracticeCommunities } from "@/components/practice-communities";
+import { PracticeGuideLink } from "@/components/practice-guide-link";
 import { ExpandableList } from "@/components/expandable-list";
 import { getPracticeEvents } from "@/lib/events";
 import type { PracticePageConfig } from "@/lib/practice-pages";
@@ -136,6 +137,8 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
             </ul>
           </section>
         )}
+
+        <PracticeGuideLink className="mt-8" />
       </div>
     </main>
   );
