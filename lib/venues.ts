@@ -465,6 +465,21 @@ async function fetchVenueRingPool(countryIsos: string[] | null): Promise<VenueRi
 
 // I-150: "also browse" ring neighbors for a venue's own detail page. Same country -> continent
 // -> global widening as getTeacherRingNeighbors (lib/teachers.ts).
+// The public venues of a community's city, for the community page.
+export async function getCityVenues(city: string | null, countryIso: string | null): Promise<VenueRingItem[]> {
+  if (!hasSupabaseEnv() || !city || !countryIso) return [];
+  const { data, error } = await createStaticClient()
+    .from("venues")
+    .select("slug, name, city, image_url")
+    .eq("city", city)
+    .eq("country", countryIso)
+    .eq("visibility", "public")
+    .order("name");
+  // Throw rather than cache the page without its venues (I-175).
+  if (error) throw new Error(error.message);
+  return data.map(({ image_url, ...venue }) => ({ ...venue, imageUrl: image_url }));
+}
+
 export async function getVenueRingNeighbors(
   slug: string,
   country: string | null,

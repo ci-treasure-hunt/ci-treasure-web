@@ -43,7 +43,7 @@ import {
   COMMUNITY_RELATED_EVENTS_LIMIT,
   getCommunityBySlug,
   getCommunityOwnEvents,
-  getCommunityEventsByCountry,
+  getCommunityEventsByPlace,
   getCommunityEventsByPractice,
   getPracticeCommunities,
   hasUpcomingCiEvents,
@@ -58,6 +58,7 @@ import {
 import { getCountryPageLink } from "@/lib/country-pages";
 import { buildRing } from "@/lib/entity-ring";
 import { neighborPracticeFamily } from "@/lib/practice-family";
+import { getCityVenues } from "@/lib/venues";
 import { getCountryFlag } from "@/lib/utils";
 import { SITE_URL, buildEntityTitle } from "@/lib/site";
 import { ogImage, socialImageUrl } from "@/lib/og-image";
@@ -158,15 +159,15 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
   // I-197: a group of another practice points to its own field, not to the CI events around it.
   const family = neighborPracticeFamily(community.discipline);
 
-  const [publishedInvitePlatforms, expiredInvitePlatforms, ownEvents, countryEvents, countryLink, ring, practiceGroups, ciNearby] = await Promise.all([
+  const [publishedInvitePlatforms, expiredInvitePlatforms, ownEvents, countryLink, ring, practiceGroups, ciNearby, cityVenues] = await Promise.all([
     getPublishedInvitePlatforms(community.id),
     getExpiredInvitePlatforms(community.id),
     getCommunityOwnEvents(community.id),
-    family ? [] : getCommunityEventsByCountry(community.country),
     getCountryPageLink(community.country),
     family ? null : getCommunityRingNeighbors(community.slug, community.country),
     family ? getPracticeCommunities(family.practices) : [],
     family ? hasUpcomingCiEvents(community.country) : false,
+    family ? [] : getCityVenues(community.city, community.country),
   ]);
   const ringItems = ring?.items ?? buildRing(practiceGroups, community.slug, 3);
   const ringHeading = family ? `More ${family.label} communities` : ringSectionHeading(
@@ -179,9 +180,13 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
   const expiredLabels = expiredInvitePlatforms.map((p) => CHAT_PLATFORM_LABEL[p]);
   const onlyExpiredInvites = expiredInvitePlatforms.length > 0 && !hasPublishedInvites;
   const ownEventIds = new Set(ownEvents.map((e) => e.id));
+  const placeEvents = family ? null : await getCommunityEventsByPlace(community.city, community.country, ownEventIds);
+  const cityEvents = placeEvents?.city ?? [];
   const relatedEvents = family
     ? await getCommunityEventsByPractice(family.practices, community.country, ownEventIds)
-    : countryEvents.filter((e) => !ownEventIds.has(e.id));
+    : (placeEvents?.country ?? []);
+  const linkedVenueSlugs = new Set(community.associatedVenues.map((v) => v.slug));
+  const otherCityVenues = cityVenues.filter((v) => !linkedVenueSlugs.has(v.slug));
 
   type LinkRow = { type: string; href: string; label: string; icon: React.ReactNode };
   const communityLinks: LinkRow[] = [];
@@ -340,7 +345,20 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
                 </section>
               )}
 
-              {(ownEvents.length > 0 || relatedEvents.length > 0) && (
+              {otherCityVenues.length > 0 && (
+                <section className="space-y-3">
+                  <h2 className="font-serif text-2xl text-slate-950">
+                    {community.associatedVenues.length > 0 ? "More venues" : "Venues"} in {community.city}
+                  </h2>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {otherCityVenues.map((venue) => (
+                      <VenueCard key={venue.slug} venue={{ ...venue, description: null }} />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {(ownEvents.length > 0 || cityEvents.length > 0 || relatedEvents.length > 0) && (
                 <section className="space-y-8">
                   <h2 className="font-serif text-3xl text-slate-950">Events</h2>
 
@@ -357,12 +375,26 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
                     </div>
                   )}
 
+                  {cityEvents.length > 0 && placeEvents && (
+                    <div className="space-y-4">
+                      <h3 className="text-sm font-bold uppercase tracking-widest text-slate-500">
+                        Coming up in {community.city}
+                        {placeEvents.cityTotal > cityEvents.length ? ` (next ${cityEvents.length} of ${placeEvents.cityTotal})` : ""}
+                      </h3>
+                      <div className="grid gap-4">
+                        {cityEvents.map((event) => (
+                          <EventListItem key={event.id} event={event} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {relatedEvents.length > 0 && (
                     <div className="space-y-4">
                       <h3 className="text-sm font-bold uppercase tracking-widest text-slate-500">
                         {family
                           ? `Upcoming ${family.label} events`
-                          : `Also happening in ${getCountryLabelWithArticle(community.country ?? "")}`}
+                          : `${cityEvents.length > 0 ? "Elsewhere" : "Also happening"} in ${getCountryLabelWithArticle(community.country ?? "")}`}
                       </h3>
                       <div className="grid gap-4">
                         {relatedEvents.map((event) => (

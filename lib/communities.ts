@@ -6,7 +6,14 @@ import { createClient as createStaticClient } from "@/lib/supabase/static";
 import { countryName } from "./countries";
 import { mapEventRow, type SupabaseEventRow } from "./events";
 import { getContinent, getContinentCountries } from "./entity-continents";
-import { collapseRecurringSeries, getCountryLabel, isUpcomingListing, upcomingClassSeriesFilter } from "./event-display";
+import {
+  collapseRecurringSeries,
+  getCountryLabel,
+  isOnlineEvent,
+  isUpcomingListing,
+  upcomingClassSeriesFilter,
+  type EventListItem,
+} from "./event-display";
 import { buildRing, RING_MIN_POOL, type RingEntity, type RingTier } from "./entity-ring";
 import { ownCountryFirst } from "./practice-family";
 import { safeExternalUrl } from "./url-safety";
@@ -619,6 +626,24 @@ export async function resolveCommunitySlugRedirect(slug: string): Promise<string
 
 export const COMMUNITY_RELATED_EVENTS_LIMIT = 5;
 
+// The CI communities of a venue's city, for the venue page. Exact city match, like the event page's
+// nearby block; country-wide communities carry the country name as city, so they never match.
+export async function getCityCommunities(city: string | null, countryIso: string | null): Promise<CommunityRingItem[]> {
+  if (!hasSupabaseEnv() || !city || !countryIso) return [];
+  const { data, error } = await createStaticClient()
+    .from("communities")
+    .select("slug, name, city")
+    .eq("city", city)
+    .eq("country", countryIso)
+    .eq("status", "published")
+    .is("deleted_at", null)
+    .contains("discipline", ["contact_improvisation"])
+    .order("name");
+  // Throw rather than cache the page without its communities (I-175).
+  if (error) throw new Error(error.message);
+  return data;
+}
+
 // I-153: events this community organizes directly (event_organizers.community_id), shown ahead
 // of the country-wide list below — those are just "nearby", these are the community's own.
 export async function getCommunityOwnEvents(communityId: string) {
@@ -653,8 +678,14 @@ export async function getCommunityOwnEvents(communityId: string) {
   return collapseRecurringSeries(events.map(mapEventRow));
 }
 
-export async function getCommunityEventsByCountry(countryIso: string | null) {
-  if (!hasSupabaseEnv() || !countryIso) return [];
+// Two lists for a CI community page: what is coming up in its own city, then the rest of its
+// country. A city with nothing listed (or a country-wide community) only gets the country list.
+export async function getCommunityEventsByPlace(
+  city: string | null,
+  countryIso: string | null,
+  excludeIds: ReadonlySet<string>,
+): Promise<{ city: EventListItem[]; cityTotal: number; country: EventListItem[] }> {
+  if (!hasSupabaseEnv() || !countryIso) return { city: [], cityTotal: 0, country: [] };
 
   const supabase = createStaticClient();
   const today = new Date().toISOString().split("T")[0];
@@ -677,7 +708,15 @@ export async function getCommunityEventsByCountry(countryIso: string | null) {
   // Throw rather than cache the page with an empty box (I-175).
   if (error) throw new Error(error.message);
 
-  return collapseRecurringSeries((data as unknown as SupabaseEventRow[]).map(mapEventRow)).slice(0, COMMUNITY_RELATED_EVENTS_LIMIT);
+  const events = collapseRecurringSeries((data as unknown as SupabaseEventRow[]).map(mapEventRow)).filter((e) => !excludeIds.has(e.id));
+  const ownCity = displayCommunityCity(city, countryIso);
+  const inCity = events.filter((e) => ownCity && e.city === ownCity && !isOnlineEvent(e));
+  const cityIds = new Set(inCity.map((e) => e.id));
+  return {
+    city: inCity.slice(0, COMMUNITY_RELATED_EVENTS_LIMIT),
+    cityTotal: inCity.length,
+    country: events.filter((e) => !cityIds.has(e.id)).slice(0, COMMUNITY_RELATED_EVENTS_LIMIT),
+  };
 }
 
 // I-197: what a non-CI community page shows instead of the list above: upcoming events of its own

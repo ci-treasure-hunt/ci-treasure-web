@@ -20,11 +20,12 @@ import { InviteButtons } from "@/components/invite-buttons";
 import { EntityEventCard } from "@/components/entity-event-card";
 import { EntityImage } from "@/components/entity-image";
 import { CommunitySpotlightCard, VenueCard } from "@/components/entity-cards";
-import { CompactTeacherRow } from "@/components/compact-entity-row";
+import { CompactCommunityRingRow, CompactTeacherRow } from "@/components/compact-entity-row";
 import { getLinkLabel, linkSortKey } from "@/lib/events";
 import { safeExternalUrl } from "@/lib/url-safety";
 import { collapseRecurringSeries, GENERIC_ACCENT_GRADIENT, getCountryLabel, padShortDescription } from "@/lib/event-display";
 import { getVenueBySlug, getVenueEvents, getVenueAssociations, resolveVenueSlugRedirect, getVenueRingNeighbors, getPublishedVenueInvitePlatforms } from "@/lib/venues";
+import { getCityCommunities } from "@/lib/communities";
 import { getCountryPageLink } from "@/lib/country-pages";
 import { getCountryFlag } from "@/lib/utils";
 import { SITE_URL, buildEntityTitle } from "@/lib/site";
@@ -103,13 +104,16 @@ export default async function VenuePage({ params }: VenuePageProps) {
     notFound();
   }
 
-  const [{ upcoming, past }, countryLink, associations, ring, invitePlatforms] = await Promise.all([
+  const [{ upcoming, past }, countryLink, associations, ring, invitePlatforms, cityCommunities] = await Promise.all([
     getVenueEvents(venue.id),
     getCountryPageLink(venue.country),
     getVenueAssociations(venue.id),
     getVenueRingNeighbors(venue.slug, venue.country),
     getPublishedVenueInvitePlatforms(venue.id),
+    getCityCommunities(venue.city, venue.country),
   ]);
+  const linkedCommunitySlugs = new Set(associations.communities.map((c) => c.slug));
+  const otherCityCommunities = cityCommunities.filter((c) => !linkedCommunitySlugs.has(c.slug));
   const ringHeading = ringSectionHeading(
     "venues",
     ring.tier,
@@ -278,6 +282,20 @@ export default async function VenuePage({ params }: VenuePageProps) {
                   <div className="space-y-3">
                     {associations.communities.map((c) => (
                       <CommunitySpotlightCard key={c.slug} community={c} />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {otherCityCommunities.length > 0 && (
+                <section className="space-y-3">
+                  <h2 className="font-serif text-2xl text-slate-950">Contact Improvisation in {venue.city}</h2>
+                  <p className="text-sm text-slate-600">
+                    {otherCityCommunities.length > 1 ? "Local communities" : "The local community"} to ask about regular jams and classes.
+                  </p>
+                  <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-white">
+                    {otherCityCommunities.map((c) => (
+                      <CompactCommunityRingRow key={c.slug} community={{ ...c, city: null }} />
                     ))}
                   </div>
                 </section>

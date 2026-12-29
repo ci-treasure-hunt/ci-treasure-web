@@ -63,8 +63,14 @@ function revalidateCountryFor(...records: (Row | null)[]) {
   if (seen.size > 0) revalidatePath("/countries");
 }
 
+// Venue and community pages list each other when they share a city (getCityVenues, getCityCommunities).
+// These are the fields that decide whether a row is listed there and how it looks.
+const CITY_LINK_FIELDS = ["slug", "name", "city", "country", "visibility", "image_url", "status", "deleted_at", "discipline"];
+const cityLinkChanged = (rec: Row | null, old: Row | null) =>
+  !rec || !old || CITY_LINK_FIELDS.some((f) => String(rec[f]) !== String(old[f]));
+
 // Event columns the community page's "upcoming events in this country" box selects on or renders
-// (app/communities/[slug]/page.tsx EventListItem, lib/communities.ts getCommunityEventsByCountry).
+// (app/communities/[slug]/page.tsx EventListItem, lib/communities.ts getCommunityEventsByPlace).
 const COUNTRY_BOX_FIELDS = ["status", "hide", "title", "type", "start_date", "end_date", "city", "country", "series_id"];
 
 // Distinct non-empty string values of `key` across the given rows (new and old side of a write).
@@ -136,6 +142,19 @@ class AffectedPages {
 
   communities(ids: string[]) {
     this.slugsOf("communities", "/communities", ids);
+  }
+
+  // The venues or communities in the city of a changed row, old and new city.
+  inSameCity(table: "venues" | "communities", ...rows: (Row | null)[]) {
+    for (const row of rows) {
+      const [city, country] = [row?.city, row?.country];
+      if (typeof city !== "string" || typeof country !== "string") continue;
+      this.lookup([city], async () => {
+        const { data, error } = await this.supabase.from(table).select("slug").eq("city", city).eq("country", country);
+        if (error) throw error;
+        this.ownSlugs(`/${table}`, ...(data as Row[]));
+      });
+    }
   }
 
   // Pages of the non-CI groups with one of these tags: they list events and groups of their practice.
@@ -269,6 +288,7 @@ export async function POST(request: NextRequest) {
       revalidatePath("/venues");
       revalidateCountryFor(rec, old);
       pages.ownSlugs("/venues", rec, old);
+      if (cityLinkChanged(rec, old)) pages.inSameCity("communities", rec, old);
       const ids = valuesOf("id", record);
       pages.linked("events", "venue_id", ids, "id", (e) => pages.events(e));
       pages.linked("community_venues", "venue_id", ids, "community_id", (c) => pages.communities(c));
@@ -280,6 +300,7 @@ export async function POST(request: NextRequest) {
       revalidatePath("/communities");
       revalidateCountryFor(rec, old);
       pages.ownSlugs("/communities", rec, old);
+      if (cityLinkChanged(rec, old)) pages.inSameCity("venues", rec, old);
       // I-197: the practice pages and the groups of the same practice list this one by name and place.
       const practices = neighborPracticesOf(rec, old);
       if (
