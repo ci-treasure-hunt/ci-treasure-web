@@ -1,5 +1,5 @@
-import { getCommunitiesInCountry, type Community } from "@/lib/communities";
-import type { CountryMapMarker, CountryTeacher, CountryVenue } from "@/lib/country-pages";
+import { getCommunitiesInCountry, getPublishedInvitePlatforms, type Community } from "@/lib/communities";
+import type { CountryTeacher, CountryVenue } from "@/lib/country-pages";
 import { collapseRecurringSeries, upcomingClassSeriesFilter, type EventListItem } from "@/lib/event-display";
 import { mapEventRow, normalizeSegments, type SupabaseEventRow } from "@/lib/events";
 import { buildWeekEntries, type WeekEntry } from "@/lib/place-week";
@@ -21,44 +21,61 @@ export type Place = {
   timeZone: string;
   teacherCities: string[];
   intro: string;
-  // When someone last compared the regular jams and classes with the groups and organizers' pages.
-  lastChecked: string;
-  // The group(s) where changes are posted first, by community slug, most useful first.
-  mainCommunities: string[];
-  guide: { title: string; text: string }[];
+  season?: string;
+  // Community slugs, the one to join first on top. The page is mostly a signpost to these.
+  groups: string[];
+  // The jams everyone should know: recurring series we list (next date comes from the listing) ...
+  mainSeries: string[];
+  // ... or, where we do not list the dates yet, a pointer to the page that has them.
+  mainElsewhere?: { title: string; when: string; where: string; url: string }[];
 };
 
 const PLACES: Place[] = [
   {
-    slug: "berlin",
-    name: "Berlin",
-    countryIso: "DE",
-    lat: 52.5174,
-    lng: 13.3951,
-    radiusKm: 30,
-    timeZone: "Europe/Berlin",
-    teacherCities: ["Berlin"],
-    intro: "Berlin has regular jams and classes from Monday to Sunday, in studios across the city.",
-    lastChecked: "2026-12-29",
-    mainCommunities: ["ci-in-berlin-around", "contact-improvisation-in-berlin-germany"],
-    guide: [
+    ...{ slug: "berlin", name: "Berlin", countryIso: "DE", timeZone: "Europe/Berlin" },
+    ...{ lat: 52.5174, lng: 13.3951, radiusKm: 30, teacherCities: ["Berlin"] },
+    intro: "There are jams and classes in Berlin all week. Join a group first: that is where changes are posted.",
+    groups: ["ci-in-berlin-around", "contact-improvisation-in-berlin-germany"],
+    // Marameo Thursday, Friday Jam at PHYNIXtanzt
+    mainSeries: ["8c826108-4cdf-4fb7-ac9d-c358cf4098c6", "f2eba343-7036-47e4-9f51-22e397e15c28"],
+  },
+  {
+    ...{ slug: "koh-phangan", name: "Koh Phangan", countryIso: "TH", timeZone: "Asia/Bangkok" },
+    ...{ lat: 9.7349, lng: 100.0306, radiusKm: 18, teacherCities: ["Koh Phangan", "Ko Pha Ngan", "Ko Phangan"] },
+    intro: "Every winter dancers from many countries meet on this island in the Gulf of Thailand.",
+    season: "January to May",
+    groups: ["contact-improv-koh-phangan"],
+    mainSeries: [],
+    mainElsewhere: [
       {
-        title: "Your first time",
-        text: "Start with an evening that opens with a class. The Friday class and jam at PHYNIXtanzt and the Sunday evening at marameo are open to all levels, and the Queer CI Class & Jam at Tanzfabrik welcomes beginners. The Tuesday morning jam at K77 is silent and focused, and CI on Mat is for people with some practice.",
+        title: "Community class and jam",
+        when: "Monday, Thursday and Saturday, class 18:30, jam 19:45",
+        where: "Sati Yoga, Sri Thanu",
+        url: "https://www.contactimprovkohphangan.com/class-jam/",
       },
       {
-        title: "What to expect",
-        text: "Most sessions are drop-in and cost between 5 and 20 euros, often on a sliding scale. Be on time: some sessions close the door when they start. Jams pause around holidays, and a single date can be skipped at short notice.",
-      },
-      {
-        title: "Where people dance",
-        text: "Much of it happens in Kreuzberg, at Studio2 in the former Bethanien hospital and at Tanzfabrik. PHYNIXtanzt is close by, near Südstern. K77 is in Prenzlauer Berg, marameo in Mitte, and Lake Studios further out in Friedrichshagen.",
-      },
-      {
-        title: "A little history",
-        text: "Christine Vilardo and Jacalyn Carley offered workshops in West Berlin in the late 1970s. Tanzfabrik Berlin was founded in 1978, with Contact Improvisation as one of its founding disciplines, and from 1986 its summer intensives brought American teachers to the city.",
+        title: "Water Contact Dance",
+        when: "Monday and Wednesday, 10:00 to 12:00",
+        where: "Malibu Beach, Chaloklum",
+        url: "https://www.contactimprovkohphangan.com/water/",
       },
     ],
+  },
+  {
+    ...{ slug: "bali", name: "Bali", countryIso: "ID", timeZone: "Asia/Makassar" },
+    ...{ lat: -8.4, lng: 115.2, radiusKm: 90, teacherCities: ["Bali", "Ubud", "Canggu", "Sanur", "Amed"] },
+    intro: "Most Contact Improvisation in Bali happens in and around Ubud.",
+    groups: ["ci-community-bali", "unfold-contact-improvisation-research-collective", "seamless"],
+    // Unfold: Tuesday open jam, Thursday focus jam
+    mainSeries: ["7cff995c-896f-471c-aa9c-8ba07a8c31f4", "aeeb299b-0ff0-4cd3-b333-047aad6f9b3e"],
+  },
+  {
+    ...{ slug: "goa", name: "Goa", countryIso: "IN", timeZone: "Asia/Kolkata" },
+    ...{ lat: 15.45, lng: 73.9, radiusKm: 55, teacherCities: ["Goa", "Arambol", "Mandrem", "Morjim", "Anjuna"] },
+    intro: "In winter dancers gather on Goa's northern coast, most of them in the village of Arambol.",
+    season: "November to March",
+    groups: ["contact-improvisation-goa", "contact-improvisation-india", "incontact"],
+    mainSeries: [],
   },
 ];
 
@@ -78,17 +95,20 @@ export type RegularSession = {
   nextDates: string[];
 };
 
+// invites: chat platforms whose link we may share, behind the check on the community page.
+export type PlaceGroup = Community & { invites: string[] };
+
 export type PlacePageData = {
   place: Place;
   today: string;
   week: WeekEntry[];
   regular: RegularSession[];
   events: EventListItem[];
-  mainCommunities: Community[];
+  groups: PlaceGroup[];
+  main: RegularSession[];
   communities: Community[];
   venues: CountryVenue[];
   teachers: CountryTeacher[];
-  mapMarkers: CountryMapMarker[];
 };
 
 function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number) {
@@ -183,8 +203,15 @@ export async function getPlacePageData(slug: string): Promise<PlacePageData | nu
   const eventRows = ((eventResult.data ?? []) as unknown as PlaceEventRow[]).filter(
     (e) => inside({ lat: e.lat, lng: e.lng }) && e.format !== "online",
   );
+  // A series on changing weekdays (a monthly lab, say) has no "every Friday" to show, so it is listed as an event.
+  const weekdaysOf = new Map<string, Set<number>>();
+  for (const e of eventRows) {
+    if (e.series_id) weekdaysOf.set(e.series_id, (weekdaysOf.get(e.series_id) ?? new Set()).add(new Date(e.start_date).getUTCDay()));
+  }
   const isRegular = (e: PlaceEventRow) =>
-    REGULAR_TYPES.has(e.type) && Boolean(e.series_id) && e.event_series?.series_type === "recurring";
+    REGULAR_TYPES.has(e.type) &&
+    e.event_series?.series_type === "recurring" &&
+    weekdaysOf.get(e.series_id as string)?.size === 1;
   const week = buildWeekEntries(
     eventRows.map((row) => {
       const e = mapEventRow(row);
@@ -211,24 +238,15 @@ export async function getPlacePageData(slug: string): Promise<PlacePageData | nu
     linkUrl: safeExternalUrl(t.website ?? t.instagram ?? t.facebook),
   }));
 
-  // City-wide groups sit on the city's center point, so they would only stack up there: venues and
-  // events carry the map.
-  const mapMarkers: CountryMapMarker[] = [
-    ...events.flatMap((e) =>
-      typeof e.lat === "number" && typeof e.lng === "number"
-        ? [{ id: e.id, type: "event" as const, title: e.title, href: `/events/${e.slug}`, lat: e.lat, lng: e.lng }]
-        : [],
-    ),
-    ...venues.flatMap((v) =>
-      v.lat !== null && v.lng !== null
-        ? [{ id: v.id, type: "venue" as const, title: v.name, href: `/venues/${v.slug}`, lat: v.lat, lng: v.lng }]
-        : [],
-    ),
-  ];
+  const groups = await Promise.all(
+    place.groups
+      .flatMap((g) => communityRows.find((c) => c.slug === g) ?? [])
+      .map(async (c) => ({ ...c, invites: Object.keys(await getPublishedInvitePlatforms(c.id)) })),
+  );
+  const main = place.mainSeries.flatMap((id) => regular.find((r) => r.id === id) ?? []);
 
-  const mainCommunities = place.mainCommunities.flatMap((slug) => communities.find((c) => c.slug === slug) ?? []);
-  const otherCommunities = communities.filter((c) => !mainCommunities.includes(c));
-
-  return { place, today, week, regular, events, mainCommunities, communities: otherCommunities, venues, teachers, mapMarkers };
+  return {
+    ...{ place, today, week, regular, main, events, groups, venues, teachers },
+    communities: communities.filter((c) => !place.groups.includes(c.slug)),
+  };
 }
-

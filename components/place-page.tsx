@@ -1,50 +1,36 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { CompactCommunityRow, CompactTeacherRow } from "@/components/compact-entity-row";
-import { CountryCombinedMap } from "@/components/country-combined-map";
 import { VenueCard } from "@/components/entity-cards";
 import { EventCard } from "@/components/event-card";
-import { ExpandableList } from "@/components/expandable-list";
 import { PlaceWeek } from "@/components/place-week";
-import { COMMUNITY_SUBMIT_URL, isPrivateGroupInvite, type Community } from "@/lib/communities";
+import { isPrivateGroupInvite } from "@/lib/communities";
 import { getCountryPageLink } from "@/lib/country-pages";
-import type { PlacePageData, RegularSession } from "@/lib/place-pages";
+import type { PlaceGroup, PlacePageData, RegularSession } from "@/lib/place-pages";
 
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const dayFormat = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
-const fullDate = new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" });
 const formatDay = (d: string) => dayFormat.format(new Date(`${d}T00:00:00Z`));
 
 const LIST = "divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-white";
 const CARDS = "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3";
-const H2 = "mb-3 font-serif text-xl text-slate-900";
-const ASK = "mt-3 text-sm text-slate-500";
-const ASK_LINK = "font-medium text-(--color-pine) hover:underline";
-
+const H2 = "mb-3 font-serif text-2xl text-slate-900";
+const SMALL_LINK = "font-medium text-(--color-pine) hover:underline";
 const EVENTS_SHOWN = 6;
+const PLATFORM: Record<string, string> = { telegram: "Telegram", whatsapp: "WhatsApp", signal: "Signal", line: "LINE" };
 
-// I-133: place page, "what can I dance while I am there?". Same block order for every place; a block
-// without content is left out (docs/issues/i-133-city-pages.md in the hub repo, "Page format").
+// I-133: a landing page that points people the right way: the group to join, the main jams, what is
+// coming up. Everything else stays folded (docs/issues/i-133-city-pages.md in the hub repo).
 export async function PlacePage({ data }: { data: PlacePageData }) {
-  const { place, today, week, regular, events, mainCommunities, communities, venues, teachers, mapMarkers } = data;
+  const { place, today, week, regular, main, events, groups, communities, venues, teachers } = data;
   const country = await getCountryPageLink(place.countryIso);
-  const hasNow = week.length > 0 || regular.length > 0;
-  // What already began (a year training, for example) goes after what is still to come.
-  const ordered = [...events.filter((e) => e.startDate >= today), ...events.filter((e) => e.startDate < today)];
+  const elsewhere = place.mainElsewhere ?? [];
+  // A year training that began months ago is not what is on now, so it goes last.
+  const isOld = (start: string) => Date.parse(today) - Date.parse(start) > 30 * 86_400_000;
+  const ordered = [...events.filter((e) => !isOld(e.startDate)), ...events.filter((e) => isOld(e.startDate))];
   const firstEvents = ordered.length > EVENTS_SHOWN + 3 ? ordered.slice(0, EVENTS_SHOWN) : ordered;
   const moreEvents = ordered.slice(firstEvents.length);
-  const jumps = [
-    ["This week", "week", hasNow],
-    ["Coming up", "events", events.length > 0],
-    ["How to join", "join", mainCommunities.length > 0],
-    ["Guide", "guide", place.guide.length > 0],
-    ["Venues", "venues", venues.length > 0],
-    ["Teachers", "teachers", teachers.length > 0],
-    ["Groups", "communities", communities.length > 0],
-  ] as const;
-  // In a quiet week (holidays) the list of regular sessions says more than seven empty days.
-  const weekEnd = new Date(Date.parse(`${today}T00:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10);
-  const quietWeek = week.filter((e) => e.startDate <= weekEnd).length < 7;
 
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-10 sm:px-8 lg:px-10">
@@ -52,201 +38,207 @@ export async function PlacePage({ data }: { data: PlacePageData }) {
         <header className="mb-8">
           <h1 className="mb-3 font-serif text-3xl text-slate-900 md:text-5xl">Contact Improvisation in {place.name}</h1>
           <p className="text-lg leading-8 text-slate-700">{place.intro}</p>
-          <p className="mt-1 text-sm text-slate-500">
-            Regular jams and classes last checked on {fullDate.format(new Date(`${place.lastChecked}T00:00:00Z`))}
-          </p>
-          <nav aria-label="On this page" className="mt-4 flex flex-wrap gap-2">
-            {jumps.map(
-              ([label, id, show]) =>
-                show && (
-                  <a
-                    key={id}
-                    href={`#${id}`}
-                    className="rounded-full border border-(--color-sand-strong) bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-(--color-pine) hover:text-(--color-pine)"
-                  >
-                    {label}
-                  </a>
-                ),
-            )}
-          </nav>
+          {place.season && (
+            <p className="mt-1 text-slate-700">
+              <span className="font-medium">Season:</span> {place.season}
+            </p>
+          )}
         </header>
 
-        {hasNow && (
-          <section id="week" className="mb-10 scroll-mt-6">
-            <PlaceWeek entries={week} placeName={place.name} timeZone={place.timeZone} serverToday={today} />
-            {regular.length > 0 && (
-              <details open={quietWeek} className="group mt-4">
-                <summary className="cursor-pointer rounded-xl border border-(--color-sand-strong) bg-white px-4 py-2.5 text-sm font-medium text-(--color-pine) hover:border-(--color-pine) group-open:mb-3">
-                  All {regular.length} regular jams and classes, by weekday
-                </summary>
+        <section id="groups" className="mb-10 scroll-mt-6">
+          <h2 className={H2}>Start here: join the group</h2>
+          <div className={`grid gap-4 ${groups.length > 1 ? "sm:grid-cols-2" : ""}`}>
+            {groups.map((g, i) => (
+              <GroupCard key={g.id} group={g} first={i === 0} wide={i === 0 && groups.length === 3} />
+            ))}
+          </div>
+        </section>
+
+        <section id="jams" className="mb-10 scroll-mt-6">
+          <h2 className={H2}>{main.length + elsewhere.length > 0 ? "The main jams" : "Weekly jams and classes"}</h2>
+          {main.length + elsewhere.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {main.map((s) => (
+                <JamCard
+                  key={s.id}
+                  title={s.title}
+                  when={`${WEEKDAYS[s.weekday]}, ${s.time.replace("–", " to ")}`}
+                  where={s.venue}
+                  note={`Next: ${formatDay(s.nextDates[0])}`}
+                  href={s.href}
+                />
+              ))}
+              {elsewhere.map((s) => (
+                <JamCard key={s.url} {...s} note="Details on the local website ↗" href={s.url} external />
+              ))}
+            </div>
+          ) : (
+            <p className="leading-7 text-slate-700">
+              We do not list the weekly sessions here yet, so ask in the group. Do you know one?{" "}
+              <Link href="/feedback" className={SMALL_LINK}>
+                Tell us →
+              </Link>
+            </p>
+          )}
+          {regular.length > main.length && (
+            <div className="mt-4 space-y-3">
+              <Fold label={`All ${regular.length} regular jams and classes, by weekday`}>
                 <ul className={LIST}>
                   {regular.map((s) => (
                     <RegularRow key={s.id} session={s} />
                   ))}
                 </ul>
-              </details>
-            )}
-            <p className={ASK}>
-              Something missing or changed?{" "}
-              <Link href="/feedback" className={ASK_LINK}>
-                Tell us →
-              </Link>
-            </p>
-          </section>
-        )}
+              </Fold>
+              <Fold label="What is on, day by day">
+                <PlaceWeek entries={week} placeName={place.name} timeZone={place.timeZone} serverToday={today} />
+              </Fold>
+            </div>
+          )}
+        </section>
 
         {events.length > 0 && (
           <section id="events" className="mb-10 scroll-mt-6">
-            <h2 className={H2}>Coming up: workshops and longer events</h2>
+            <h2 className={H2}>Workshops and longer events</h2>
             <div className={CARDS}>
               {firstEvents.map((e) => (
                 <EventCard key={e.id} event={e} />
               ))}
             </div>
-            {/* <details>, so the links stay in the HTML for search engines (same as country pages). */}
             {moreEvents.length > 0 && (
-              <details className="group mt-6">
-                <summary className="cursor-pointer rounded-xl border border-(--color-sand-strong) bg-white px-4 py-2.5 text-center text-sm font-medium text-(--color-pine) hover:border-(--color-pine) group-open:mb-6">
-                  Show {moreEvents.length} more
-                </summary>
-                <div className={CARDS}>
-                  {moreEvents.map((e) => (
-                    <EventCard key={e.id} event={e} />
-                  ))}
-                </div>
-              </details>
+              <div className="mt-6">
+                <Fold label={`Show ${moreEvents.length} more`}>
+                  <div className={CARDS}>
+                    {moreEvents.map((e) => (
+                      <EventCard key={e.id} event={e} />
+                    ))}
+                  </div>
+                </Fold>
+              </div>
             )}
-            <p className={ASK}>
-              Missing your event in {place.name}?{" "}
-              <Link href="/events/new" className={ASK_LINK}>
-                Add it →
-              </Link>
-            </p>
           </section>
         )}
 
-        {mainCommunities.length > 0 && (
-          <section id="join" className="mb-10 scroll-mt-6">
-            <h2 className={H2}>How to join</h2>
-            <p className="mb-4 leading-7 text-slate-700">
-              Check the group before you go. Changes and cancelled dates are posted there first.
-            </p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {mainCommunities.map((c) => (
-                <JoinCard key={c.id} community={c} />
-              ))}
+        {venues.length + teachers.length + communities.length > 0 && (
+          <section id="more" className="mb-8 scroll-mt-6">
+            <h2 className={H2}>More in {place.name}</h2>
+            <div className="space-y-3">
+              {venues.length > 0 && (
+                <Fold label={`Venues (${venues.length})`}>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {venues.map((v) => (
+                      <VenueCard key={v.id} venue={v} />
+                    ))}
+                  </div>
+                </Fold>
+              )}
+              {teachers.length > 0 && (
+                <Fold label={`Teachers (${teachers.length})`}>
+                  <div className={LIST}>
+                    {teachers.map((t) => (
+                      <CompactTeacherRow key={t.id} teacher={t} />
+                    ))}
+                  </div>
+                </Fold>
+              )}
+              {communities.length > 0 && (
+                <Fold label={`Other groups (${communities.length})`}>
+                  <div className={LIST}>
+                    {communities.map((c) => (
+                      <CompactCommunityRow key={c.id} community={c} />
+                    ))}
+                  </div>
+                </Fold>
+              )}
             </div>
           </section>
         )}
 
-        {place.guide.length > 0 && (
-          <section id="guide" className="mb-10 scroll-mt-6">
-            <h2 className={H2}>Dancing in {place.name}: a short guide</h2>
-            <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
-              {place.guide.map((g) => (
-                <div key={g.title}>
-                  <h3 className="mb-1 font-medium text-slate-900">{g.title}</h3>
-                  <p className="leading-7 text-slate-700">{g.text}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {mapMarkers.length > 0 && (
-          <section id="map" className="mb-10 scroll-mt-6">
-            <h2 className={H2}>Map</h2>
-            <div className="h-80 w-full overflow-hidden rounded-2xl border border-(--color-sand-strong) lg:h-[420px]">
-              <CountryCombinedMap markers={mapMarkers} />
-            </div>
-          </section>
-        )}
-
-        {venues.length > 0 && (
-          <section id="venues" className="mb-10 scroll-mt-6">
-            <h2 className={H2}>Venues</h2>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {venues.map((v) => (
-                <VenueCard key={v.id} venue={v} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {teachers.length > 0 && (
-          <section id="teachers" className="mb-8 scroll-mt-6">
-            <h2 className={H2}>Teachers based in {place.name}</h2>
-            <div className={LIST}>
-              <ExpandableList
-                itemLabel="teachers"
-                initialCount={7}
-                items={teachers.map((t) => (
-                  <CompactTeacherRow key={t.id} teacher={t} />
-                ))}
-              />
-            </div>
-            <p className={ASK}>
-              Do you teach here?{" "}
-              <Link href="/auth" className={ASK_LINK}>
-                Create your profile →
-              </Link>
-            </p>
-          </section>
-        )}
-
-        {communities.length > 0 && (
-          <section id="communities" className="mb-10 scroll-mt-6">
-            <h2 className={H2}>{mainCommunities.length > 0 ? "More groups" : "Groups and communities"}</h2>
-            <div className={LIST}>
-              <ExpandableList
-                itemLabel="communities"
-                initialCount={7}
-                items={communities.map((c) => (
-                  <CompactCommunityRow key={c.id} community={c} />
-                ))}
-              />
-            </div>
-            <p className={ASK}>
-              Know a group we&apos;re missing?{" "}
-              <Link href={COMMUNITY_SUBMIT_URL} className={ASK_LINK}>
-                Suggest it →
-              </Link>
-            </p>
-          </section>
-        )}
-
-        {country && (
-          <p className="text-sm text-slate-600">
-            Traveling on?{" "}
-            <Link href={`/${country.slug}`} className={ASK_LINK}>
+        <p className="text-sm text-slate-600">
+          Something missing or changed?{" "}
+          <Link href="/feedback" className={SMALL_LINK}>
+            Tell us →
+          </Link>{" "}
+          <Link href="/events/new" className={`ml-3 ${SMALL_LINK}`}>
+            Add an event →
+          </Link>
+          {country && (
+            <Link href={`/${country.slug}`} className={`ml-3 ${SMALL_LINK}`}>
               Contact Improvisation in {country.label} →
             </Link>
-          </p>
-        )}
+          )}
+        </p>
       </div>
     </main>
   );
 }
 
-function JoinCard({ community: c }: { community: Community }) {
-  const join = [
-    ["Open in Telegram", c.telegramGroupUrl],
-    ["Open on Facebook", c.facebookGroupUrl],
-  ].filter((l): l is [string, string] => Boolean(l[1]) && !isPrivateGroupInvite(l[1]));
+// <details>, so the links inside stay in the HTML for search engines (same as country pages).
+function Fold({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-(--color-sand-strong) bg-white p-4">
-      <Link href={`/communities/${c.slug}`} className="font-serif text-lg text-slate-900 hover:text-(--color-pine)">
-        {c.name}
+    <details className="group">
+      <summary className="cursor-pointer rounded-xl border border-(--color-sand-strong) bg-white px-4 py-2.5 text-sm font-medium text-(--color-pine) hover:border-(--color-pine) group-open:mb-3">
+        {label}
+      </summary>
+      {children}
+    </details>
+  );
+}
+
+function GroupCard({ group: g, first, wide }: { group: PlaceGroup; first: boolean; wide: boolean }) {
+  const publicLink = (url: string | null) => (url && !isPrivateGroupInvite(url) ? url : null);
+  const links = [
+    ["Telegram group", publicLink(g.telegramGroupUrl)],
+    ["Website", g.websiteUrl],
+    ["Facebook group", publicLink(g.facebookGroupUrl)],
+  ].filter((l): l is [string, string] => Boolean(l[1]));
+  const button = first
+    ? "rounded-full bg-(--color-pine) px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
+    : "rounded-full border border-(--color-pine) px-4 py-2 text-sm font-medium text-(--color-pine) transition hover:bg-(--color-sand)";
+  return (
+    <div
+      className={`flex flex-col rounded-2xl border bg-white p-5 ${first ? "border-(--color-pine)" : "border-(--color-sand-strong)"} ${wide ? "sm:col-span-2" : ""}`}
+    >
+      <Link href={`/communities/${g.slug}`} className="font-serif text-xl text-slate-900 hover:text-(--color-pine)">
+        {g.name}
       </Link>
-      {c.description && <p className="mt-1 text-sm leading-6 text-slate-600">{c.description}</p>}
-      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        {join.map(([label, url]) => (
-          <a key={label} href={url} target="_blank" rel="noopener noreferrer" className={ASK_LINK}>
+      {g.description && <p className="mt-1 mb-4 line-clamp-3 text-sm leading-6 text-slate-600">{g.description}</p>}
+      <div className="mt-auto flex flex-wrap gap-2">
+        {/* Private invite links sit behind the check on the community page. */}
+        {g.invites.map((p) => (
+          <Link key={p} href={`/communities/${g.slug}#invite`} className={button}>
+            Join on {PLATFORM[p] ?? p}
+          </Link>
+        ))}
+        {links.map(([label, url]) => (
+          <a key={label} href={url} target="_blank" rel="noopener noreferrer" className={button}>
             {label} ↗
           </a>
         ))}
-      </p>
+        {g.invites.length + links.length === 0 && (
+          <p className="text-sm text-slate-600">
+            We do not have a working invite link right now. Can you help?{" "}
+            <Link href="/feedback" className={SMALL_LINK}>
+              Tell us →
+            </Link>
+          </p>
+        )}
+      </div>
     </div>
+  );
+}
+
+function JamCard(p: { title: string; when: string; where: string | null; note: string; href: string; external?: boolean }) {
+  return (
+    <a
+      href={p.href}
+      {...(p.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="rounded-2xl border border-(--color-sand-strong) bg-white p-5 transition hover:border-(--color-pine) hover:shadow-sm"
+    >
+      <span className="block font-medium text-(--color-pine)">{p.when}</span>
+      <span className="mt-1 block font-serif text-xl text-slate-900">{p.title}</span>
+      {p.where && <span className="block text-slate-600">{p.where}</span>}
+      <span className="mt-2 block text-sm text-slate-500">{p.note}</span>
+    </a>
   );
 }
 
