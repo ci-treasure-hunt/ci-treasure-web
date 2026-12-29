@@ -1,3 +1,4 @@
+import { WATER_PRACTICES } from "@/lib/practice-family";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
 import { normalizeAvailability, type EventAvailability } from "@/lib/event-availability";
@@ -537,7 +538,6 @@ export async function getEventsByType(type: string, today: string): Promise<{ ev
 // I-162 follow-up: the /water-dance page. Three strands in one list: the `water_dance` and
 // `aquatic_bodywork` practices, and CI events with water sessions (`water_practice` feature).
 // The class-series rule is applied after the query because PostgREST takes only one `or` here.
-export const WATER_PRACTICES = ["water_dance", "aquatic_bodywork"] as const;
 export const WATER_FEATURE = "water_practice";
 
 export async function getWaterEvents(today: string): Promise<{ events: EventListItem[]; error: string | null }> {

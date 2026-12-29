@@ -222,6 +222,10 @@ export function getEventHref(event: Pick<EventListItem, "slug">) {
 // Note this is not lib/countries.ts — that list only feeds the admin country-picker dropdown.
 const COUNTRY_LABEL_OVERRIDES: Record<string, string> = {
   CZ: "Czech Republic",
+  // Same reasoning (2026-12-29): Intl gives "Türkiye", but the country picker and our own texts say
+  // "Turkey". Changed within the hour the page went live, before anything linked to it.
+  TR: "Turkey",
+  HK: "Hong Kong", // Intl: "Hong Kong SAR China"
 };
 
 export function getCountryLabel(country: string | null) {
