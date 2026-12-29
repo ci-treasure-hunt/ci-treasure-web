@@ -1,4 +1,4 @@
-import { renderEventsEmbed } from "@/lib/embed";
+import { renderEventsEmbed, renderUnavailableEmbed } from "@/lib/embed";
 import { getTeacherBySlug, getTeacherEvents, resolveTeacherSlugRedirect } from "@/lib/teachers";
 
 // I-183: a teacher's or organizer's upcoming events, for an iframe on their own website. This URL is
@@ -20,12 +20,16 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     if (currentSlug) {
       return new Response(null, { status: 308, headers: { Location: `/embed/teachers/${currentSlug}` } });
     }
-    return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    return new Response(renderUnavailableEmbed(slug), {
+      status: 404,
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    });
   }
 
   const { upcoming } = await getTeacherEvents(teacher.id);
   const html = renderEventsEmbed({
     name: teacher.name,
+    slug: teacher.slug,
     profilePath: `/teachers/${teacher.slug}`,
     events: upcoming,
   });

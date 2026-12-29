@@ -30,10 +30,12 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-// ?from=embed shows clicks in our own analytics, without any tracking on the host site.
-const link = (path: string) => escapeHtml(`${SITE_URL}${path}?from=embed`);
+// from=embed and via=<slug> show in our own analytics which embed a click came from, without any
+// tracking on the host site.
+const link = (path: string, via: string) =>
+  escapeHtml(`${SITE_URL}${path}?from=embed&via=${encodeURIComponent(via)}`);
 
-function renderCard(event: EventListItem): string {
+function renderCard(event: EventListItem, via: string): string {
   const badge = eventStatusBadge(event);
   const when = [
     formatEventDateRange(event),
@@ -41,7 +43,7 @@ function renderCard(event: EventListItem): string {
     formatCardTimeRange(event),
   ].filter(Boolean).join(" · ");
   const moreDates = formatMoreDates(event.moreDates ?? []);
-  return `<li><a class="card" href="${link(getEventHref(event))}" target="_blank" rel="noopener">
+  return `<li><a class="card" href="${link(getEventHref(event), via)}" target="_blank" rel="noopener">
 <span class="top"><span class="type">${escapeHtml(getTypeLabel(event.type))}</span>${
     badge ? `<span class="badge ${badge.tone}">${escapeHtml(badge.label)}</span>` : ""
   }</span>
@@ -56,7 +58,8 @@ function renderCard(event: EventListItem): string {
 // Handshake with the host's script: we post our height, it resizes the iframe and answers with an
 // ack. Only then do cards 4 to 8 appear. The height is not secret, so "*" is fine as target, and an
 // ack can do no more than reveal cards that are already in the page. Repeated because the host
-// script may be parsed after the iframe has loaded.
+// script may run after the iframe has loaded; WordPress speed plugins hold scripts back until the
+// visitor first scrolls or clicks, so keep trying for ten minutes.
 const SCRIPT = `(function () {
   if (window.parent === window) { document.body.className = "full"; return; }
   var root = document.getElementById("embed"), last = 0, acked = false;
@@ -76,6 +79,9 @@ const SCRIPT = `(function () {
   [0, 250, 500, 1000, 2000].forEach(function (ms) {
     setTimeout(function () { if (!acked) post(true); }, ms);
   });
+  var tries = 0, timer = setInterval(function () {
+    if (acked || ++tries > 300) clearInterval(timer); else post(true);
+  }, 2000);
   window.addEventListener("load", function () { if (!acked) post(true); });
 })();`;
 
@@ -107,12 +113,43 @@ body:not(.full) li:nth-child(n+${EMBED_FALLBACK_CARDS + 1}),body.full .all.few,b
 body:not(.full) .line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body:not(.full) .card>.title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}`;
 
+function renderDocument(title: string, content: string): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<style>${STYLE}</style>
+</head>
+<body>
+<div id="embed">
+${content}
+</div>
+<script>${SCRIPT}</script>
+</body>
+</html>
+`;
+}
+
+// The profile was hidden or deleted, or the slug in the snippet is wrong. This shows on someone's
+// website, so it has to look intended.
+export function renderUnavailableEmbed(slug: string): string {
+  return renderDocument(
+    "Events on CI Treasure Hunt",
+    `<p class="empty">This event list is not available right now.</p>
+<a href="${link("/", slug)}" target="_blank" rel="noopener">Find events on CI Treasure Hunt</a>`,
+  );
+}
+
 export function renderEventsEmbed({
   name,
+  slug,
   profilePath,
   events,
 }: {
   name: string;
+  slug: string;
   // e.g. "/teachers/jo-bruhn"
   profilePath: string;
   // Upcoming only, in order.
@@ -121,28 +158,13 @@ export function renderEventsEmbed({
   const items = collapseRecurringSeries(events);
   // Two versions of the same link: "few" for the 3-card mode, "many" for the full one.
   const seeAll = (mode: "few" | "many") =>
-    `<a class="all ${mode}" href="${link(profilePath)}" target="_blank" rel="noopener">See all ${items.length} upcoming on CI Treasure Hunt</a>`;
+    `<a class="all ${mode}" href="${link(profilePath, slug)}" target="_blank" rel="noopener">See all ${items.length} upcoming on CI Treasure Hunt</a>`;
   const list = items.length
-    ? `<ul>\n${items.slice(0, EMBED_MAX_CARDS).map(renderCard).join("\n")}\n</ul>${
+    ? `<ul>\n${items.slice(0, EMBED_MAX_CARDS).map((event) => renderCard(event, slug)).join("\n")}\n</ul>${
         items.length > EMBED_FALLBACK_CARDS ? seeAll("few") : ""
       }${items.length > EMBED_MAX_CARDS ? seeAll("many") : ""}`
     : `<p class="empty">No upcoming events listed right now.</p>
-<a href="${link(profilePath)}" target="_blank" rel="noopener">See ${escapeHtml(name)} on CI Treasure Hunt</a>`;
+<a href="${link(profilePath, slug)}" target="_blank" rel="noopener">See ${escapeHtml(name)} on CI Treasure Hunt</a>`;
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(name)}: upcoming events on CI Treasure Hunt</title>
-<style>${STYLE}</style>
-</head>
-<body>
-<div id="embed">
-${list}
-</div>
-<script>${SCRIPT}</script>
-</body>
-</html>
-`;
+  return renderDocument(`${name}: upcoming events on CI Treasure Hunt`, list);
 }
