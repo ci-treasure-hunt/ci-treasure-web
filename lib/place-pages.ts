@@ -1,7 +1,8 @@
 import { getCommunitiesInCountry, type Community } from "@/lib/communities";
 import type { CountryMapMarker, CountryTeacher, CountryVenue } from "@/lib/country-pages";
 import { collapseRecurringSeries, upcomingClassSeriesFilter, type EventListItem } from "@/lib/event-display";
-import { mapEventRow, type SupabaseEventRow } from "@/lib/events";
+import { mapEventRow, normalizeSegments, type SupabaseEventRow } from "@/lib/events";
+import { buildWeekEntries, type WeekEntry } from "@/lib/place-week";
 import { createClient as createStaticClient } from "@/lib/supabase/static";
 import { safeExternalUrl } from "@/lib/url-safety";
 
@@ -17,6 +18,7 @@ export type Place = {
   lat: number;
   lng: number;
   radiusKm: number;
+  timeZone: string;
   teacherCities: string[];
   summaryText: string;
 };
@@ -29,6 +31,7 @@ const PLACES: Place[] = [
     lat: 52.5174,
     lng: 13.3951,
     radiusKm: 30,
+    timeZone: "Europe/Berlin",
     teacherCities: ["Berlin"],
     summaryText: `Contact Improvisation has been taught in Berlin since the late 1970s. Christine Vilardo and Jacalyn Carley offered public workshops in West Berlin before Tanzfabrik Berlin was founded in 1978, and the practice became one of the collective's founding disciplines. From 1986, annual summer intensives brought visiting American teachers to the city. Dieter Heitkamp, Kurt Koegel and Ka Rustler shared a household at Tanzfabrik in those years, when living together was as much a part of the form as dancing together.
 
@@ -56,6 +59,8 @@ export type RegularSession = {
 
 export type PlacePageData = {
   place: Place;
+  today: string;
+  week: WeekEntry[];
   regular: RegularSession[];
   events: EventListItem[];
   communities: Community[];
@@ -112,7 +117,7 @@ export async function getPlacePageData(slug: string): Promise<PlacePageData | nu
   if (!place) return null;
 
   const supabase = createStaticClient();
-  const today = new Date().toISOString().split("T")[0];
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: place.timeZone }).format(new Date());
   // Box around the circle for the query, exact distance afterwards.
   const dLat = place.radiusKm / 111;
   const dLng = dLat / Math.cos((place.lat * Math.PI) / 180);
@@ -158,6 +163,18 @@ export async function getPlacePageData(slug: string): Promise<PlacePageData | nu
   );
   const isRegular = (e: PlaceEventRow) =>
     REGULAR_TYPES.has(e.type) && Boolean(e.series_id) && e.event_series?.series_type === "recurring";
+  const week = buildWeekEntries(
+    eventRows.map((row) => {
+      const e = mapEventRow(row);
+      return {
+        ...{ id: e.id, title: e.title, type: e.type, startDate: e.startDate, endDate: e.endDate },
+        ...{ startTime: e.startTime, endTime: e.endTime, availability: e.availability },
+        href: `/events/${e.slug}`,
+        venue: row.venues?.name ?? row.address?.venue_name ?? null,
+        segments: normalizeSegments(row.segments)?.items ?? null,
+      };
+    }),
+  ).filter((e) => e.endDate >= today);
   const regular = buildRegularSessions(eventRows.filter(isRegular));
   const events = collapseRecurringSeries(eventRows.filter((e) => !isRegular(e)).map(mapEventRow));
 
@@ -186,6 +203,6 @@ export async function getPlacePageData(slug: string): Promise<PlacePageData | nu
     ),
   ];
 
-  return { place, regular, events, communities, venues, teachers, mapMarkers };
+  return { place, today, week, regular, events, communities, venues, teachers, mapMarkers };
 }
 
