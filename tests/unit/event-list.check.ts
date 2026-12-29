@@ -105,9 +105,18 @@ for (const posted of [true, false]) {
   assert.ok(full.left > 0);
   assert.ok(full.texts[SLOTS - 1].includes(`+ ${full.left} later events: `));
 }
+// Months are spread evenly: the real counts of 2026-12-29 give five filled messages
+const counts: [string, number][] = [["2026-12", 19], ["2027-01", 40], ["2027-02", 19], ["2027-03", 19], ["2027-04", 12], ["2027-05", 16],
+  ["2027-06", 11], ["2027-07", 12], ["2027-08", 6], ["2027-09", 2], ["2027-10", 2]];
+const flat = counts.flatMap(([m, n]) => Array<string>(n).fill(m));
+const real = check(many(flat.length, i => flat[i]).map(e => (e.start_date < TODAY ? { ...e, start_date: "2026-12-28", end_date: "2027-01-01" } : e)), true);
+assert.deepEqual(real.texts.map(t => (t.match(/^[A-Z][a-z]+ 202\d$/gm) ?? []).map(m => m.slice(0, 3)).join(" ")),
+  ["Dec", "Jan", "Feb Mar", "Apr May", "Jun Jul Aug Sep Oct"]);
+assert.ok(!real.texts.join().includes("Later months will appear here"));
+
 const run = check([ev({ short_id: "late", start_date: "2027-02-01", end_date: "2027-02-05" }), ev({ short_id: "runs", start_date: "2026-12-26", end_date: "2027-01-02" })], true);
-assert.ok(run.texts[0].indexOf("December 2026") < run.texts[0].indexOf("February 2027"));
-assert.ok(run.texts[1].includes("Later months will appear here"));
+assert.ok(run.texts[0].includes("December 2026") && run.texts[1].includes("February 2027"));
+assert.ok(run.texts[2].includes("Later months will appear here"), "fewer months than messages");
 
 assert.ok(sameList("a\nLast updated: 28.12.2026\nb", "a\nLast updated: {DATE}\nb"));
 assert.ok(!sameList("a\nLast updated: 28.12.2026\nb", "a\nLast updated: {DATE}\nc"));

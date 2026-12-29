@@ -104,8 +104,33 @@ export type RenderedLists = { texts: string[]; used: number; listed: number; lef
 
 type Block = { month: string; continued: boolean; lines: string[] }
 
-// Always returns SLOTS texts, each with "Last updated: {DATE}". Whole months fill the messages from
-// the top, so when a month is over the later ones move up by editing and nothing is posted again.
+// Spreads whole months over the messages, in order, as evenly as possible by number of events, so no
+// message stands empty while there are enough months (Jan, 2026-12-30). null = some month or
+// combination doesn't fit; the caller then fills the messages from the top.
+function spread(blocks: Block[], fits: (slot: number, blocks: Block[]) => boolean): Block[][] | null {
+  const parts = Math.min(SLOTS, blocks.length)
+  const memo = new Map<string, { cost: number; split: Block[][] } | null>()
+  const best = (from: number, slot: number): { cost: number; split: Block[][] } | null => {
+    if (slot === parts) return from === blocks.length ? { cost: 0, split: [] } : null
+    const key = `${from}#${slot}`
+    if (memo.has(key)) return memo.get(key)!
+    let found: { cost: number; split: Block[][] } | null = null
+    for (let to = from + 1; to <= blocks.length - (parts - slot - 1); to++) {
+      const group = blocks.slice(from, to)
+      if (!fits(slot, group)) break
+      const rest = best(to, slot + 1)
+      if (!rest) continue
+      const cost = group.reduce((n, b) => n + b.lines.length, 0) ** 2 + rest.cost
+      if (!found || cost < found.cost) found = { cost, split: [group, ...rest.split] }
+    }
+    memo.set(key, found)
+    return found
+  }
+  return blocks.length ? best(0, 0)?.split ?? null : null
+}
+
+// Always returns SLOTS texts, each with "Last updated: {DATE}". When a month is over the later ones
+// move up by editing and nothing is posted again.
 export function renderEventLists(all: ListEvent[], today: string, links: ListLinks): RenderedLists {
   const events = all.filter(e => isListed(e, today)).sort((x, y) =>
     x.start_date.localeCompare(y.start_date) || (x.end_date ?? '').localeCompare(y.end_date ?? '') || x.title.localeCompare(y.title))
@@ -149,9 +174,10 @@ export function renderEventLists(all: ListEvent[], today: string, links: ListLin
     return countLinks(text) + unlinked <= MAX_LINKS && visibleLength(text) <= MAX_CHARS
   }
 
-  const slots: Block[][] = [[]]
+  const even = spread([...months].map(([month, lines]) => ({ month, continued: false, lines })), fits)
+  const slots: Block[][] = even ?? [[]]
   let left = 0
-  for (const [month, lines] of months) {
+  for (const [month, lines] of even ? [] : months) {
     if (left) { left += lines.length; continue }
     const whole: Block = { month, continued: false, lines }
     const cur = () => slots[slots.length - 1]
