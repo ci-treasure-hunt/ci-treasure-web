@@ -6,7 +6,7 @@ keywords: ["contact improvisation glossary", "contact improvisation terminology"
 ogImage: default
 author: "Jan, who started CI Treasure Hunt"
 published: 2026-08-07
-updated: 2026-09-14
+updated: 2026-12-29
 ---
 
 # Contact Improvisation Glossary
@@ -244,7 +244,7 @@ physics, not on any one dance style. Faust is a second-generation contact improv
 the 1980s New York scene, which is part of why the two circles overlap so heavily: Axis Syllabus
 classes are a common sight on CI festival programs, and a lot of CI teachers have studied it. It
 is not a dance form and not a style of CI. It's an analytical framework for how bodies move, used
-alongside CI, not instead of it.
+alongside CI, not instead of it. See [upcoming Axis Syllabus events and teachers](/axis-syllabus).
 
 ### Body-Mind Centering (BMC)
 
@@ -252,7 +252,7 @@ An approach to movement and body awareness founded by Bonnie Bainbridge Cohen, s
 through its systems and through the developmental movement patterns infants pass through. Its
 vocabulary has fed into CI teaching, most visibly in the idea of *yielding* (see
 [Yielding](#yielding)). Like Authentic Movement, it's a distinct practice with its own training,
-not a branch of CI.
+not a branch of CI. See [upcoming BMC events and teachers](/bmc).
 
 ### Conscious dance
 

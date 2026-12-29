@@ -6,7 +6,7 @@ keywords: ["contact improvisation vs 5rhythms", "contact improvisation vs ecstat
 ogImage: default
 author: "Jan, who started CI Treasure Hunt"
 published: 2026-08-07
-updated: 2026-09-21
+updated: 2026-12-29
 ---
 
 # Contact Improvisation vs. Other Movement Practices
@@ -168,7 +168,7 @@ in event listings, and a great many CI teachers hold a training in one somatic p
 Feldenkrais and Alexander Technique also turn up as festival classes in their own right, the latter
 noticeably more often in recent years.
 
-**Body-Mind Centering** (BMC) is the somatic practice most closely entangled with CI. Bonnie
+**[Body-Mind Centering](/bmc)** (BMC) is the somatic practice most closely entangled with CI. Bonnie
 Bainbridge Cohen founded her school in 1973, the year after CI's first performances, and wrote for
 *Contact Quarterly*, CI's own journal, from 1980 to 2009; the collected essays were published by
 the journal's own book imprint. BMC works from experiential anatomy and developmental movement:
@@ -176,7 +176,7 @@ studying the body's systems, bones, organs, fluids, nerves and more from the ins
 from a diagram, and re-travelling the movement patterns infants pass through. Many CI teachers
 hold a BMC training, and it's taught at CI festivals in its own right.
 
-**Axis Syllabus** is a reference system for human movement assembled by Frey Faust, built on
+**[Axis Syllabus](/axis-syllabus)** is a reference system for human movement assembled by Frey Faust, built on
 anatomy, biomechanics and physics, not on any one dance style. Faust is a second-generation
 contact improviser from the 1980s New York scene, which goes a long way toward explaining the
 overlap. It isn't a dance form and isn't a style of CI; it's a framework for understanding how
