@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { slugify } from '../_shared/announce-format.ts'
+import { syncEventLists } from '../_shared/tg-lists.ts'
 
 const BOT_TOKEN    = Deno.env.get('TELEGRAM_BOT_TOKEN')!
 const CHAT_ID       = Deno.env.get('TELEGRAM_PUBLIC_CHAT_ID')!
@@ -240,6 +241,9 @@ Deno.serve(async (req) => {
       console.error('Channel cancellation edit failed:', JSON.stringify(editData))
     }
   }
+
+  // I-206: Steve's list of 4+ day events marks it as cancelled.
+  if (daySpan(event.start_date, event.end_date) >= 4) await syncEventLists()
 
   return new Response('ok', { status: 200 })
 })

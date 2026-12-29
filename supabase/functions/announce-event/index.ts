@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { buildRichCaption, isClassSeries, soldOutText, TEACHER_ROLES, slugify } from '../_shared/announce-format.ts'
 import { sameSiblingAlreadyAnnounced } from '../_shared/series-guard.ts'
 import { reportLostPost, sendPhoto, type TelegramResult } from '../_shared/send-photo.ts'
+import { syncEventLists } from '../_shared/tg-lists.ts'
 
 const BOT_TOKEN = Deno.env.get('TELEGRAM_BOT_TOKEN')!
 const CHAT_ID   = Deno.env.get('TELEGRAM_PUBLIC_CHAT_ID')!
@@ -293,9 +294,10 @@ Deno.serve(async (req) => {
       return new Response('telegram error', { status: 500 })
     }
 
-    if (!(await recordAnnouncement(cardThreadId, sendRichCard(cardThreadId)))) {
-      return new Response('telegram error', { status: 500 })
-    }
+    const cardPosted = await recordAnnouncement(cardThreadId, sendRichCard(cardThreadId))
+    // I-206: the event joins Steve's list in the same topic, with or without its card.
+    await syncEventLists()
+    if (!cardPosted) return new Response('telegram error', { status: 500 })
   } else {
     if (!(await recordAnnouncement(threadId, sendRichCard(threadId)))) {
       return new Response('telegram error', { status: 500 })

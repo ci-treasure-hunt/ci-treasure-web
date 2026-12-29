@@ -121,6 +121,7 @@ jobs:
           npx --yes tsx tests/unit/teacher-practices.check.ts
           npx --yes tsx tests/unit/send-photo.check.ts
           npx --yes tsx tests/unit/community-digest.check.ts
+          npx --yes tsx tests/unit/event-list.check.ts
           npx --yes tsx tests/unit/series-dates.check.ts
           npx --yes tsx tests/unit/country-alert-email.check.ts
           npx --yes tsx tests/unit/event-date-range.check.ts

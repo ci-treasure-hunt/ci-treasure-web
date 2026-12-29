@@ -411,6 +411,10 @@ verify_jwt = false
 [functions.sync-community-lists]
 verify_jwt = false
 
+# I-206: called by announce-event, announce-event-cancelled and pg_cron, same bearer secret.
+[functions.sync-event-lists]
+verify_jwt = false
+
 [functions.check-invite-links]
 verify_jwt = false
 

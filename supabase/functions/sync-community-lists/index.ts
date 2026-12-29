@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { escapeHtml, toFlag } from '../_shared/announce-format.ts'
 import { communityDisplayName } from '../_shared/community-name.ts'
 import { moveBotLinks } from '../_shared/telegram-bot.ts'
+import { countLinks, DATE_LINE, isNotModified, sleep, tgClient, type TgResult, visibleLength } from '../_shared/tg-lists.ts'
 
 // I-029 stage 3: Steve maintains the Telegram community lists (topic 13) and chat-link lists
 // (topic 30) himself. Renders every list from the communities table, compares it with the text he
@@ -226,11 +227,6 @@ type Section = { heading: string | null; lines: string[]; label?: string }
 // labels: per part, the labels of the sections in it (country names), to name the parts of a split list.
 type Rendered = { key: string; parts: string[]; links: number; labels?: string[][] }
 
-const countLinks = (s: string) => (s.match(/<a href=/g) ?? []).length
-// Length as Telegram counts it: tags don't count, each entity counts as one character. Only a
-// count, never rendered, so entities collapse to a placeholder in one pass.
-const visibleLength = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&(?:amp|lt|gt|quot);/g, '_').length
-
 // Packs sections into as few messages as fit the link and length limits. The header goes on the
 // first part only; later parts say "(continued)".
 function pack(header: (part: number) => string, sections: Section[], labels: string[][] = []): string[] {
@@ -252,7 +248,6 @@ function pack(header: (part: number) => string, sections: Section[], labels: str
   return parts
 }
 
-const DATE_LINE = /^Last updated: .*$/m
 function today(): string {
   return new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' })
 }
@@ -407,27 +402,7 @@ function renderOverview(lists: Rendered[], all: Community[], link: (key: string,
 }
 
 // ---------------------------------------------------------------------------------------------
-type TgResult = { ok: boolean; result?: { message_id: number }; description?: string; error_code?: number; parameters?: { retry_after?: number } }
-// Several communities published together start one run each. The runs that lose the race send the text
-// the first one already posted, and Telegram refuses it: the list is up to date, not an error.
-const isNotModified = (r: TgResult) => !r.ok && (r.description ?? '').includes('message is not modified')
-
-async function tg(method: string, body: Record<string, unknown>): Promise<TgResult> {
-  for (let attempt = 0; ; attempt++) {
-    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/${method}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    })
-    const data: TgResult = await res.json()
-    // A rebuild sends ~20 messages in a row; Telegram allows about 20 a minute in one group.
-    if (!data.ok && data.error_code === 429 && attempt < 3) {
-      await sleep(((data.parameters?.retry_after ?? 5) + 1) * 1000)
-      continue
-    }
-    if (!data.ok && !isNotModified(data)) console.error(`${method} failed:`, JSON.stringify(data))
-    return data
-  }
-}
-const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
+const tg = tgClient(BOT_TOKEN)
 const alreadyGone = (r: TgResult) => !r.ok && r.error_code === 400 && /not found/i.test(r.description ?? '')
 
 Deno.serve(async (req) => {
