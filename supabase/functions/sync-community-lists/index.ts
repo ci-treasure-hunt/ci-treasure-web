@@ -369,7 +369,7 @@ function renderChatLists(all: Community[]): Rendered[] {
 
 // Steve's overview of the community topic: legend, then every list linked, grouped by region. A
 // list in several parts links each part. `link(key, part)` gives the message link or null.
-function renderOverview(lists: Rendered[], all: Community[], link: (key: string, part: number) => string | null): string {
+function renderOverview(lists: Rendered[], all: Community[], link: (key: string, part: number) => string | null, eventList: string | null): string {
   const types = new Set(all.map(c => c.type ?? ''))
   // Worldwide groups (Family CI, CI & Acrobatics) belong to no list: they're listed here in full.
   const worldwide = all.filter(c => area(c) === 'Worldwide' && !listFor(c)).sort((x, y) => x.name.localeCompare(y.name)).map(communityLine)
@@ -397,6 +397,7 @@ function renderOverview(lists: Rendered[], all: Community[], link: (key: string,
     OVERVIEW_TITLE, '', 'Find your CI community!', 'Last updated: {DATE}', RULE, legend, RULE, '',
     ...(worldwide.length ? ['🌐 WORLDWIDE', ...worldwide, ''] : []),
     groups.join('\n\n'), '', RULE, a('Chat groups (Telegram, WhatsApp, Signal …)', CHAT_OVERVIEW),
+    ...(eventList ? [a('Upcoming CI festivals & intensives (4+ days)', eventList)] : []),
     a('All communities on the map', 'https://citreasurehunt.com/communities'),
   ].join('\n')
 }
@@ -537,7 +538,9 @@ Deno.serve(async (req) => {
   // Steve's overview: rendered from the stored message ids, edited when it changed.
   const overview = storedMap.get(`${OVERVIEW_KEY}#1`)
   if (overview) {
-    const text = renderOverview(communityLists, all, link)
+    // I-206: the first message of the event list (sync-event-lists), once it is posted.
+    const ev = storedMap.get('events#1')
+    const text = renderOverview(communityLists, all, link, ev ? `${target.linkBase}/${ev.thread_id}/${ev.message_id}` : null)
     if (overview.posted_text.replace(DATE_LINE, '') !== text.replace('Last updated: {DATE}', '')) {
       const dated = text.replace('{DATE}', date)
       const r = await tg('editMessageText', { chat_id: target.chatId, message_id: overview.message_id, text: dated, parse_mode: 'HTML', link_preview_options: { is_disabled: true } })
