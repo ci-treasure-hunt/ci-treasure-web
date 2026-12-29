@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS, DETAIL_REVALIDATE_SECONDS } from "@/lib/cache-tags";
 import { createClient as createStaticClient } from "@/lib/supabase/static";
-import { getCountryLabel, upcomingClassSeriesFilter, type EventListItem } from "@/lib/event-display";
+import { collapseRecurringSeries, getCountryLabel, upcomingClassSeriesFilter, type EventListItem } from "@/lib/event-display";
 import { mapEventRow, slugify, type SupabaseEventRow } from "@/lib/events";
 import { getCommunitiesInCountry, type Community } from "@/lib/communities";
 import { safeExternalUrl } from "@/lib/url-safety";
@@ -224,8 +224,9 @@ export async function getCountryPageData(slug: string): Promise<CountryPageData 
   const supabase = createStaticClient();
   const today = new Date().toISOString().split("T")[0];
 
+  // event_series and series_id let weekly jams collapse to one card each (I-171).
   const EVENT_COLS =
-    "id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, image_url, lat, lng, discipline, cancelled, availability";
+    "id, short_id, title, description, type, start_date, end_date, start_time, end_time, city, country, format, image_url, lat, lng, discipline, cancelled, availability, segments, series_id, event_series(series_type)";
 
   const [allCommunities, { data: teacherRows }, { data: eventRows }, { data: venueRows }] =
     await Promise.all([
@@ -285,7 +286,7 @@ export async function getCountryPageData(slug: string): Promise<CountryPageData 
     linkUrl: safeExternalUrl(t.website ?? t.instagram ?? t.facebook),
   }));
 
-  const events = ((eventRows ?? []) as SupabaseEventRow[]).map(mapEventRow);
+  const events = collapseRecurringSeries(((eventRows ?? []) as unknown as SupabaseEventRow[]).map(mapEventRow));
 
   const venues = (venueRows ?? []).map((v) => ({
     id: v.id,
