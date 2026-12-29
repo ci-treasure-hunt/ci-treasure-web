@@ -6,6 +6,7 @@
 // is deleted after seven days. Sending: supabase/functions/country-alerts, daily.
 
 import { sendEmail } from "@/lib/email";
+import { notifyAdminCountryAlertConfirmed } from "@/lib/notify";
 import { SITE_URL } from "@/lib/site";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
@@ -138,12 +139,24 @@ export async function findCountryAlert(token: string): Promise<CountryAlert | nu
 
 export async function confirmCountryAlert(token: string): Promise<void> {
   if (!UUID.test(token)) return;
-  const { error } = await createAdminClient()
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
     .from("country_alert_subscribers")
     .update({ confirmed_at: new Date().toISOString() })
     .eq("token", token)
-    .is("confirmed_at", null);
+    .is("confirmed_at", null)
+    .select("iso, country_label")
+    .maybeSingle();
   if (error) throw new Error(error.message);
+  // No row: already confirmed (a second click), so there is nothing new to report.
+  if (!data) return;
+
+  const { count } = await supabase
+    .from("country_alert_subscribers")
+    .select("id", { count: "exact", head: true })
+    .eq("iso", data.iso)
+    .not("confirmed_at", "is", null);
+  await notifyAdminCountryAlertConfirmed(data.country_label, count);
 }
 
 export async function removeCountryAlert(token: string): Promise<void> {

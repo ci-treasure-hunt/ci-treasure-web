@@ -168,3 +168,31 @@ export async function notifyAdminSeriesDatesMoved(
     console.error("series dates moved notification failed:", error instanceof Error ? error.message : error);
   }
 }
+
+// I-195 C2: someone confirmed email alerts for a country. Country and count only, never the address.
+// The signup is already saved, so a failed message must not turn it into an error.
+export async function notifyAdminCountryAlertConfirmed(countryLabel: string, confirmedTotal: number | null) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
+  if (!token || !chatId) return;
+
+  const text = [
+    `📬 New email signup for events in ${countryLabel}${confirmedTotal ? ` (${confirmedTotal} so far)` : ""}`,
+    "All countries: https://citreasurehunt.com/admin/country-alerts",
+  ].join("\n");
+
+  try {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        message_thread_id: EVENT_THREAD_ID,
+        text,
+        link_preview_options: { is_disabled: true },
+      }),
+    });
+  } catch (e) {
+    console.error(`[notify] country alert signup: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
