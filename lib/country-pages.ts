@@ -68,6 +68,9 @@ const NATIONAL_COMMUNITY_SLUGS: Record<string, string[]> = {
   // The countrywide community, running the San José jams and the yearly marathon; Nosara and
   // Chirripó have their own groups (checked 2026-12-29).
   CR: ["comunidad-de-improvisacion-de-contacto-de-costa-rica"],
+  // ci-turkey.org, the national network, with its Facebook group (checked 2026-12-29). Ankara and
+  // Çıralı have their own groups.
+  TR: ["contact-improvisation-turkey"],
   // contactimprov-japan.com, the countrywide overview in English (checked 2026-12-28).
   JP: ["contact-improv-japan"],
   // The countrywide Telegram and WhatsApp groups (2026-12-28).
