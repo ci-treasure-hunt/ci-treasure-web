@@ -89,6 +89,11 @@ const NATIONAL_COMMUNITY_SLUGS: Record<string, string[]> = {
   // Trondheim, have their own (checked 2026-12-29).
   FI: ["contact-improvisation-finland"],
   NO: ["contact-improvisation-norway"],
+  // The national Facebook groups and Instagram accounts of Ecuador, Peru and Uruguay (checked
+  // 2026-12-29). Chile has no countrywide group, only Santiago, Valdivia and Valparaíso.
+  EC: ["danza-de-contacto-improvisacion-ecuador"],
+  PE: ["contacto-improvisacion-peru"],
+  UY: ["contact-improvisacion-uruguay"],
 };
 
 export type CountrySummary = {
