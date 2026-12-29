@@ -167,7 +167,7 @@ export type CountryPageData = {
 // empty country would need its own radius.
 const EMPTY_COUNTRY_RADIUS_KM = 300;
 // Laos: reaches northern Thailand (Chiang Mai, Pai).
-const EMPTY_COUNTRY_RADIUS_KM_BY_ISO: Record<string, number> = { LA: 600 };
+const EMPTY_COUNTRY_RADIUS_KM_BY_ISO: Record<string, number> = { LA: 600, KH: 640 };
 const MAX_NEARBY_EVENTS = 6;
 
 // Quiet countries: few events of their own, so the nearest ones abroad help more than a short list.
