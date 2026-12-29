@@ -87,12 +87,12 @@ export const EVENT_TYPE_PAGES: EventTypePageConfig[] = [
     type: "intensive",
     alsoTypes: ["residency"],
     path: "/intensives",
-    label: "Contact Improvisation Intensives",
-    name: "Intensives",
+    label: "Contact Improvisation Intensives & Residencies",
+    name: "Intensives & Residencies",
     length: "Usually 4 to 10 days",
     summary: "Full days of study that go deep into one theme. Residencies, which often run longer, are here too.",
     description:
-      "Contact Improvisation intensives worldwide: multi-day study with one teacher or team, working a single theme in depth. Hand-researched and updated daily.",
+      "Contact Improvisation intensives and residencies worldwide: multi-day study with one teacher or team, one theme in depth. Hand-researched, updated daily.",
     intro:
       "An intensive is a multi-day deep-dive into Contact Improvisation, usually led by one teacher or a small teaching team around a single theme, going further into one thing than a festival's mixed program has room for. Residencies are listed here too: longer stays with more room for your own research and practice.",
     guide: {

@@ -197,7 +197,7 @@ export default async function FormatsPage() {
           <h2 id="practices" className="font-serif text-2xl text-slate-950 sm:text-3xl">
             Related practices
           </h2>
-          <p className="mt-2 mb-5 max-w-2xl text-sm leading-6 text-slate-600">
+          <p className="mt-2 mb-5 text-sm leading-6 text-slate-600">
             Many Contact Improvisation dancers also explore these. They are practices of their own, so each has its own page.
           </p>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
