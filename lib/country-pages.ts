@@ -94,6 +94,7 @@ const NATIONAL_COMMUNITY_SLUGS: Record<string, string[]> = {
   EC: ["danza-de-contacto-improvisacion-ecuador"],
   PE: ["contacto-improvisacion-peru"],
   UY: ["contact-improvisacion-uruguay"],
+  UA: ["contact-impro-ukraine"],
 };
 
 export type CountrySummary = {
