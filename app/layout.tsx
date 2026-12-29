@@ -129,33 +129,32 @@ export default async function RootLayout({
           {/* I-167: separate from the country strip below on purpose, same reasoning as that
               strip's own separation from the footer — this exists purely for crawl-and-link-equity
               distribution to the type pages, appearing on every page, not a navigation menu. */}
-          <nav aria-label="Contact Improvisation events by type" className="border-t border-slate-200 bg-slate-50 px-5 py-4 text-center sm:px-8 lg:px-10">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-slate-500">
-              <span className="mr-2 font-medium text-slate-600">Browse by type:</span>
-              {EVENT_TYPE_PAGES.map((t, i) => (
-                <span key={t.type}>
-                  {i > 0 && <span className="mr-2 text-slate-300">|</span>}
-                  <Link href={t.path} className="hover:text-slate-800 hover:underline">
-                    {t.label}
-                  </Link>
-                </span>
-              ))}
-              {/* I-162: not an event type, but the same crawl-and-discovery job, so it sits here. */}
-              <span>
-                <span className="mr-2 text-slate-300">|</span>
-                <Link href="/water-dance" className="hover:text-slate-800 hover:underline">
-                  Water Dance &amp; Aquatic Movement
+          {/* Two labeled lines: formats of CI first, then practices of their own (I-162, I-197). */}
+          <nav aria-label="Formats and practices" className="space-y-2 border-t border-slate-200 bg-slate-50 px-5 py-4 text-center sm:px-8 lg:px-10">
+            {[
+              { heading: "Formats:", links: EVENT_TYPE_PAGES.map((t) => ({ href: t.path, label: t.label })) },
+              {
+                heading: "Related practices:",
+                links: [
+                  { href: "/water-dance", label: "Water Dance & Aquatic Movement" },
+                  ...PRACTICE_PAGES.map((p) => ({ href: p.path, label: p.label })),
+                ],
+              },
+            ].map((row) => (
+              <div key={row.heading} className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                <Link href="/formats" className="mr-2 font-medium text-slate-600 hover:underline">
+                  {row.heading}
                 </Link>
-              </span>
-              {PRACTICE_PAGES.map((p) => (
-                <span key={p.path}>
-                  <span className="mr-2 text-slate-300">|</span>
-                  <Link href={p.path} className="hover:text-slate-800 hover:underline">
-                    {p.label}
-                  </Link>
-                </span>
-              ))}
-            </div>
+                {row.links.map((l, i) => (
+                  <span key={l.href}>
+                    {i > 0 && <span className="mr-2 text-slate-300">|</span>}
+                    <Link href={l.href} className="hover:text-slate-800 hover:underline">
+                      {l.label}
+                    </Link>
+                  </span>
+                ))}
+              </div>
+            ))}
           </nav>
           {countryLinks.length > 0 && (
             <nav aria-label="Contact Improvisation by country" className="border-t border-slate-200 bg-slate-50 px-5 py-4 text-center sm:px-8 lg:px-10">

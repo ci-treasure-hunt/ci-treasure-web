@@ -1,7 +1,7 @@
 // I-167: config for the event-type listing pages (/festivals, /workshops, /retreats,
-// /intensives, /long-jams, /jams). One entry drives metadata, the H1/intro copy, and the
+// /intensives, /long-jams, /jams, /trainings). One entry drives metadata, the H1/intro copy, and the
 // getEventsByType() query for its page — see components/event-type-listing.tsx for the shared
-// render and app/<slug>/page.tsx for the five thin per-route wrappers.
+// render and app/<slug>/page.tsx for the thin per-route wrappers.
 //
 // Intro copy below is a first draft written during build (2026-09-02), not final — flagged in
 // the I-167 spec as a to-do to review/rewrite before ship, not stub text (see
@@ -16,6 +16,10 @@ export type EventTypePageConfig = {
   path: string;
   /** <title> and H1 base, before " Worldwide" / site suffix handling */
   label: string;
+  /** Card on /formats: short name, usual length (from our listings, 2026-12-29), one or two sentences */
+  name: string;
+  length: string;
+  summary: string;
   /** Meta description, ~150-160 chars */
   description: string;
   /** One defining paragraph, rendered under the H1, distinguishing this type from its neighbors */
@@ -35,6 +39,9 @@ export const EVENT_TYPE_PAGES: EventTypePageConfig[] = [
     alsoTypes: ["camp"],
     path: "/festivals",
     label: "Contact Improvisation Festivals",
+    name: "Festivals",
+    length: "Usually 4 to 9 days",
+    summary: "Many teachers, workshops and jams in one place, with a large community. Camps are here too.",
     description:
       "Contact Improvisation festivals worldwide: multi-day gatherings with many teachers, workshops, jams and often performances. Hand-researched, updated daily.",
     intro:
@@ -48,6 +55,9 @@ export const EVENT_TYPE_PAGES: EventTypePageConfig[] = [
     type: "workshop",
     path: "/workshops",
     label: "Contact Improvisation Workshops",
+    name: "Workshops",
+    length: "Usually 1 to 4 days",
+    summary: "A focused block of classes on one theme, with one teacher or a small team.",
     description:
       "Find a Contact Improvisation workshop: focused, teacher-led classes running from a single day to a weekend, listed worldwide and researched by hand.",
     intro:
@@ -61,6 +71,9 @@ export const EVENT_TYPE_PAGES: EventTypePageConfig[] = [
     type: "retreat",
     path: "/retreats",
     label: "Contact Improvisation Retreats",
+    name: "Retreats",
+    length: "Usually 3 to 7 days",
+    summary: "Dancing, rest and reflection away from daily life, mostly with accommodation and at a slower pace.",
     description:
       "Contact Improvisation retreats worldwide: residential gatherings that pair dancing with rest and reflection, at a slower pace than a festival. Updated daily.",
     intro:
@@ -75,6 +88,9 @@ export const EVENT_TYPE_PAGES: EventTypePageConfig[] = [
     alsoTypes: ["residency"],
     path: "/intensives",
     label: "Contact Improvisation Intensives",
+    name: "Intensives",
+    length: "Usually 4 to 10 days",
+    summary: "Full days of study that go deep into one theme. Residencies, which often run longer, are here too.",
     description:
       "Contact Improvisation intensives worldwide: multi-day study with one teacher or team, working a single theme in depth. Hand-researched and updated daily.",
     intro:
@@ -88,6 +104,9 @@ export const EVENT_TYPE_PAGES: EventTypePageConfig[] = [
     type: "long_jam",
     path: "/long-jams",
     label: "Contact Improvisation Long Jams",
+    name: "Long Jams",
+    length: "Usually 3 to 6 days",
+    summary: "Open dancing over several days. The point is practicing together rather than being taught.",
     description:
       "Contact Improvisation long jams worldwide: extended open dancing that runs well past an evening jam, sometimes for days. Hand-researched and updated daily.",
     intro:
@@ -102,6 +121,9 @@ export const EVENT_TYPE_PAGES: EventTypePageConfig[] = [
     alsoTypes: ["class", "lab"],
     path: "/jams",
     label: "Contact Improvisation Jams, Classes & Labs",
+    name: "Jams, Classes & Labs",
+    length: "Usually a few hours",
+    summary: "A jam is open practice, a class teaches skills, and a lab explores a question together.",
     description:
       "Contact Improvisation jams, classes and labs worldwide: regular sessions you can join for a few hours, with dates and places, plus local communities.",
     intro:
@@ -109,6 +131,22 @@ export const EVENT_TYPE_PAGES: EventTypePageConfig[] = [
     guide: {
       href: "/guides/contact-improvisation-jam-etiquette",
       label: "First jam? What happens there, and the etiquette",
+    },
+  },
+  {
+    type: "training",
+    path: "/trainings",
+    label: "Contact Improvisation Trainings",
+    name: "Trainings",
+    length: "From a week to many months",
+    summary: "Longer programs, often in several modules, for people who want to study in depth or prepare to teach.",
+    description:
+      "Contact Improvisation trainings worldwide: longer programs and teacher trainings, often in several modules, with dates, places and teachers. Updated daily.",
+    intro:
+      "A training is a longer program for people who want to study Contact Improvisation in depth or prepare to teach it, often with the same group over several modules. There is no official certificate in Contact Improvisation, so programs differ a lot: look at who teaches, how much time you spend together, and what the program prepares you for.",
+    guide: {
+      href: "/guides/contact-improvisation-vs-other-practices",
+      label: "How Contact Improvisation relates to other practices",
     },
   },
 ];

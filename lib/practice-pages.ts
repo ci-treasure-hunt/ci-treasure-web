@@ -13,6 +13,8 @@ export type PracticePageConfig = {
   title: string;
   description: string;
   intro: string;
+  /** One or two sentences for the card on /formats */
+  summary: string;
   /** Tailwind background classes for the header band */
   accent: string;
   teachersNote: string;
@@ -30,6 +32,7 @@ export const AXIS_SYLLABUS_PAGE: PracticePageConfig = {
     "Upcoming Axis Syllabus workshops, intensives and trainings worldwide, with dates, places and teachers, plus where to learn more about the practice.",
   intro:
     "The Axis Syllabus is a body of research into how humans move, drawn from anatomy and physics and explored through dancing. Dancer and choreographer Frey Faust first brought it together in the late 1990s, and an international network of teachers, artists and movement researchers has kept developing it since. Many of them also teach Contact Improvisation.",
+  summary: "Research into how humans move, drawn from anatomy and physics and explored through dancing.",
   accent:
     "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.28),transparent_24%),linear-gradient(135deg,#241c2c_0%,#7a4a5c_52%,#ecd5c5_100%)]",
   teachersNote:
@@ -64,6 +67,7 @@ export const BMC_PAGE: PracticePageConfig = {
     "Upcoming Body-Mind Centering® (BMC®) workshops and trainings worldwide, with dates, places and teachers, plus where to learn more about the practice.",
   intro:
     "Body-Mind Centering® is an experiential study of the body through movement, touch, voice and attention, from bones, organs and fluids to the movement patterns of early childhood. Bonnie Bainbridge Cohen developed it and founded its school in the 1970s; licensed organizations now run its certification programs in several countries. Many Contact Improvisation dancers know it as a way to sense more finely while moving and touching.",
+  summary: "Experiential study of the body through movement, touch, voice and attention.",
   accent:
     "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.28),transparent_24%),linear-gradient(135deg,#3a1f1a_0%,#a4553d_52%,#f3d9c2_100%)]",
   teachersNote:
@@ -86,5 +90,9 @@ export const BMC_PAGE: PracticePageConfig = {
     },
   ],
 };
+
+// /water-dance has no entry here (see above), but /formats shows a card for it in its color.
+export const WATER_DANCE_ACCENT =
+  "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.35),transparent_24%),linear-gradient(135deg,#0b2a3c_0%,#1f6f8b_50%,#9fd8e0_100%)]";
 
 export const PRACTICE_PAGES: PracticePageConfig[] = [AXIS_SYLLABUS_PAGE, BMC_PAGE];

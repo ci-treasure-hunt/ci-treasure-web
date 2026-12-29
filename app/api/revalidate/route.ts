@@ -220,6 +220,7 @@ export async function POST(request: NextRequest) {
       revalidatePath("/water-dance");
       for (const practicePage of PRACTICE_PAGES) revalidatePath(practicePage.path);
       revalidatePath("/online");
+      revalidatePath("/formats");
       revalidateCountryFor(rec, old);
       // Its own page (old slug too when the title changed), its venue (old and new), and everyone
       // credited on it. The nightly archive fires this per archived row, which is exactly the set

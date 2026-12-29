@@ -29,6 +29,7 @@ const EXPLORE_LINKS = [
   { label: "About", href: "/about" },
   { label: "Countries", href: "/countries" },
   { label: "FAQ", href: "/faq" },
+  { label: "Formats & Practices", href: "/formats" },
   { label: "Guides", href: "/guides" },
 ];
 
@@ -150,7 +151,7 @@ export function SiteHeader() {
                   <Link
                     key={link.label}
                     href={link.href}
-                    className="rounded-lg px-3 py-1.5 transition hover:bg-(--color-pine)/10 hover:text-(--color-pine)"
+                    className="rounded-lg px-3 py-1.5 whitespace-nowrap transition hover:bg-(--color-pine)/10 hover:text-(--color-pine)"
                   >
                     {link.label}
                   </Link>

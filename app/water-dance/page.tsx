@@ -9,6 +9,7 @@ import { FB_WATER_GROUP } from "@/lib/fb-groups";
 import { getWaterEvents, WATER_FEATURE } from "@/lib/events";
 import type { EventListItem } from "@/lib/event-display";
 import { WATER_PRACTICES } from "@/lib/practice-family";
+import { WATER_DANCE_ACCENT } from "@/lib/practice-pages";
 import { SITE_URL, SITE_OG_IMAGE } from "@/lib/site";
 
 // I-162 follow-up (2026-11-27): one page for everything that happens in water, on the I-167
@@ -40,9 +41,6 @@ export const metadata: Metadata = {
 // Same backstop as the type pages; the revalidate webhook refreshes it on every events write.
 export const revalidate = 86400;
 
-const WATER_ACCENT =
-  "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.35),transparent_24%),linear-gradient(135deg,#0b2a3c_0%,#1f6f8b_50%,#9fd8e0_100%)]";
-
 function getTodayDateKey() {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Berlin",
@@ -72,7 +70,7 @@ export default async function WaterDancePage() {
     <main className="min-h-screen bg-(--color-mist) px-5 py-10 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-7xl">
         <header className="mb-8 overflow-hidden rounded-[2rem] border border-white/80 shadow-[0_25px_90px_rgba(105,73,22,0.12)]">
-          <div className={`flex min-h-52 flex-col justify-end px-6 py-8 sm:px-8 ${WATER_ACCENT}`}>
+          <div className={`flex min-h-52 flex-col justify-end px-6 py-8 sm:px-8 ${WATER_DANCE_ACCENT}`}>
             <div className="max-w-3xl space-y-3">
               <h1 className="font-serif text-4xl leading-tight tracking-tight text-white sm:text-5xl">{TITLE}</h1>
               <p className="max-w-2xl text-white/90">
