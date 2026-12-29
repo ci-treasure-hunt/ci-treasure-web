@@ -15,6 +15,13 @@ const REASON_LABELS: Record<string, string> = {
   sold_out_or_closed: "Sold out / closed",
 };
 
+const EDIT_PATH: Record<string, string> = {
+  event: "/admin/events",
+  profile: "/admin/profiles",
+  venue: "/admin/venues",
+  community: "/admin/communities",
+};
+
 async function resolveReport(formData: FormData) {
   "use server";
   await requireAdminUser();
@@ -53,7 +60,7 @@ export default async function AdminReportsPage({
   const supabase = createAdminClient();
   const query = supabase
     .from("reports")
-    .select("id, entity_type, entity_title, entity_slug, reason, details, status, created_at, admin_note")
+    .select("id, entity_type, entity_id, entity_title, entity_slug, reason, details, status, created_at, admin_note")
     .order("created_at", { ascending: false });
 
   if (!showAll) query.eq("status", "open");
@@ -81,6 +88,8 @@ export default async function AdminReportsPage({
             const entityPath =
               r.entity_type === "profile"
                 ? `teachers/${r.entity_slug}`
+                : r.entity_type === "community"
+                ? `communities/${r.entity_slug}`
                 : `${r.entity_type}s/${r.entity_slug}`;
             return (
               <div
@@ -102,7 +111,15 @@ export default async function AdminReportsPage({
                         >
                           view ↗
                         </Link>
-                      )}
+                      )}{" "}
+                      {EDIT_PATH[r.entity_type] ? (
+                        <Link
+                          href={`${EDIT_PATH[r.entity_type]}/${r.entity_id}/edit`}
+                          className="text-xs font-semibold text-(--color-pine) underline"
+                        >
+                          edit
+                        </Link>
+                      ) : null}
                     </p>
                   </div>
                   <span

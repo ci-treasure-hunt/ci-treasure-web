@@ -3,17 +3,19 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { approveEvent, approveSeries, rejectEvent, rejectSeries, trustOrganizer } from "./actions";
+import { approveEvent, approveSeries, queueEvent, rejectEvent, rejectSeries, trustOrganizer } from "./actions";
 
 // One event, or (I-171) every pending date of a series at once when `series` is given.
 export function EventReviewActions({
   eventId,
   organizer,
   series,
+  canQueue = false,
 }: {
   eventId: string;
   organizer: { profileId: string; name: string; isTrusted: boolean } | null;
   series?: { id: string; count: number };
+  canQueue?: boolean;
 }) {
   const allLabel = series ? ` all ${series.count}` : "";
   const router = useRouter();
@@ -35,8 +37,8 @@ export function EventReviewActions({
   }
 
   return (
-    <div className="flex flex-col items-end gap-2">
-      <div className="flex flex-wrap justify-end gap-2">
+    <div className="flex flex-col gap-2 lg:items-end">
+      <div className="flex flex-wrap gap-2 lg:justify-end">
         <button
           type="button"
           disabled={pending}
@@ -45,6 +47,16 @@ export function EventReviewActions({
         >
           Approve{allLabel}
         </button>
+        {canQueue ? (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => act(() => queueEvent(eventId))}
+            className="rounded-full border border-emerald-600 px-4 py-2 text-sm font-semibold text-emerald-700 disabled:opacity-50"
+          >
+            Add to publish queue
+          </button>
+        ) : null}
         <button
           type="button"
           disabled={pending}
@@ -69,7 +81,7 @@ export function EventReviewActions({
       </div>
 
       {showReject ? (
-        <div className="flex w-full max-w-md flex-col items-end gap-2">
+        <div className="flex w-full max-w-md flex-col items-start lg:items-end gap-2">
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}

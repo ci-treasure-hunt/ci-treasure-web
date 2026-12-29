@@ -1,69 +1,33 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { requireAdminRequestUser } from "@/lib/admin-api";
-import { slugify } from "@/lib/slug";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createEmptyProfileFormData } from "@/lib/admin-profiles";
+import { ProfileSaveError, saveProfile } from "@/lib/profile-save";
 
-async function createUniqueSlug(baseSlug: string) {
-  const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("slug")
-    .ilike("slug", `${baseSlug}%`);
-
-  if (error) {
-    throw error;
-  }
-
-  const existing = new Set((data ?? []).map((row) => String(row.slug).toLowerCase()));
-  if (!existing.has(baseSlug)) {
-    return baseSlug;
-  }
-
-  let suffix = 2;
-  while (existing.has(`${baseSlug}-${suffix}`)) {
-    suffix += 1;
-  }
-  return `${baseSlug}-${suffix}`;
-}
-
+// Two callers: the full form at /admin/profiles/new sends every field; the event form's
+// "Create" button sends only a name and `kind`, and gets a public profile with that one role.
 export async function POST(request: NextRequest) {
   try {
     await requireAdminRequestUser(request);
     const payload = await request.json();
-    const name = String(payload.name ?? "").trim();
-    const kind = payload.kind === "organizer" ? "organizer" : "teacher";
-
-    if (!name) {
-      return NextResponse.json({ error: "Name is required." }, { status: 400 });
-    }
-
-    const supabase = createAdminClient();
-    const slug = await createUniqueSlug(slugify(name) || "profile");
-    const insertPayload = {
-      name,
-      slug,
-      is_organizer: kind === "organizer",
-      is_teacher: kind === "teacher",
-      source: "manual",
-      visibility: "public",
-    };
-
-    const { data, error } = await supabase
-      .from("profiles")
-      .insert(insertPayload)
-      .select("id, name, slug")
-      .single();
-
-    if (error) {
-      throw error;
-    }
-
-    return NextResponse.json({ profile: data });
+    const quickAdd = payload.kind === "organizer" || payload.kind === "teacher";
+    const profile = await saveProfile(
+      quickAdd
+        ? {
+            ...createEmptyProfileFormData(),
+            name: String(payload.name ?? ""),
+            isOrganizer: payload.kind === "organizer",
+            isTeacher: payload.kind === "teacher",
+            discipline: [],
+          }
+        : payload,
+      null,
+    );
+    return NextResponse.json({ profile });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Could not create profile." },
-      { status: 500 },
+      { status: error instanceof ProfileSaveError ? 400 : 500 },
     );
   }
 }

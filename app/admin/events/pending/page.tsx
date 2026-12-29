@@ -34,13 +34,15 @@ function groupQueue(events: PendingEvent[]): QueueItem[] {
   );
 }
 
+const smallButton = "rounded-full border border-(--color-sand-strong) px-3 py-2 text-xs font-semibold";
+
 function place(event: PendingEvent) {
   return [event.city, event.country].filter(Boolean).join(", ");
 }
 
 export default async function AdminPendingEventsPage() {
   await requireAdminUser();
-  const events = await getPendingEvents();
+  const { events, inPublishQueue } = await getPendingEvents();
   const queue = groupQueue(events);
 
   return (
@@ -53,6 +55,15 @@ export default async function AdminPendingEventsPage() {
             organizer auto-publishes their future submissions. A repeating event shows as one card for all
             its pending dates.
           </p>
+          {inPublishQueue ? (
+            <p className="mt-2 text-sm text-slate-600">
+              {inPublishQueue} more {inPublishQueue === 1 ? "is" : "are"} approved and waiting in the{" "}
+              <Link href="/admin/events/queue" className="font-semibold text-(--color-pine) underline">
+                publish queue
+              </Link>
+              .
+            </p>
+          ) : null}
         </div>
         <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-800">
           {queue.length} to review
@@ -75,14 +86,16 @@ export default async function AdminPendingEventsPage() {
                     Organizer: {item.event.organizer ? item.event.organizer.name : "— unlinked —"}
                   </p>
                   <SubmissionInfo submission={item.event.submission} />
-                  <Link
-                    href={`/admin/events/pending/${item.event.id}/preview`}
-                    className="mt-2 inline-block text-sm font-semibold text-(--color-pine) underline"
-                  >
-                    Preview full event →
-                  </Link>
+                  <p className="mt-3 flex flex-wrap gap-2">
+                    <Link href={`/admin/events/pending/${item.event.id}/preview`} className={smallButton}>
+                      Preview
+                    </Link>
+                    <Link href={`/admin/events/${item.event.id}/edit`} className={smallButton}>
+                      Edit
+                    </Link>
+                  </p>
                 </div>
-                <EventReviewActions eventId={item.event.id} organizer={item.event.organizer} />
+                <EventReviewActions eventId={item.event.id} organizer={item.event.organizer} canQueue={item.event.canQueue} />
               </li>
             ) : (
               <li key={item.id} className="flex flex-col gap-3 py-5 lg:flex-row lg:items-start lg:justify-between">

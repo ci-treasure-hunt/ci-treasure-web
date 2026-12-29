@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { requireAdminUser } from "@/lib/admin-auth";
 
 import { getPendingProfilePhotos } from "./actions";
@@ -37,7 +39,9 @@ export default async function AdminProfilePhotosPage() {
                   />
                 </a>
                 <div>
-                  <p className="font-semibold text-slate-950">{photo.name}</p>
+                  <Link href={`/admin/profiles/${photo.id}/edit`} className="font-semibold text-slate-950 hover:underline">
+                    {photo.name}
+                  </Link>
                   {photo.imageCredit && (
                     <p className="mt-1 text-sm text-slate-500">Credit: {photo.imageCredit}</p>
                   )}

@@ -38,7 +38,7 @@ export function AddDatesForm({
 
       <label className="flex flex-col gap-1 text-sm font-medium text-slate-800">
         Copy from
-        <select name="templateEventId" defaultValue={defaultTemplateId} className={inputClass}>
+        <select name="templateEventId" defaultValue={defaultTemplateId} className={`${inputClass} w-full min-w-0`}>
           {instances.map((i) => (
             <option key={i.id} value={i.id}>{i.label}</option>
           ))}

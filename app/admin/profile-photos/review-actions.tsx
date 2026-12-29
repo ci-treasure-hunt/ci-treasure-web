@@ -23,8 +23,8 @@ export function PhotoReviewActions({ profileId }: { profileId: string }) {
   }
 
   return (
-    <div className="flex flex-col items-end gap-2">
-      <div className="flex flex-wrap justify-end gap-2">
+    <div className="flex flex-col items-start lg:items-end gap-2">
+      <div className="flex flex-wrap lg:justify-end gap-2">
         <button
           type="button"
           disabled={pending}

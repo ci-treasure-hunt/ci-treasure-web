@@ -1,5 +1,6 @@
 import { CommunityForm } from "@/components/admin/community-form";
 import { createEmptyCommunityFormData, type AdminCommunityFormData } from "@/lib/admin-communities";
+import { getLinks } from "@/lib/admin-links-store";
 import { requireAdminUser } from "@/lib/admin-auth";
 import { deriveCommunityLocation } from "@/lib/community-regions";
 import { getEntityEmail } from "@/lib/entity-email";
@@ -8,11 +9,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export default async function AdminEditCommunityPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ saved?: string }>;
 }) {
   await requireAdminUser();
-  const { id } = await params;
+  const [{ id }, { saved }] = await Promise.all([params, searchParams]);
   const supabase = createAdminClient();
 
   const [{ data: c, error }, { data: invites }] = await Promise.all([
@@ -29,6 +32,12 @@ export default async function AdminEditCommunityPage({
   if (error || !c) {
     throw new Error(error?.message ?? "Community not found.");
   }
+
+  const own = { column: "community_id", id: c.id };
+  const [people, venues] = await Promise.all([
+    getLinks("community_profiles", own, "people"),
+    getLinks("community_venues", own, "venues"),
+  ]);
 
   const initialCommunity: AdminCommunityFormData = {
     ...createEmptyCommunityFormData(),
@@ -75,10 +84,12 @@ export default async function AdminEditCommunityPage({
     imageUrl: c.image_url ?? "",
     imageCredit: c.image_credit ?? "",
     deletedAt: c.deleted_at,
+    people,
+    venues,
   };
 
   // Keyed on updated_at so the client form remounts with the saved state after router.refresh():
   // a save can move links between boxes (an invite typed into "Other" becomes a private invite),
   // and a form holding its pre-save state would show them where they no longer are.
-  return <CommunityForm key={c.updated_at} mode="edit" initialCommunity={initialCommunity} />;
+  return <CommunityForm key={`${c.updated_at}-${saved ?? ""}`} mode="edit" justSaved={Boolean(saved)} initialCommunity={initialCommunity} />;
 }

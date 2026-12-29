@@ -23,8 +23,8 @@ export function CommunityReviewActions({ communityId }: { communityId: string })
   }
 
   return (
-    <div className="flex flex-col items-end gap-2">
-      <div className="flex flex-wrap justify-end gap-2">
+    <div className="flex flex-col items-start lg:items-end gap-2">
+      <div className="flex flex-wrap lg:justify-end gap-2">
         <button
           type="button"
           disabled={pending}
@@ -50,7 +50,7 @@ export function CommunityReviewActions({ communityId }: { communityId: string })
       </div>
 
       {showReject ? (
-        <div className="flex w-full max-w-md flex-col items-end gap-2">
+        <div className="flex w-full max-w-md flex-col items-start lg:items-end gap-2">
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}

@@ -8,7 +8,7 @@ import { buildPrice } from "@/lib/organizer-events";
 import { resolveExternalEventImage } from "@/lib/rehost-image";
 import { removeImageIfUnused } from "@/lib/upload-action";
 import { resolveVenueLocation } from "@/lib/geocode";
-import { communityCreditRows } from "@/lib/admin-events";
+import { communityCreditRows, eventDetailColumns } from "@/lib/admin-events";
 
 import { setEntityEmail } from "@/lib/entity-email";
 import { setEntityPhoneContacts } from "@/lib/entity-phone-contacts";
@@ -76,7 +76,7 @@ export async function PUT(
 
     const { data: current } = await supabase
       .from("events")
-      .select("lat, lng, venue_id, image_url, address, status")
+      .select("lat, lng, venue_id, image_url, address, status, discipline")
       .eq("id", id)
       .maybeSingle();
     const { venue_id, address, lat, lng } =
@@ -135,6 +135,7 @@ export async function PUT(
         ...(payload.format === "online" ? { lat: null, lng: null } : {}),
         price: buildPrice(parsePriceItems(payload.priceItems ?? []), payload.priceNotes),
         links: normalizeJsonItems(parseLinkItems(payload.linkItems ?? [])),
+        ...eventDetailColumns(payload, current),
         updated_by: user.id,
       })
       .eq("id", id);

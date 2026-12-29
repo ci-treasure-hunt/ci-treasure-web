@@ -3,6 +3,10 @@ import { revalidatePath } from "next/cache";
 
 import { COMMUNITY_STATUSES, COMMUNITY_TYPES } from "@/lib/admin-communities";
 import { requireAdminUser } from "@/lib/admin-auth";
+import { ConfirmSubmit } from "@/components/admin/confirm-submit";
+import { Pager } from "@/components/admin/pager";
+import { matchesSearch } from "@/lib/admin-links";
+import { paginate } from "@/lib/admin-paging";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type AdminCommunityRow = {
@@ -46,11 +50,12 @@ async function setArchived(formData: FormData) {
 export default async function AdminCommunitiesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string | string[]; type?: string; archived?: string; q?: string }>;
+  searchParams: Promise<{ status?: string | string[]; type?: string; archived?: string; q?: string; page?: string }>;
 }) {
   await requireAdminUser();
 
-  const { status, type, archived, q } = await searchParams;
+  const params = await searchParams;
+  const { status, type, archived, q } = params;
   const requestedStatuses = status === undefined ? [] : Array.isArray(status) ? status : [status];
   const selectedStatuses = requestedStatuses.length > 0 ? requestedStatuses : ["published", "pending"];
   const showArchived = archived === "1";
@@ -67,15 +72,11 @@ export default async function AdminCommunitiesPage({
 
   dbQuery = showArchived ? dbQuery.not("deleted_at", "is", null) : dbQuery.is("deleted_at", null);
   if (selectedType) dbQuery = dbQuery.eq("type", selectedType);
-  if (query) {
-    // Same guard as /admin/venues: , and () are PostgREST .or() syntax.
-    const safeQuery = query.replace(/[,()]/g, " ").trim();
-    if (safeQuery) dbQuery = dbQuery.or(`name.ilike.%${safeQuery}%,city.ilike.%${safeQuery}%`);
-  }
 
   const { data, error } = await dbQuery;
   if (error) throw new Error(error.message);
-  const rows = (data ?? []) as AdminCommunityRow[];
+  const found = ((data ?? []) as AdminCommunityRow[]).filter((c) => matchesSearch(`${c.name} ${c.city ?? ""}`, query));
+  const { page, pages, rows } = paginate(found, params.page);
   const { count: pendingCount } = await supabase
     .from("communities")
     .select("id", { count: "exact", head: true })
@@ -97,7 +98,7 @@ export default async function AdminCommunitiesPage({
           <p className="text-sm font-semibold uppercase tracking-[0.28em] text-(--color-pine)">Communities</p>
           <h2 className="mt-2 font-serif text-3xl text-slate-950">Manage communities</h2>
           <p className="mt-1 text-sm text-slate-600">
-            {rows.length} shown{showArchived ? " (archived)" : ""}.
+            {found.length} shown{showArchived ? " (archived)" : ""}.
             {pendingCount ? (
               <>
                 {" "}
@@ -116,7 +117,7 @@ export default async function AdminCommunitiesPage({
             </Link>
           </p>
         </div>
-        <Link href="/admin/communities/new" className="rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)">
+        <Link href="/admin/communities/new" className="self-start rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)">
           New community
         </Link>
       </div>
@@ -164,8 +165,8 @@ export default async function AdminCommunitiesPage({
 
           {rows.map((c) => (
             <div key={c.id} className="rounded-2xl bg-(--color-mist) p-4 text-sm text-slate-900 shadow-[0_10px_30px_rgba(106,75,25,0.05)]">
-              <div className="grid gap-4 lg:grid-cols-[minmax(220px,3fr)_150px_70px_170px_90px_240px] lg:items-center">
-                <DetailItem label="name" value={c.name + (c.has_invites ? " 🔒" : "")} strong truncate />
+              <div className="grid grid-cols-2 gap-x-4 gap-y-3 lg:gap-4 lg:grid-cols-[minmax(220px,3fr)_150px_70px_170px_90px_240px] lg:items-center">
+                <DetailItem label="name" value={c.name + (c.has_invites ? " 🔒" : "")} strong truncate wide />
                 <DetailItem label="city" value={c.city ?? ""} />
                 <DetailItem label="country" value={c.country ?? "world"} />
                 <DetailItem label="type" value={c.type ?? ""} />
@@ -183,7 +184,7 @@ export default async function AdminCommunitiesPage({
                     {c.status}
                   </span>
                 </div>
-                <div>
+                <div className="col-span-2 lg:col-span-1">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 lg:hidden">actions</p>
                   <div className="mt-1 flex flex-wrap gap-2 lg:mt-0">
                     <Link href={`/admin/communities/${c.id}/edit`} className="rounded-full border border-(--color-sand-strong) px-3 py-2 text-xs font-semibold">
@@ -201,9 +202,9 @@ export default async function AdminCommunitiesPage({
                     <form action={setArchived}>
                       <input type="hidden" name="communityId" value={c.id} />
                       <input type="hidden" name="archive" value={String(!c.deleted_at)} />
-                      <button type="submit" className="rounded-full border border-(--color-sand-strong) px-3 py-2 text-xs font-semibold">
+                      <ConfirmSubmit confirm={c.deleted_at ? undefined : `Take "${c.name}" off the site? You can restore it later.`}>
                         {c.deleted_at ? "Restore" : "Archive"}
-                      </button>
+                      </ConfirmSubmit>
                     </form>
                   </div>
                 </div>
@@ -214,6 +215,7 @@ export default async function AdminCommunitiesPage({
           {rows.length === 0 ? <p className="px-3 py-6 text-sm text-slate-500">No communities match this filter.</p> : null}
         </div>
       </div>
+      <Pager path="/admin/communities" params={params} page={page} pages={pages} />
     </section>
   );
 }
@@ -223,14 +225,17 @@ function DetailItem({
   value,
   strong = false,
   truncate = false,
+  wide = false,
 }: {
   label: string;
   value: string;
   strong?: boolean;
   truncate?: boolean;
+  /** Full width in the two-column phone layout. */
+  wide?: boolean;
 }) {
   return (
-    <div className="min-w-0">
+    <div className={`min-w-0 ${wide ? "col-span-2 lg:col-span-1" : ""}`}>
       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 lg:hidden">{label}</p>
       <p className={`mt-1 lg:mt-0 ${strong ? "font-medium leading-snug" : ""} ${truncate ? "lg:truncate" : ""}`}>{value}</p>
     </div>

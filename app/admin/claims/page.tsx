@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { requireAdminUser } from "@/lib/admin-auth";
 
 import { getPendingClaims, getPendingEventClaims } from "./actions";
@@ -31,7 +33,9 @@ export default async function AdminClaimsPage() {
               <li key={claim.profileId} className="flex flex-col gap-3 py-5 sm:flex-row sm:items-start sm:justify-between">
                 <div className="sm:pr-6">
                   <div className="flex items-center gap-2">
-                    <p className="font-semibold text-slate-950">{claim.name}</p>
+                    <Link href={`/admin/profiles/${claim.profileId}/edit`} className="font-semibold text-slate-950 hover:underline">
+                      {claim.name}
+                    </Link>
                     <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
                       {claim.visibility}
                     </span>

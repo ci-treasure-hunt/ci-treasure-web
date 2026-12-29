@@ -23,7 +23,7 @@ export function EventClaimActions({ claimId }: { claimId: string }) {
   }
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div className="flex flex-col items-start lg:items-end gap-2">
       <div className="flex gap-2">
         <button
           type="button"

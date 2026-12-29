@@ -2,6 +2,7 @@
 // form). Option lists come from the live data on 2026-09-22; see the I-111 spec's "Build spec,
 // Stage 1" for which values the public form offers and which are admin-only.
 
+import type { LinkedEntity } from "./admin-links";
 import type { PhoneContactInput } from "./phone-contacts";
 
 export const COMMUNITY_TYPES = [
@@ -127,6 +128,10 @@ export type AdminCommunityFormData = {
   lastVerified: string;
   adminNotes: string;
   deletedAt: string | null;
+
+  // I-155: community_profiles and community_venues.
+  people: LinkedEntity[];
+  venues: LinkedEntity[];
 };
 
 export function createEmptyCommunityFormData(): AdminCommunityFormData {
@@ -174,6 +179,8 @@ export function createEmptyCommunityFormData(): AdminCommunityFormData {
     lastVerified: "",
     adminNotes: "",
     deletedAt: null,
+    people: [],
+    venues: [],
   };
 }
 

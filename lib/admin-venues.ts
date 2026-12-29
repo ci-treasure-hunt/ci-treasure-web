@@ -1,3 +1,4 @@
+import type { LinkedEntity } from "./admin-links";
 import type { PhoneContactInput } from "./phone-contacts";
 import type { InvitePlatform } from "./community-links";
 
@@ -52,6 +53,9 @@ export type AdminVenueFormData = {
   showInAnnounce: boolean;
   announceName: string;
   adminNotes: string;
+  // I-155: venue_profiles and community_venues.
+  people: LinkedEntity[];
+  communities: LinkedEntity[];
 };
 
 export function createEmptyVenueFormData(): AdminVenueFormData {
@@ -81,5 +85,7 @@ export function createEmptyVenueFormData(): AdminVenueFormData {
     showInAnnounce: false,
     announceName: "",
     adminNotes: "",
+    people: [],
+    communities: [],
   };
 }

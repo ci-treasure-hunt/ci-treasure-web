@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { LinkPicker } from "@/components/admin/link-picker";
+import { PhotoUpload } from "@/components/admin/photo-upload";
+import { SaveBar } from "@/components/admin/save-bar";
 import { CountryPicker } from "@/components/shared/country-picker";
 import { PhoneContactsEditor } from "@/components/shared/phone-contacts-editor";
 import { invitePlatformOf } from "@/lib/community-links";
@@ -14,6 +17,9 @@ import {
   type AdminVenueFormData,
   type VenueLevel,
 } from "@/lib/admin-venues";
+
+// The roles already in use on venue_profiles.
+const VENUE_PERSON_ROLES = ["owner", "founder", "director", "manager", "organizer", "teacher", "resident teacher"];
 
 type DedupMatch = { id: string; name: string; city: string; country: string };
 
@@ -322,11 +328,10 @@ export function VenueForm({
               <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Media</h3>
               <div className="h-px flex-1 bg-slate-100" />
             </div>
-            <p className="text-sm text-slate-500">
-              No upload widget here — new photos still go through <code>enrich_venue_image.py</code> (the addvenue
-              skill&apos;s Phase 6), which resizes and produces the medium/small variants the venue card depends on.
-              This field is for correcting/pointing at an already-processed image URL.
-            </p>
+            <PhotoUpload
+              endpoint="/api/admin/venue-image"
+              onUploaded={(imageUrl) => setForm((prev) => ({ ...prev, imageUrl }))}
+            />
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="Image URL">
                 <input value={form.imageUrl} onChange={(event) => setForm({ ...form, imageUrl: event.target.value })} className={inputClassName} placeholder="https://..." />
@@ -374,27 +379,29 @@ export function VenueForm({
         </div>
       </section>
 
-      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
-        {saveError ? <p className="text-sm text-rose-700">{saveError}</p> : null}
-        {saveSuccess ? <p className="text-sm text-emerald-700">{saveSuccess}</p> : null}
-        <div className="mt-2 flex flex-wrap gap-3">
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={() => startSaveTransition(() => void saveVenue())}
-            className="rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist) disabled:opacity-60"
-          >
-            {isSaving ? "Saving..." : "Save"}
-          </button>
-          <button
-            type="button"
-            onClick={() => router.push("/admin/venues")}
-            className="rounded-full border border-(--color-sand-strong) px-5 py-3 text-sm font-semibold text-slate-800"
-          >
-            Back to venues
-          </button>
-        </div>
-      </section>
+      <LinkPicker
+        title="People"
+        description="Who runs, owns or regularly teaches at this venue. Shown on the venue page and on each person's page."
+        kind="people"
+        items={form.people}
+        onChange={(people) => setForm((prev) => ({ ...prev, people }))}
+        role={{ type: "text", suggestions: VENUE_PERSON_ROLES }}
+      />
+      <LinkPicker
+        title="Communities"
+        description="Communities that dance here."
+        kind="communities"
+        items={form.communities}
+        onChange={(communities) => setForm((prev) => ({ ...prev, communities }))}
+      />
+
+      <SaveBar
+        isSaving={isSaving}
+        onSave={() => startSaveTransition(saveVenue)}
+        error={saveError}
+        success={saveSuccess}
+        back={{ href: "/admin/venues", label: "Back to venues" }}
+      />
     </div>
   );
 }

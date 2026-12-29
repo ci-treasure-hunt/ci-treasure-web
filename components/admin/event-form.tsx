@@ -1,16 +1,25 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import Link from "next/link";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Upload, X } from "lucide-react";
+import { X } from "lucide-react";
 
+import { ChipGroup, Field, FormSection, adminInputClassName as inputClassName } from "@/components/admin/form-parts";
+import { LinkPicker } from "@/components/admin/link-picker";
+import { PhotoUpload } from "@/components/admin/photo-upload";
+import { SaveBar } from "@/components/admin/save-bar";
 import { CountryPicker } from "@/components/shared/country-picker";
 import { CurrencyPicker } from "@/components/shared/currency-picker";
 import { VenuePicker } from "@/components/shared/venue-picker";
 import { PhoneContactsEditor } from "@/components/shared/phone-contacts-editor";
 import { AVAILABILITY_OPTIONS } from "@/lib/event-availability";
-import { compressImageForUpload } from "@/lib/client-image-compress";
-import { ONLINE_FREE_UNTIL } from "@/lib/event-display";
+import type { LinkedEntity } from "@/lib/admin-links";
+import { ADMIN_PRACTICES } from "@/lib/admin-profiles";
+import { ONLINE_FREE_UNTIL, disciplineLabel } from "@/lib/event-display";
+import { ACCOMMODATION_TYPES, EVENT_FEATURES, FEATURE_GROUPS } from "@/lib/event-features";
+import { EVENT_LEVELS } from "@/lib/event-level";
+import { LANGUAGE_OPTIONS } from "@/lib/organizer-events";
 import {
   EVENT_STATUS_OPTIONS,
   EVENT_TYPE_OPTIONS,
@@ -18,20 +27,25 @@ import {
   ORGANIZER_ROLE_OPTIONS,
   TEACHER_ROLE_OPTIONS,
   createEmptyEventFormData,
-  type AdminCommunityItem,
   type AdminEventFormData,
   type AdminLinkItem,
   type AdminPersonItem,
   type AdminPriceItem,
 } from "@/lib/admin-events";
 
-type ProfileSearchResult = {
-  id: string;
-  name: string;
-  isTeacher: boolean;
-  isOrganizer: boolean;
-  isMusician: boolean;
-};
+async function createProfile(name: string, kind: "teacher" | "organizer") {
+  const response = await fetch("/api/admin/profiles", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, kind }),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload.error ?? "Could not create profile.");
+  return { id: payload.profile.id as string, name, role: "" };
+}
+
+const toPerson = ({ id, ...rest }: LinkedEntity): AdminPersonItem => ({ profileId: id, ...rest });
+const fromPerson = ({ profileId, ...rest }: AdminPersonItem): LinkedEntity => ({ id: profileId, ...rest });
 
 function emptyPriceItem(): AdminPriceItem {
   return { amount: "", currency: "EUR", description: "" };
@@ -53,6 +67,12 @@ export function EventForm({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
   const [isSaving, startSaveTransition] = useTransition();
+
+  // A pending event is approved in the review queue, which also emails whoever sent it in, so
+  // "published" is not offered here for it. Archived and rejected show as what they are.
+  const storedStatus = initialEvent?.status ?? "draft";
+  const statusOptions =
+    storedStatus === "pending" ? ["pending", "draft"] : [...new Set<string>([storedStatus, ...EVENT_STATUS_OPTIONS])];
 
   const endpoint = mode === "create" ? "/api/admin/events" : `/api/admin/events/${form.id}`;
 
@@ -96,6 +116,19 @@ export function EventForm({
           <h2 className="font-serif text-3xl text-slate-950">
             {mode === "create" ? "Create event draft" : form.title || "Edit event"}
           </h2>
+          {storedStatus === "pending" ? (
+            <p className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              Not published yet. Save your changes here, then approve it in{" "}
+              <Link href="/admin/events/pending" className="font-semibold underline">
+                New events
+              </Link>
+              , or leave it if it is in the{" "}
+              <Link href="/admin/events/queue" className="font-semibold underline">
+                publish queue
+              </Link>
+              .
+            </p>
+          ) : null}
         </div>
 
         <div className="mt-10 space-y-12">
@@ -120,7 +153,7 @@ export function EventForm({
               </Field>
               <Field label="Status">
                 <select value={form.status} onChange={(event) => setForm({ ...form, status: event.target.value })} className={inputClassName}>
-                  {EVENT_STATUS_OPTIONS.map((option) => (
+                  {statusOptions.map((option) => (
                     <option key={option} value={option}>
                       {option}
                     </option>
@@ -268,50 +301,25 @@ export function EventForm({
             </div>
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-4">
-                <Field label="Event Image">
-                  <div className="flex flex-col gap-3">
-                    <div className="relative group">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-
-                          try {
-                            const compressed = await compressImageForUpload(file);
-                            const formData = new FormData();
-                            formData.append("file", compressed);
-                            const response = await fetch("/api/admin/event-image", { method: "POST", body: formData });
-                            const result = await response.json();
-                            if (!response.ok) throw new Error(result.error || "Failed to upload image.");
-                            setForm({ ...form, imageUrl: result.url });
-                          } catch (error) {
-                            setSaveError("Failed to upload image.");
-                            console.error(error);
-                          }
-                        }}
-                      />
-                      <div className="flex items-center justify-center w-full h-32 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 transition group-hover:border-slate-300 group-hover:bg-slate-100">
-                        <div className="flex flex-col items-center gap-2 text-slate-500">
-                          <Upload className="size-6" />
-                          <span className="text-sm font-medium">Click or drag to upload</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="h-px flex-1 bg-slate-100" />
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">or use URL</span>
-                      <div className="h-px flex-1 bg-slate-100" />
-                    </div>
-                    <input
-                      value={form.imageUrl}
-                      placeholder="https://..."
-                      onChange={(event) => setForm({ ...form, imageUrl: event.target.value })}
-                      className={inputClassName}
-                    />
-                  </div>
+                <PhotoUpload
+                  endpoint="/api/admin/event-image"
+                  onUploaded={(imageUrl) => setForm((prev) => ({ ...prev, imageUrl }))}
+                />
+                <Field label="Or an image address">
+                  <input
+                    value={form.imageUrl}
+                    placeholder="https://..."
+                    onChange={(event) => setForm({ ...form, imageUrl: event.target.value })}
+                    className={inputClassName}
+                  />
+                </Field>
+                <Field label="Image credit">
+                  <input
+                    value={form.imageCredit}
+                    placeholder="Photo by ..."
+                    onChange={(event) => setForm({ ...form, imageCredit: event.target.value })}
+                    className={inputClassName}
+                  />
                 </Field>
               </div>
 
@@ -328,7 +336,8 @@ export function EventForm({
                     <button
                       type="button"
                       onClick={() => setForm({ ...form, imageUrl: "" })}
-                      className="absolute top-2 right-2 size-8 flex items-center justify-center rounded-full bg-slate-900/50 text-white opacity-0 group-hover:opacity-100 transition backdrop-blur-sm"
+                      className="absolute top-2 right-2 size-8 flex items-center justify-center rounded-full bg-slate-900/50 text-white backdrop-blur-sm"
+                      aria-label="Remove the image"
                     >
                       <X className="size-4" />
                     </button>
@@ -380,6 +389,57 @@ export function EventForm({
           </div>
         ) : null}
       </section>
+
+      <FormSection title="Practice and program">
+        <ChipGroup
+          label="Practices (none picked saves as Contact Improvisation)"
+          options={[...new Set([...ADMIN_PRACTICES, ...form.discipline])].map((p) => ({ value: p, label: disciplineLabel(p) }))}
+          value={form.discipline}
+          onChange={(discipline) => setForm({ ...form, discipline })}
+        />
+        <Field label="Level">
+          <select value={form.level} onChange={(event) => setForm({ ...form, level: event.target.value })} className={inputClassName}>
+            <option value="">Not stated</option>
+            {EVENT_LEVELS.map((l) => (
+              <option key={l.value} value={l.value}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <ChipGroup
+          label="Languages"
+          options={LANGUAGE_OPTIONS.map((l) => ({ value: l.code, label: l.label }))}
+          value={form.languages}
+          onChange={(languages) => setForm({ ...form, languages })}
+        />
+        <Field label="Other languages (two-letter codes, comma-separated)">
+          <input
+            value={form.languagesOther}
+            onChange={(event) => setForm({ ...form, languagesOther: event.target.value })}
+            className={inputClassName}
+            autoCapitalize="none"
+            placeholder="fi, el"
+          />
+        </Field>
+        {FEATURE_GROUPS.map((group) => (
+          <ChipGroup
+            key={group.id}
+            label={group.label}
+            options={EVENT_FEATURES.filter((f) => f.group === group.id).map((f) => ({ value: f.slug, label: f.label, hint: f.hint }))}
+            value={form.features}
+            onChange={(features) => setForm({ ...form, features })}
+          />
+        ))}
+        {form.features.includes("residential") ? (
+          <ChipGroup
+            label="Where people sleep"
+            options={ACCOMMODATION_TYPES.map((a) => ({ value: a.slug, label: a.label }))}
+            value={form.accommodationType}
+            onChange={(accommodationType) => setForm({ ...form, accommodationType })}
+          />
+        ) : null}
+      </FormSection>
 
       <JsonListSection
         title="Pricing"
@@ -468,45 +528,56 @@ export function EventForm({
         </div>
       </section>
 
-      <PeoplePicker
+      <LinkPicker
         title="Teachers"
-        roleOptions={TEACHER_ROLE_OPTIONS}
-        searchRole="teacher"
-        items={form.teachers}
-        onChange={(teachers) => setForm({ ...form, teachers })}
+        description="Search first, the person is often already listed."
+        kind="people"
+        items={form.teachers.map(fromPerson)}
+        onChange={(items) => setForm((prev) => ({ ...prev, teachers: items.map(toPerson) }))}
+        role={{ type: "select", options: TEACHER_ROLE_OPTIONS }}
+        onCreate={(name) => createProfile(name, "teacher")}
       />
-
-      <PeoplePicker
+      <LinkPicker
         title="Organizers"
-        roleOptions={ORGANIZER_ROLE_OPTIONS}
-        searchRole="organizer"
-        items={form.organizers}
-        onChange={(organizers) => setForm({ ...form, organizers })}
+        description="Only people the event names in public."
+        kind="people"
+        items={form.organizers.map(fromPerson)}
+        onChange={(items) => setForm((prev) => ({ ...prev, organizers: items.map(toPerson) }))}
+        role={{ type: "select", options: ORGANIZER_ROLE_OPTIONS }}
+        onCreate={(name) => createProfile(name, "organizer")}
+      />
+      {/* No "Create" here: publishing a community posts it to Telegram, so that stays in
+          /admin/communities. The event page shows a credited community whatever its status, so only
+          published ones are offered. */}
+      <LinkPicker
+        title="Organizing communities"
+        description="Shown as organizer on the event page. Only published communities can be added."
+        kind="communities"
+        allowHidden={false}
+        items={form.communities.map(({ communityId, ...rest }) => ({ id: communityId, ...rest }))}
+        onChange={(items) =>
+          setForm((prev) => ({ ...prev, communities: items.map(({ id, ...rest }) => ({ communityId: id, ...rest })) }))
+        }
+        role={{ type: "select", options: ORGANIZER_ROLE_OPTIONS }}
       />
 
-      <CommunityPicker items={form.communities} onChange={(communities) => setForm({ ...form, communities })} />
+      <FormSection title="Admin notes">
+        <Field label="Internal only, never shown publicly">
+          <textarea
+            value={form.adminNotes}
+            onChange={(event) => setForm({ ...form, adminNotes: event.target.value })}
+            className={`${inputClassName} min-h-24`}
+          />
+        </Field>
+      </FormSection>
 
-      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
-        {saveError ? <p className="text-sm text-rose-700">{saveError}</p> : null}
-        {saveSuccess ? <p className="text-sm text-emerald-700">{saveSuccess}</p> : null}
-        <div className="mt-2 flex flex-wrap gap-3">
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={() => startSaveTransition(() => void saveEvent())}
-            className="rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist) disabled:opacity-60"
-          >
-            {isSaving ? "Saving..." : "Save"}
-          </button>
-          <button
-            type="button"
-            onClick={() => router.push("/admin/events")}
-            className="rounded-full border border-(--color-sand-strong) px-5 py-3 text-sm font-semibold text-slate-800"
-          >
-            Back to events
-          </button>
-        </div>
-      </section>
+      <SaveBar
+        isSaving={isSaving}
+        onSave={() => startSaveTransition(saveEvent)}
+        error={saveError}
+        success={saveSuccess}
+        back={{ href: "/admin/events", label: "Back to events" }}
+      />
     </div>
   );
 }
@@ -562,314 +633,6 @@ function JsonListSection<T>({
   );
 }
 
-function PeoplePicker({
-  title,
-  roleOptions,
-  searchRole,
-  items,
-  onChange,
-}: {
-  title: string;
-  roleOptions: readonly string[];
-  searchRole: "teacher" | "organizer";
-  items: AdminPersonItem[];
-  onChange: (items: AdminPersonItem[]) => void;
-}) {
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState<ProfileSearchResult[]>([]);
-  const [searchError, setSearchError] = useState<string | null>(null);
-  const [isSearching, setIsSearching] = useState(false);
-  const [isCreating, startCreateTransition] = useTransition();
-  const abortRef = useRef<AbortController | null>(null);
-
-  async function handleQueryChange(nextQuery: string) {
-    setQuery(nextQuery);
-
-    if (abortRef.current) {
-      abortRef.current.abort();
-    }
-
-    if (nextQuery.trim().length < 2) {
-      setResults([]);
-      setSearchError(null);
-      setIsSearching(false);
-      return;
-    }
-
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setIsSearching(true);
-    setSearchError(null);
-
-    try {
-      const response = await fetch(`/api/admin/profiles/search?role=${searchRole}&q=${encodeURIComponent(nextQuery.trim())}`, {
-        signal: controller.signal,
-      });
-      const payload = await response.json().catch(() => ({ results: [] }));
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Search failed.");
-      }
-      setResults(payload.results ?? []);
-    } catch (error) {
-      if (error instanceof Error && error.name !== "AbortError") {
-        setSearchError(error.message);
-      }
-    } finally {
-      if (abortRef.current === controller) {
-        setIsSearching(false);
-      }
-    }
-  }
-
-  function addExisting(result: ProfileSearchResult) {
-    if (items.some((item) => item.profileId === result.id)) {
-      return;
-    }
-    onChange([...items, { profileId: result.id, name: result.name, role: roleOptions[0] }]);
-    setQuery("");
-    setResults([]);
-  }
-
-  async function createProfile() {
-    const name = query.trim();
-    if (!name) {
-      return;
-    }
-
-    const response = await fetch("/api/admin/profiles", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ name, kind: searchRole }),
-    });
-
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      setSearchError(payload.error ?? "Could not create profile.");
-      return;
-    }
-
-    onChange([...items, { profileId: payload.profile.id, name: payload.profile.name, role: roleOptions[0] }]);
-    setQuery("");
-    setResults([]);
-  }
-
-  return (
-    <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
-      <h3 className="font-serif text-2xl text-slate-950">{title}</h3>
-      <p className="mt-1 text-sm text-slate-600">Search existing profiles, or create a missing one inline.</p>
-
-      <div className="mt-4 rounded-2xl border border-(--color-sand-strong) bg-(--color-mist) p-4">
-        <div className="flex flex-col gap-3">
-          <input
-            value={query}
-            onChange={(event) => void handleQueryChange(event.target.value)}
-            className={inputClassName}
-            placeholder={`Search ${searchRole} profiles`}
-          />
-          {searchError ? <p className="text-sm text-rose-700">{searchError}</p> : null}
-          {isSearching ? <p className="text-sm text-slate-500">Searching...</p> : null}
-          {results.length ? (
-            <div className="flex flex-col gap-2">
-              {results.map((result) => (
-                <button
-                  key={result.id}
-                  type="button"
-                  onClick={() => addExisting(result)}
-                  className="rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-left text-sm font-medium text-slate-900"
-                >
-                  {result.name}
-                </button>
-              ))}
-            </div>
-          ) : null}
-          {query.trim() ? (
-            <button
-              type="button"
-              onClick={() => startCreateTransition(() => void createProfile())}
-              className="self-start rounded-full border border-(--color-sand-strong) px-4 py-2 text-sm font-semibold"
-            >
-              {isCreating ? "Creating..." : `Create "${query.trim()}"`}
-            </button>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="mt-4 space-y-3">
-        {items.length ? (
-          items.map((item, index) => (
-            <div key={`${item.profileId}-${index}`} className="rounded-2xl border border-(--color-sand-strong) bg-(--color-mist) p-4">
-              <div className="grid gap-3 md:grid-cols-[2fr_1fr_auto] md:items-center">
-                <div>
-                  <p className="font-medium text-slate-950">{item.name}</p>
-                </div>
-                <select
-                  value={item.role}
-                  onChange={(event) => updateArrayItem(items, index, { role: event.target.value }, onChange)}
-                  className={inputClassName}
-                >
-                  {roleOptions.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-                <button type="button" onClick={() => onChange(items.filter((_, itemIndex) => itemIndex !== index))} className="text-sm font-semibold text-rose-700">
-                  Remove
-                </button>
-              </div>
-            </div>
-          ))
-        ) : (
-          <p className="text-sm text-slate-500">No {title.toLowerCase()} linked yet.</p>
-        )}
-      </div>
-    </section>
-  );
-}
-
-type CommunitySearchResult = { id: string; name: string; city: string | null; country: string | null };
-
-// Communities credited as organizer (I-153). No inline create, unlike PeoplePicker: publishing a
-// community posts it to Telegram, so that stays in /admin/communities.
-function CommunityPicker({
-  items,
-  onChange,
-}: {
-  items: AdminCommunityItem[];
-  onChange: (items: AdminCommunityItem[]) => void;
-}) {
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState<CommunitySearchResult[]>([]);
-  const [searchError, setSearchError] = useState<string | null>(null);
-  // The query the shown results belong to, so "No match" never flashes while a search is running.
-  const [searchedQuery, setSearchedQuery] = useState("");
-  const abortRef = useRef<AbortController | null>(null);
-
-  async function handleQueryChange(nextQuery: string) {
-    setQuery(nextQuery);
-    abortRef.current?.abort();
-    setSearchError(null);
-
-    const trimmed = nextQuery.trim();
-    if (trimmed.length < 2) {
-      setResults([]);
-      return;
-    }
-
-    const controller = new AbortController();
-    abortRef.current = controller;
-    try {
-      const response = await fetch(`/api/admin/communities/search?q=${encodeURIComponent(trimmed)}`, {
-        signal: controller.signal,
-      });
-      const payload = await response.json().catch(() => ({ results: [] }));
-      if (!response.ok) {
-        throw new Error(payload.error ?? "Search failed.");
-      }
-      setResults(payload.results ?? []);
-      setSearchedQuery(trimmed);
-    } catch (error) {
-      if (error instanceof Error && error.name !== "AbortError") {
-        setSearchError(error.message);
-      }
-    }
-  }
-
-  function addCommunity(result: CommunitySearchResult) {
-    if (!items.some((item) => item.communityId === result.id)) {
-      onChange([...items, { communityId: result.id, name: result.name, role: ORGANIZER_ROLE_OPTIONS[0] }]);
-    }
-    setQuery("");
-    setResults([]);
-  }
-
-  const noMatch = query.trim().length >= 2 && searchedQuery === query.trim() && !results.length && !searchError;
-
-  return (
-    <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
-      <h3 className="font-serif text-2xl text-slate-950">Organizing communities</h3>
-      <p className="mt-1 text-sm text-slate-600">
-        Communities shown as organizer on the event page. Only published communities can be added.
-      </p>
-
-      <div className="mt-4 rounded-2xl border border-(--color-sand-strong) bg-(--color-mist) p-4">
-        <div className="flex flex-col gap-3">
-          <input
-            value={query}
-            onChange={(event) => void handleQueryChange(event.target.value)}
-            className={inputClassName}
-            placeholder="Search communities"
-            aria-label="Search communities"
-          />
-          {searchError ? <p className="text-sm text-rose-700">{searchError}</p> : null}
-          {noMatch ? <p className="text-sm text-slate-500">No published community with that name.</p> : null}
-          {results.map((result) => (
-            <button
-              key={result.id}
-              type="button"
-              onClick={() => addCommunity(result)}
-              className="rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-left text-sm font-medium text-slate-900"
-            >
-              {result.name}{" "}
-              <span className="text-slate-500">{[result.city, result.country].filter(Boolean).join(", ")}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-4 space-y-3">
-        {items.length ? (
-          items.map((item, index) => (
-            <div key={item.communityId} className="rounded-2xl border border-(--color-sand-strong) bg-(--color-mist) p-4">
-              <div className="grid gap-3 md:grid-cols-[2fr_1fr_auto] md:items-center">
-                <p className="font-medium text-slate-950">{item.name}</p>
-                <select
-                  value={item.role}
-                  onChange={(event) => updateArrayItem(items, index, { role: event.target.value }, onChange)}
-                  className={inputClassName}
-                  aria-label={`Role of ${item.name}`}
-                >
-                  {ORGANIZER_ROLE_OPTIONS.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  onClick={() => onChange(items.filter((_, itemIndex) => itemIndex !== index))}
-                  className="text-sm font-semibold text-rose-700"
-                >
-                  Remove
-                </button>
-              </div>
-            </div>
-          ))
-        ) : (
-          <p className="text-sm text-slate-500">No communities linked yet.</p>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function Field({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="space-y-2">
-      <span className="text-sm font-medium text-slate-700">{label}</span>
-      {children}
-    </label>
-  );
-}
-
 function updateArrayItem<T extends object>(
   items: T[],
   index: number,
@@ -879,5 +642,3 @@ function updateArrayItem<T extends object>(
   onChange(items.map((item, itemIndex) => (itemIndex === index ? { ...item, ...patch } : item)));
 }
 
-const inputClassName =
-  "w-full rounded-2xl border border-(--color-sand-strong) bg-white px-4 py-3 text-sm text-slate-950 outline-none ring-0 transition focus:border-(--color-pine)";

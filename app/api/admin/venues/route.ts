@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { parseLinkRows } from "@/lib/admin-links";
+import { saveLinks } from "@/lib/admin-links-store";
 import { requireAdminRequestUser } from "@/lib/admin-api";
 import { geocodeAddress } from "@/lib/geocode";
 import { slugify } from "@/lib/slug";
@@ -103,6 +105,10 @@ export async function POST(request: NextRequest) {
       const inviteResult = await setVenueInvites(data.id, venueInvites.invites);
       if (inviteResult.error) throw new Error(inviteResult.error);
     }
+
+    const own = { column: "venue_id", id: data.id };
+    await saveLinks("venue_profiles", own, "people", parseLinkRows(payload.people));
+    await saveLinks("community_venues", own, "communities", parseLinkRows(payload.communities));
 
     return NextResponse.json({ venue: data });
   } catch (error) {

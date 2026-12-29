@@ -46,8 +46,8 @@ export function ProfileReviewActions({ profileId }: { profileId: string }) {
   }
 
   return (
-    <div className="flex flex-col items-end gap-2">
-      <div className="flex flex-wrap justify-end gap-2">
+    <div className="flex flex-col items-start lg:items-end gap-2">
+      <div className="flex flex-wrap lg:justify-end gap-2">
         <button
           type="button"
           disabled={pending}
@@ -75,7 +75,7 @@ export function ProfileReviewActions({ profileId }: { profileId: string }) {
       </div>
 
       {showNudge ? (
-        <div className="flex w-full max-w-md flex-col items-end gap-2">
+        <div className="flex w-full max-w-md flex-col items-start lg:items-end gap-2">
           <textarea
             value={nudgeMessage}
             onChange={(e) => setNudgeMessage(e.target.value)}
@@ -95,7 +95,7 @@ export function ProfileReviewActions({ profileId }: { profileId: string }) {
       ) : null}
 
       {showReject ? (
-        <div className="flex w-full max-w-md flex-col items-end gap-2">
+        <div className="flex w-full max-w-md flex-col items-start lg:items-end gap-2">
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}

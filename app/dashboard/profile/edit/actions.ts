@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { SELF_SELECTABLE_PRACTICES } from "@/lib/practices";
+import { normalizeInstagram, normalizeTelegram } from "@/lib/profile-social";
 import { safeExternalUrl } from "@/lib/url-safety";
 import { parseProfileLinks, type ProfileLinkInput } from "@/lib/profile-links";
 
@@ -43,20 +44,6 @@ export type ProfileUpdateData = {
   // the credit is plain text and saves with the rest of the profile.
   image_credit: string;
 };
-
-function normalizeInstagram(value: string): string {
-  if (!value) return "";
-  if (value.startsWith("http")) return value;
-  const handle = value.replace(/^@/, "");
-  return `https://instagram.com/${handle}`;
-}
-
-function normalizeTelegram(value: string): string {
-  if (!value) return "";
-  if (value.startsWith("http")) return value;
-  const handle = value.replace(/^@/, "");
-  return `https://t.me/${handle}`;
-}
 
 export async function updateProfile(data: ProfileUpdateData) {
   const supabase = await createClient();

@@ -21,7 +21,7 @@ export function CommunityPhotoReviewActions({ submissionId }: { submissionId: st
   }
 
   return (
-    <div className="flex w-full max-w-xs flex-col items-end gap-2">
+    <div className="flex w-full max-w-xs flex-col items-start lg:items-end gap-2">
       <div className="flex gap-2">
         <button
           type="button"

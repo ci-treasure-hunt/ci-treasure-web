@@ -3,6 +3,7 @@
 import { ONLINE_FREE_UNTIL_LABEL } from "@/lib/event-display";
 import { revalidatePath } from "next/cache";
 
+import { getWaitingQueueIds } from "@/lib/admin-counts";
 import { requireAdminUser } from "@/lib/admin-auth";
 import { sendEmail } from "@/lib/email";
 import { buildEventSlug } from "@/lib/events";
@@ -103,6 +104,9 @@ export type PendingEvent = {
   series: { id: string; title: string } | null;
   // I-192 stage 3: from event_submissions, when the event came through the three-step flow.
   submission: PendingSubmission | null;
+  // The publish queue releases an event without emailing anyone, so it only takes events nobody
+  // is waiting to hear about, and only with a picture (publish_next_queued_event).
+  canQueue: boolean;
 };
 
 export type PendingSubmission = {
@@ -127,17 +131,22 @@ export type AgentDetails = {
   unlistedVenue?: { name: string; address?: string; website?: string };
 };
 
-export async function getPendingEvents(): Promise<PendingEvent[]> {
+export async function getPendingEvents(): Promise<{ events: PendingEvent[]; inPublishQueue: number }> {
   await requireAdminUser();
   const admin = createAdminClient();
 
-  const { data } = await admin
+  const { data: rows, error } = await admin
     .from("events")
     .select(
-      "id, title, start_date, city, country, source, series_id, event_series(title), event_organizers(role, profiles(id, name, is_trusted, user_id))",
+      "id, title, start_date, city, country, source, user_id, image_url, hide, cancelled, series_id, event_series(title), event_organizers(role, profiles(id, name, is_trusted, user_id))",
     )
     .eq("status", "pending")
     .order("start_date", { ascending: true });
+  if (error) throw new Error(error.message);
+
+  // Already approved: the publish queue releases them (I-201).
+  const waiting = await getWaitingQueueIds();
+  const data = (rows ?? []).filter((e) => !waiting.has(e.id as string));
 
   const ids = (data ?? []).map((e) => e.id as string);
   const { data: submissionRows } = ids.length
@@ -161,7 +170,7 @@ export async function getPendingEvents(): Promise<PendingEvent[]> {
     ]),
   );
 
-  return (data ?? []).map((event) => {
+  const events = data.map((event) => {
     // Prefer a claimed (user_id set) lead organizer. Supabase typegen types a
     // to-one embed as an array, but it's a single object at runtime — assert via unknown.
     const links = (event.event_organizers ?? []) as unknown as Array<{
@@ -190,8 +199,26 @@ export async function getPendingEvents(): Promise<PendingEvent[]> {
         const s = submissions.get(event.id as string);
         return s ? { ...s, viaAssistant: event.source === "agent" } : null;
       })(),
+      canQueue:
+        !event.user_id && !submissions.has(event.id as string) && !event.series_id &&
+        Boolean(event.image_url) && !event.hide && !event.cancelled,
     };
   });
+  return { events, inPublishQueue: (rows ?? []).length - data.length };
+}
+
+/** "Approve, publish later": the publish-queue-tick job releases it (I-201). */
+export async function queueEvent(eventId: string): Promise<{ success: boolean; error?: string }> {
+  await requireAdminUser();
+  const event = (await getPendingEvents()).events.find((e) => e.id === eventId);
+  if (!event?.canQueue) return { success: false, error: "This event cannot go into the publish queue." };
+  // Upsert: a skipped event still has its row, and approving it again clears the reason.
+  const { error } = await createAdminClient()
+    .from("event_publish_queue")
+    .upsert({ event_id: eventId, position: null, queued_at: new Date().toISOString(), skipped_at: null, skip_reason: null });
+  if (error) return { success: false, error: error.message };
+  revalidatePath("/admin", "layout");
+  return { success: true };
 }
 
 export async function approveEvent(eventId: string): Promise<{ success: boolean; error?: string }> {

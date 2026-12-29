@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { requireAdminUser } from "@/lib/admin-auth";
 import { safeExternalUrl } from "@/lib/url-safety";
 
@@ -88,6 +90,12 @@ export default async function AdminPendingProfilesPage() {
                       : "No account; suggested by an organizer while submitting an event."
                     : `Submitted by: ${profile.submitterEmail ?? "unknown"}`}
                 </p>
+                <Link
+                  href={`/admin/profiles/${profile.id}/edit`}
+                  className="mt-3 inline-block rounded-full border border-(--color-sand-strong) px-3 py-2 text-xs font-semibold"
+                >
+                  Edit
+                </Link>
               </div>
               <ProfileReviewActions profileId={profile.id} />
             </li>

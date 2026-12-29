@@ -1,5 +1,6 @@
 import { VenueForm } from "@/components/admin/venue-form";
 import { createEmptyVenueFormData, type AdminVenueFormData } from "@/lib/admin-venues";
+import { getLinks } from "@/lib/admin-links-store";
 import { requireAdminUser } from "@/lib/admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -26,6 +27,12 @@ export default async function AdminEditVenuePage({
   if (error || !venue) {
     throw new Error(error?.message ?? "Venue not found.");
   }
+
+  const own = { column: "venue_id", id: venue.id };
+  const [people, communities] = await Promise.all([
+    getLinks("venue_profiles", own, "people"),
+    getLinks("community_venues", own, "communities"),
+  ]);
 
   const initialVenue: AdminVenueFormData = {
     ...createEmptyVenueFormData(),
@@ -54,6 +61,8 @@ export default async function AdminEditVenuePage({
     showInAnnounce: venue.show_in_announce,
     announceName: venue.announce_name ?? "",
     adminNotes: venue.admin_notes ?? "",
+    people,
+    communities,
   };
 
   return <VenueForm mode="edit" initialVenue={initialVenue} />;

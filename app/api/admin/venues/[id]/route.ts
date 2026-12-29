@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { revalidatePath } from "next/cache";
 
+import { parseLinkRows } from "@/lib/admin-links";
+import { saveLinks } from "@/lib/admin-links-store";
 import { requireAdminRequestUser } from "@/lib/admin-api";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { geocodeAddress } from "@/lib/geocode";
@@ -126,6 +128,10 @@ export async function PUT(
       const inviteResult = await setVenueInvites(id, venueInvites.invites);
       if (inviteResult.error) throw new Error(inviteResult.error);
     }
+
+    const own = { column: "venue_id", id };
+    await saveLinks("venue_profiles", own, "people", parseLinkRows(payload.people));
+    await saveLinks("community_venues", own, "communities", parseLinkRows(payload.communities));
 
     // The /venues directory refreshes right away for the admin. This venue's own page and the
     // event/community/teacher pages that show it are refreshed by the revalidate webhook the

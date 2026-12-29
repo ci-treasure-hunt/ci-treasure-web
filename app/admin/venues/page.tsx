@@ -3,6 +3,9 @@ import { revalidatePath } from "next/cache";
 
 import { VENUE_LEVELS, venueLevel, venueLevelColumns, type VenueLevel } from "@/lib/admin-venues";
 import { requireAdminUser } from "@/lib/admin-auth";
+import { Pager } from "@/components/admin/pager";
+import { matchesSearch } from "@/lib/admin-links";
+import { paginate } from "@/lib/admin-paging";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 type AdminVenueRow = {
@@ -55,11 +58,12 @@ async function setLevel(formData: FormData) {
 export default async function AdminVenuesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ visibility?: string | string[]; q?: string; new?: string }>;
+  searchParams: Promise<{ visibility?: string | string[]; q?: string; new?: string; page?: string }>;
 }) {
   await requireAdminUser();
 
-  const { visibility, q, new: newOnly } = await searchParams;
+  const params = await searchParams;
+  const { visibility, q, new: newOnly } = params;
   const requestedVisibilities = visibility === undefined ? [] : Array.isArray(visibility) ? visibility : [visibility];
   const selectedVisibilities = requestedVisibilities.length > 0 ? requestedVisibilities : [...DEFAULT_VISIBILITIES];
   const query = (q ?? "").trim();
@@ -75,25 +79,14 @@ export default async function AdminVenuesPage({
     ? dbQuery.in("source", ["event_form", "venue_form"]).order("created_at", { ascending: false })
     : dbQuery.order("country", { ascending: true }).order("name", { ascending: true });
 
-  if (query) {
-    // PostgREST's .or() filter string uses `,` to separate conditions and `()` to group —
-    // a search value containing those (e.g. "Smith, John's Studio") would otherwise break
-    // out of the intended two-column filter. Strip them rather than trying to escape, since
-    // this is a free-text name/city search box, not a place where that punctuation carries
-    // meaning worth preserving.
-    const safeQuery = query.replace(/[,()]/g, " ").trim();
-    if (safeQuery) {
-      dbQuery = dbQuery.or(`name.ilike.%${safeQuery}%,city.ilike.%${safeQuery}%`);
-    }
-  }
-
   const { data: venues, error } = await dbQuery;
   if (error) {
     throw new Error(error.message);
   }
 
-  const rows = venues as AdminVenueRow[];
-  const listedCount = rows.filter((v) => v.show_in_list).length;
+  const found = (venues as AdminVenueRow[]).filter((v) => matchesSearch(`${v.name} ${v.city}`, query));
+  const { page, pages, rows } = paginate(found, params.page);
+  const listedCount = found.filter((v) => v.show_in_list).length;
 
   return (
     <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
@@ -102,11 +95,11 @@ export default async function AdminVenuesPage({
           <p className="text-sm font-semibold uppercase tracking-[0.28em] text-(--color-pine)">Venues</p>
           <h2 className="mt-2 font-serif text-3xl text-slate-950">Manage venues</h2>
           <p className="mt-1 text-sm text-slate-600">
-            {rows.length} shown · {listedCount} on the /venues directory. Curation stays manual, one venue at a
-            time — flipping &quot;on list&quot; is a deliberate call, not a bulk operation.
+            {found.length} venues · {listedCount} on the /venues directory. Curation stays manual, one venue at a
+            time: flipping &quot;on list&quot; is a deliberate call, not a bulk operation.
           </p>
         </div>
-        <Link href="/admin/venues/new" className="rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)">
+        <Link href="/admin/venues/new" className="self-start rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)">
           New venue
         </Link>
       </div>
@@ -157,11 +150,11 @@ export default async function AdminVenuesPage({
               key={venue.id}
               className="rounded-2xl bg-(--color-mist) p-4 text-sm text-slate-900 shadow-[0_10px_30px_rgba(106,75,25,0.05)]"
             >
-              <div className="grid gap-4 lg:grid-cols-[minmax(200px,3fr)_120px_70px_230px_150px_170px] lg:items-center">
-                <DetailItem label="name" value={venue.name} strong truncate />
+              <div className="grid grid-cols-2 gap-x-4 gap-y-3 lg:gap-4 lg:grid-cols-[minmax(200px,3fr)_120px_70px_230px_150px_170px] lg:items-center">
+                <DetailItem label="name" value={venue.name} strong truncate wide />
                 <DetailItem label="city" value={venue.city} />
                 <DetailItem label="country" value={venue.country} />
-                <div>
+                <div className="col-span-2 lg:col-span-1">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 lg:hidden">level</p>
                   <form action={setLevel} className="mt-1 flex flex-wrap items-center gap-2 lg:mt-0">
                     <input type="hidden" name="venueId" value={venue.id} />
@@ -219,6 +212,7 @@ export default async function AdminVenuesPage({
           {rows.length === 0 ? <p className="px-3 py-6 text-sm text-slate-500">No venues match this filter.</p> : null}
         </div>
       </div>
+      <Pager path="/admin/venues" params={params} page={page} pages={pages} />
     </section>
   );
 }
@@ -228,14 +222,17 @@ function DetailItem({
   value,
   strong = false,
   truncate = false,
+  wide = false,
 }: {
   label: string;
   value: string;
   strong?: boolean;
   truncate?: boolean;
+  /** Full width in the two-column phone layout. */
+  wide?: boolean;
 }) {
   return (
-    <div className="min-w-0">
+    <div className={`min-w-0 ${wide ? "col-span-2 lg:col-span-1" : ""}`}>
       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 lg:hidden">{label}</p>
       <p className={`mt-1 lg:mt-0 ${strong ? "font-medium leading-snug" : ""} ${truncate ? "lg:truncate" : ""}`}>
         {value}

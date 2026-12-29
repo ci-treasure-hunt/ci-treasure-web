@@ -29,7 +29,7 @@ export default async function AdminSeriesDetailPage({
     series.recurrenceRule === "FREQ=WEEKLY;INTERVAL=1" ? "weekly" : series.recurrenceRule === "FREQ=WEEKLY;INTERVAL=2" ? "biweekly" : renewal ? "other" : "";
 
   return (
-    <section>
+    <section className="min-w-0">
       <Link href="/admin/series" className="text-sm font-medium text-(--color-pine) hover:underline">
         ← All series
       </Link>
@@ -48,7 +48,7 @@ export default async function AdminSeriesDetailPage({
           {extendError ? <p className="mt-2 text-rose-800">{extendError}</p> : null}
           <form action={setSeriesRecurrenceAction} className="mt-3 flex flex-wrap items-center gap-3">
             <input type="hidden" name="seriesId" value={series.id} />
-            <select name="repeat" defaultValue={currentRepeat} className="rounded-xl border border-(--color-sand-strong) bg-white px-3 py-2">
+            <select name="repeat" defaultValue={currentRepeat} className="max-w-full rounded-xl border border-(--color-sand-strong) bg-white px-3 py-2">
               <option value="">No pattern (ends after its last date)</option>
               <option value="weekly">Every week, keeps going</option>
               <option value="biweekly">Every 2 weeks, keeps going</option>
@@ -94,7 +94,7 @@ export default async function AdminSeriesDetailPage({
         {series.instances.map((e) => (
           <div
             key={e.id}
-            className="grid gap-2 rounded-2xl bg-(--color-mist) p-3 text-sm text-slate-900 sm:grid-cols-[110px_1fr_200px_100px_60px] sm:items-center"
+            className="grid grid-cols-1 gap-2 rounded-2xl bg-(--color-mist) p-3 text-sm text-slate-900 sm:grid-cols-[110px_1fr_200px_100px_60px] sm:items-center"
           >
             <span className="font-medium">{e.startDate}{e.endDate !== e.startDate ? ` → ${e.endDate}` : ""}</span>
             <span className="min-w-0 truncate">

@@ -52,7 +52,7 @@ export async function proxy(request: NextRequest) {
     }
 
     if (user && isAdmin && isLoginPage) {
-      return NextResponse.redirect(new URL("/admin/events", request.url));
+      return NextResponse.redirect(new URL("/admin", request.url));
     }
 
     return response;

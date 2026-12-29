@@ -5,6 +5,8 @@ import { disciplineLabel } from "@/lib/event-display";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { LinkPicker } from "@/components/admin/link-picker";
+import { SaveBar } from "@/components/admin/save-bar";
 import { CountryPicker } from "@/components/shared/country-picker";
 import { PhoneContactsEditor } from "@/components/shared/phone-contacts-editor";
 import {
@@ -20,6 +22,9 @@ import {
 import { compressImageForUpload } from "@/lib/client-image-compress";
 import { PHOTO_ACCEPT } from "@/lib/community-photo-options";
 import { COMMUNITY_REGIONS } from "@/lib/community-regions";
+
+// The roles already in use on community_profiles.
+const COMMUNITY_PERSON_ROLES = ["organizer", "founder", "contact", "teacher", "director", "board"];
 
 const PLATFORM_LABEL: Record<string, string> = {
   telegram: "Telegram group",
@@ -52,14 +57,16 @@ const LINK_FIELDS: Array<{ key: LinkKey; label: string; placeholder: string }> =
 export function CommunityForm({
   initialCommunity,
   mode,
+  justSaved = false,
 }: {
   initialCommunity?: AdminCommunityFormData;
   mode: "create" | "edit";
+  justSaved?: boolean;
 }) {
   const router = useRouter();
   const [form, setForm] = useState<AdminCommunityFormData>(initialCommunity ?? createEmptyCommunityFormData());
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState<string | null>(justSaved ? "Saved." : null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [uploading, setUploading] = useState(false);
   const [isSaving, startSaveTransition] = useTransition();
@@ -89,9 +96,9 @@ export function CommunityForm({
       return;
     }
     // Links the helper moved (e.g. an invite typed into "Other") are no longer in the box they
-    // were typed into; reload so the form shows where things actually ended up.
-    setSaveSuccess("Saved.");
-    router.refresh();
+    // were typed into; reload so the form shows where things actually ended up. The new value in
+    // the address remounts the form, which then says "Saved."
+    router.replace(`/admin/communities/${form.id}/edit?saved=${Date.now()}`, { scroll: false });
   }
 
   const err = (key: string) =>
@@ -447,27 +454,29 @@ export function CommunityForm({
         </div>
       </section>
 
-      <section className="rounded-[1.75rem] border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
-        {saveError ? <p className="text-sm text-rose-700">{saveError}</p> : null}
-        {saveSuccess ? <p className="text-sm text-emerald-700">{saveSuccess}</p> : null}
-        <div className="mt-2 flex flex-wrap gap-3">
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={() => startSaveTransition(() => void saveCommunity())}
-            className="rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist) disabled:opacity-60"
-          >
-            {isSaving ? "Saving..." : "Save"}
-          </button>
-          <button
-            type="button"
-            onClick={() => router.push("/admin/communities")}
-            className="rounded-full border border-(--color-sand-strong) px-5 py-3 text-sm font-semibold text-slate-800"
-          >
-            Back to communities
-          </button>
-        </div>
-      </section>
+      <LinkPicker
+        title="People"
+        description="Shown on the community page and on each person's page."
+        kind="people"
+        items={form.people}
+        onChange={(people) => set("people", people)}
+        role={{ type: "text", suggestions: COMMUNITY_PERSON_ROLES }}
+      />
+      <LinkPicker
+        title="Venues"
+        description="Where this community dances."
+        kind="venues"
+        items={form.venues}
+        onChange={(venues) => set("venues", venues)}
+      />
+
+      <SaveBar
+        isSaving={isSaving}
+        onSave={() => startSaveTransition(saveCommunity)}
+        error={saveError}
+        success={saveSuccess}
+        back={{ href: "/admin/communities", label: "Back to communities" }}
+      />
     </div>
   );
 }

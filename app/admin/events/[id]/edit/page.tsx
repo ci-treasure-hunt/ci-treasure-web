@@ -4,11 +4,34 @@ import {
   type AdminEventFormData,
 } from "@/lib/admin-events";
 import { normalizeAvailability } from "@/lib/event-availability";
+import { sanitizeAccommodation, sanitizeFeatures } from "@/lib/event-features";
+import { normalizeLevel } from "@/lib/event-level";
+import { LANGUAGE_OPTIONS } from "@/lib/organizer-events";
+import { DEFAULT_PRACTICE } from "@/lib/practices";
 import { requireAdminUser } from "@/lib/admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 import { getEntityEmail } from "@/lib/entity-email";
 import { getEntityPhoneContacts } from "@/lib/entity-phone-contacts";
+type LinkedRow = {
+  name: string;
+  city: string | null;
+  country: string | null;
+  visibility?: string;
+  status?: string;
+  deleted_at?: string | null;
+};
+
+function describe(row: LinkedRow) {
+  return {
+    name: row.name,
+    detail: [row.city, row.country].filter(Boolean).join(", "),
+    hidden: row.status !== undefined ? row.status !== "published" || Boolean(row.deleted_at) : row.visibility !== "public",
+  };
+}
+
+const KNOWN_LANGUAGES = new Set<string>(LANGUAGE_OPTIONS.map((l) => l.code));
+
 export default async function AdminEditEventPage({
   params,
 }: {
@@ -26,20 +49,20 @@ export default async function AdminEditEventPage({
   ] = await Promise.all([
       supabase
         .from("events")
-        .select("id, title, type, status, start_date, end_date, start_time, end_time, timezone, format, listed_until, self_paced, city, country, address, venue_id, venues(id, name, city, country), description, image_url, cancelled, cancelled_text, availability, hide, price, links")
+        .select("id, title, type, status, start_date, end_date, start_time, end_time, timezone, format, listed_until, self_paced, city, country, address, venue_id, venues(id, name, city, country), description, image_url, cancelled, cancelled_text, availability, hide, price, links, discipline, level, language, features, accommodation_type, image_credit, admin_notes, short_id, series_id")
         .eq("id", id)
         .single(),
       supabase
         .from("event_teachers")
-        .select("teacher_id, role, profiles!inner(name)")
+        .select("teacher_id, role, profiles!inner(name, city, country, visibility)")
         .eq("event_id", id),
       supabase
         .from("event_organizers")
-        .select("organizer_id, role, profiles!inner(name)")
+        .select("organizer_id, role, profiles!inner(name, city, country, visibility)")
         .eq("event_id", id),
       supabase
         .from("event_organizers")
-        .select("community_id, role, communities!inner(name)")
+        .select("community_id, role, communities!inner(name, city, country, status, deleted_at)")
         .eq("event_id", id),
     ]);
 
@@ -62,21 +85,9 @@ export default async function AdminEditEventPage({
       ? (event.address as { venue_name?: string; full?: string; text?: string })
       : null;
   const venue = Array.isArray(event.venues) ? event.venues[0] ?? null : (event.venues as { id: string; name: string; city: string; country: string } | null);
-  const teacherRows = (teachers ?? []) as Array<{
-    teacher_id: string;
-    role: string;
-    profiles: { name?: string } | Array<{ name?: string }> | null;
-  }>;
-  const organizerRows = (organizers ?? []) as Array<{
-    organizer_id: string;
-    role: string;
-    profiles: { name?: string } | Array<{ name?: string }> | null;
-  }>;
-  const communityRows = (communities ?? []) as Array<{
-    community_id: string;
-    role: string;
-    communities: { name?: string } | Array<{ name?: string }> | null;
-  }>;
+  const teacherRows = (teachers ?? []) as unknown as Array<{ teacher_id: string; role: string; profiles: LinkedRow }>;
+  const organizerRows = (organizers ?? []) as unknown as Array<{ organizer_id: string; role: string; profiles: LinkedRow }>;
+  const communityRows = (communities ?? []) as unknown as Array<{ community_id: string; role: string; communities: LinkedRow }>;
   const priceItems =
     typeof event.price === "object" && event.price && "items" in event.price && Array.isArray((event.price as { items?: unknown[] }).items)
       ? ((event.price as { items: Array<{ amount?: number | null; currency?: string; description?: string }> }).items ?? []).map((item) => ({
@@ -129,21 +140,17 @@ export default async function AdminEditEventPage({
     })(),
     linkItems,
     phoneContacts: await getEntityPhoneContacts("event", event.id),
-    teachers: teacherRows.map((item) => ({
-      profileId: item.teacher_id,
-      name: Array.isArray(item.profiles) ? item.profiles[0]?.name ?? "Unknown" : item.profiles?.name ?? "Unknown",
-      role: item.role,
-    })),
-    organizers: organizerRows.map((item) => ({
-      profileId: item.organizer_id,
-      name: Array.isArray(item.profiles) ? item.profiles[0]?.name ?? "Unknown" : item.profiles?.name ?? "Unknown",
-      role: item.role,
-    })),
-    communities: communityRows.map((item) => ({
-      communityId: item.community_id,
-      name: Array.isArray(item.communities) ? item.communities[0]?.name ?? "Unknown" : item.communities?.name ?? "Unknown",
-      role: item.role,
-    })),
+    teachers: teacherRows.map((r) => ({ profileId: r.teacher_id, role: r.role, ...describe(r.profiles) })),
+    organizers: organizerRows.map((r) => ({ profileId: r.organizer_id, role: r.role, ...describe(r.profiles) })),
+    communities: communityRows.map((r) => ({ communityId: r.community_id, role: r.role, ...describe(r.communities) })),
+    discipline: event.discipline?.length ? event.discipline : [DEFAULT_PRACTICE],
+    level: normalizeLevel(event.level) ?? "",
+    languages: (event.language ?? []).filter((l: string) => KNOWN_LANGUAGES.has(l)),
+    languagesOther: (event.language ?? []).filter((l: string) => !KNOWN_LANGUAGES.has(l)).join(", "),
+    features: sanitizeFeatures(event.features, event.type) ?? [],
+    accommodationType: sanitizeAccommodation(event.accommodation_type, event.features) ?? [],
+    imageCredit: event.image_credit ?? "",
+    adminNotes: event.admin_notes ?? "",
   };
 
   return <EventForm mode="edit" initialEvent={initialEvent} />;

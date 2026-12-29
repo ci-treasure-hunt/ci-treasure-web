@@ -16,6 +16,8 @@ import {
   parseLanguages,
   type AdminCommunityFormData,
 } from "@/lib/admin-communities";
+import { parseLinkRows } from "@/lib/admin-links";
+import { saveLinks } from "@/lib/admin-links-store";
 import { classifyCommunityLinks, inviteFlags, type InvitePlatform } from "@/lib/community-links";
 import { deriveCommunityLocation } from "@/lib/community-regions";
 import { setEntityEmail } from "@/lib/entity-email";
@@ -283,6 +285,10 @@ export async function saveCommunity(
   if (emailResult.error) throw new Error(emailResult.error);
   const phoneResult = await setEntityPhoneContacts("community", saved.id, phoneContacts.contacts, "admin");
   if (phoneResult.error) throw new Error(phoneResult.error);
+
+  const own = { column: "community_id", id: saved.id };
+  await saveLinks("community_profiles", own, "people", parseLinkRows(payload.people));
+  await saveLinks("community_venues", own, "venues", parseLinkRows(payload.venues));
 
   // The row write already fires on_communities_write_revalidate; invite/email/phone changes don't touch
   // the row when nothing else changed, so revalidate explicitly as well.

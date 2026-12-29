@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { buildPrice } from "@/lib/organizer-events";
 import { resolveExternalEventImage } from "@/lib/rehost-image";
 import { resolveVenueLocation } from "@/lib/geocode";
-import { communityCreditRows } from "@/lib/admin-events";
+import { communityCreditRows, eventDetailColumns } from "@/lib/admin-events";
 
 import { setEntityEmail } from "@/lib/entity-email";
 import { setEntityPhoneContacts } from "@/lib/entity-phone-contacts";
@@ -109,6 +109,7 @@ export async function POST(request: NextRequest) {
         ...(lat != null && lng != null ? { lat, lng } : {}),
         price: buildPrice(parsePriceItems(payload.priceItems ?? []), payload.priceNotes),
         links: normalizeJsonItems(parseLinkItems(payload.linkItems ?? [])),
+        ...eventDetailColumns(payload, null),
         source: "manual",
         user_id: user.id,
         updated_by: user.id,

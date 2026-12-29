@@ -1,5 +1,9 @@
 import type { EventAvailability } from "@/lib/event-availability";
 import type { PhoneContactInput } from "./phone-contacts";
+import { sanitizeAdminPractices } from "./admin-profiles";
+import { sanitizeAccommodation, sanitizeFeatures } from "./event-features";
+import { normalizeLevel } from "./event-level";
+import { DEFAULT_PRACTICE } from "./practices";
 
 export const EVENT_TYPE_OPTIONS = [
   "jam",
@@ -56,6 +60,9 @@ export type AdminPersonItem = {
   profileId: string;
   name: string;
   role: string;
+  // City and "not public", shown in the picker only.
+  detail?: string;
+  hidden?: boolean;
 };
 
 // A community credited as organizer (event_organizers.community_id, I-153).
@@ -63,6 +70,8 @@ export type AdminCommunityItem = {
   communityId: string;
   name: string;
   role: string;
+  detail?: string;
+  hidden?: boolean;
 };
 
 /**
@@ -127,7 +136,45 @@ export type AdminEventFormData = {
   teachers: AdminPersonItem[];
   organizers: AdminPersonItem[];
   communities: AdminCommunityItem[];
+  // I-155: the columns the organizer form already had. Practices are never empty.
+  discipline: string[];
+  level: string;
+  languages: string[];
+  // Comma-separated codes that are not in LANGUAGE_OPTIONS.
+  languagesOther: string;
+  features: string[];
+  accommodationType: string[];
+  imageCredit: string;
+  adminNotes: string;
 };
+
+/**
+ * The I-155 columns of an events row from a form payload. Only what was sent, so a caller that
+ * omits a field never empties it. `stored` keeps curated practice tags the row already has.
+ */
+export function eventDetailColumns(
+  payload: Record<string, unknown>,
+  stored: { discipline?: string[] | null } | null,
+) {
+  const text = (v: unknown) => String(v ?? "").trim() || null;
+  const list = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
+  const features = sanitizeFeatures(list(payload.features), String(payload.type ?? ""));
+  const practices = sanitizeAdminPractices(payload.discipline, stored?.discipline);
+  const languages = [
+    ...list(payload.languages),
+    ...String(payload.languagesOther ?? "").split(","),
+  ].map((l) => l.trim().toLowerCase()).filter(Boolean);
+  return {
+    ...(payload.discipline !== undefined ? { discipline: practices.length ? practices : [DEFAULT_PRACTICE] } : {}),
+    ...(payload.level !== undefined ? { level: normalizeLevel(text(payload.level)) } : {}),
+    ...(payload.languages !== undefined ? { language: languages.length ? [...new Set(languages)] : null } : {}),
+    ...(payload.features !== undefined
+      ? { features, accommodation_type: sanitizeAccommodation(list(payload.accommodationType), features) }
+      : {}),
+    ...(payload.imageCredit !== undefined ? { image_credit: text(payload.imageCredit) } : {}),
+    ...(payload.adminNotes !== undefined ? { admin_notes: text(payload.adminNotes) } : {}),
+  };
+}
 
 export function createEmptyEventFormData(): AdminEventFormData {
   return {
@@ -163,5 +210,13 @@ export function createEmptyEventFormData(): AdminEventFormData {
     teachers: [],
     organizers: [],
     communities: [],
+    discipline: [DEFAULT_PRACTICE],
+    level: "",
+    languages: [],
+    languagesOther: "",
+    features: [],
+    accommodationType: [],
+    imageCredit: "",
+    adminNotes: "",
   };
 }

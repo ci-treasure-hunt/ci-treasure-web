@@ -2,6 +2,10 @@ import Link from "next/link";
 import { revalidatePath } from "next/cache";
 
 import { requireAdminUser } from "@/lib/admin-auth";
+import { ConfirmSubmit } from "@/components/admin/confirm-submit";
+import { Pager } from "@/components/admin/pager";
+import { matchesSearch } from "@/lib/admin-links";
+import { paginate } from "@/lib/admin-paging";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeAvailability } from "@/lib/event-availability";
 import { slugify } from "@/lib/slug";
@@ -15,7 +19,7 @@ type AdminEventRow = {
   type: string;
   start_date: string;
   city: string | null;
-  country: string;
+  country: string | null;
   status: string;
   hide: boolean;
   availability: string | null;
@@ -74,11 +78,12 @@ async function toggleHide(formData: FormData) {
 export default async function AdminEventsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string | string[]; q?: string | string[] }>;
+  searchParams: Promise<{ status?: string | string[]; q?: string | string[]; page?: string }>;
 }) {
   await requireAdminUser();
 
-  const { status, q } = await searchParams;
+  const params = await searchParams;
+  const { status, q } = params;
   const query = String((Array.isArray(q) ? q[0] : q) ?? "").trim().slice(0, 100);
   const requestedStatuses = status === undefined ? [] : Array.isArray(status) ? status : [status];
   const selectedStatuses = requestedStatuses.length > 0 ? requestedStatuses : [...DEFAULT_STATUSES];
@@ -110,13 +115,8 @@ export default async function AdminEventsPage({
     throw new Error(organizerError.message);
   }
 
-  // Every word has to appear somewhere in the title, city or short ID; accents don't matter.
-  const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  const words = fold(query).split(/\s+/).filter(Boolean);
-  const shown = (events as AdminEventRow[]).filter((e) => {
-    const text = fold(`${e.title} ${e.city ?? ""} ${e.short_id}`);
-    return words.every((w) => text.includes(w));
-  });
+  const shown = (events as AdminEventRow[]).filter((e) => matchesSearch(`${e.title} ${e.city ?? ""} ${e.short_id}`, query));
+  const { page, pages, rows } = paginate(shown, params.page);
 
   const teacherCounts = new Map<string, number>();
   for (const row of teacherLinks ?? []) {
@@ -138,7 +138,7 @@ export default async function AdminEventsPage({
           <h2 className="mt-2 font-serif text-3xl text-slate-950">Manage events</h2>
           <p className="mt-1 text-sm text-slate-600">Review, publish, hide, and open each event for detailed editing.</p>
         </div>
-        <Link href="/admin/events/new" className="rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)">
+        <Link href="/admin/events/new" className="self-start rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)">
           New event
         </Link>
       </div>
@@ -195,16 +195,16 @@ export default async function AdminEventsPage({
           <div>actions</div>
         </div>
 
-        {shown.map((event) => (
+        {rows.map((event) => (
           <div
             key={event.id}
             className="rounded-2xl bg-(--color-mist) p-4 text-sm text-slate-900 shadow-[0_10px_30px_rgba(106,75,25,0.05)]"
           >
-            <div className="grid gap-4 lg:grid-cols-[minmax(240px,3fr)_90px_105px_70px_120px_70px_80px_200px] lg:items-center">
-              <DetailItem label="title" value={event.title} strong truncate />
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3 lg:gap-4 lg:grid-cols-[minmax(240px,3fr)_90px_105px_70px_120px_70px_80px_200px] lg:items-center">
+              <DetailItem label="title" value={event.title} strong truncate wide />
               <DetailItem label="type" value={event.type} />
               <DetailItem label="start_date" value={event.start_date} />
-              <DetailItem label="country" value={event.country} />
+              <DetailItem label="country" value={event.country ?? "online"} />
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 lg:hidden">status</p>
                 <div className="mt-1 flex flex-wrap gap-2 lg:mt-0">
@@ -225,7 +225,7 @@ export default async function AdminEventsPage({
               </div>
               <DetailItem label="teachers" value={String(teacherCounts.get(event.id) ?? 0)} />
               <DetailItem label="organizers" value={String(organizerCounts.get(event.id) ?? 0)} />
-              <div>
+              <div className="col-span-2 lg:col-span-1">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 lg:hidden">actions</p>
                 <div className="mt-1 flex flex-wrap gap-2 lg:mt-0">
                   <Link href={`/admin/events/${event.id}/edit`} className="rounded-full border border-(--color-sand-strong) px-3 py-2 text-xs font-semibold">
@@ -240,19 +240,32 @@ export default async function AdminEventsPage({
                       View live
                     </Link>
                   ) : null}
-                  <form action={toggleStatus}>
-                    <input type="hidden" name="eventId" value={event.id} />
-                    <input type="hidden" name="currentStatus" value={event.status} />
-                    <button type="submit" className="rounded-full border border-(--color-sand-strong) px-3 py-2 text-xs font-semibold">
-                      {event.status === "published" ? "Set draft" : "Publish"}
-                    </button>
-                  </form>
+                  {event.status === "pending" ? (
+                    <Link href="/admin/events/pending" className="rounded-full border border-(--color-sand-strong) px-3 py-2 text-xs font-semibold">
+                      Review
+                    </Link>
+                  ) : null}
+                  {/* Only these two: a pending event is approved in the review queue (which emails the
+                      submitter), and an archived one is over. */}
+                  {event.status === "published" || event.status === "draft" ? (
+                    <form action={toggleStatus}>
+                      <input type="hidden" name="eventId" value={event.id} />
+                      <input type="hidden" name="currentStatus" value={event.status} />
+                      <ConfirmSubmit
+                        confirm={
+                          event.status === "published"
+                            ? `Take "${event.title}" off the site?`
+                            : `Publish "${event.title}" now? It is also announced on Telegram.`
+                        }
+                      >
+                        {event.status === "published" ? "Set draft" : "Publish"}
+                      </ConfirmSubmit>
+                    </form>
+                  ) : null}
                   <form action={toggleHide}>
                     <input type="hidden" name="eventId" value={event.id} />
                     <input type="hidden" name="currentHide" value={String(event.hide)} />
-                    <button type="submit" className="rounded-full border border-(--color-sand-strong) px-3 py-2 text-xs font-semibold">
-                      {event.hide ? "Unhide" : "Hide"}
-                    </button>
+                    <ConfirmSubmit confirm={event.hide ? undefined : `Hide "${event.title}"?`}>{event.hide ? "Unhide" : "Hide"}</ConfirmSubmit>
                   </form>
                 </div>
               </div>
@@ -261,6 +274,7 @@ export default async function AdminEventsPage({
         ))}
         </div>
       </div>
+      <Pager path="/admin/events" params={params} page={page} pages={pages} />
     </section>
   );
 }
@@ -270,14 +284,17 @@ function DetailItem({
   value,
   strong = false,
   truncate = false,
+  wide = false,
 }: {
   label: string;
   value: string;
   strong?: boolean;
   truncate?: boolean;
+  /** Full width in the two-column phone layout. */
+  wide?: boolean;
 }) {
   return (
-    <div className="min-w-0">
+    <div className={`min-w-0 ${wide ? "col-span-2 lg:col-span-1" : ""}`}>
       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500 lg:hidden">{label}</p>
       <p className={`mt-1 lg:mt-0 ${strong ? "font-medium leading-snug" : ""} ${truncate ? "lg:truncate" : ""}`}>
         {value}
