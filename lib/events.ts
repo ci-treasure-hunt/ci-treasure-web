@@ -311,7 +311,7 @@ function normalizePriceItems(payload: unknown): PriceItem[] {
   return items.filter((item): item is PriceItem => item !== null);
 }
 
-function normalizeSegments(payload: unknown): SegmentsData | null {
+export function normalizeSegments(payload: unknown): SegmentsData | null {
   if (typeof payload !== "object" || !payload || !("items" in payload)) {
     return null;
   }

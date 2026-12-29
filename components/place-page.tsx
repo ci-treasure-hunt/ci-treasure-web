@@ -5,6 +5,7 @@ import { CountryCombinedMap } from "@/components/country-combined-map";
 import { VenueCard } from "@/components/entity-cards";
 import { EventCard } from "@/components/event-card";
 import { ExpandableList } from "@/components/expandable-list";
+import { PlaceWeek } from "@/components/place-week";
 import { COMMUNITY_SUBMIT_URL } from "@/lib/communities";
 import type { PlacePageData, RegularSession } from "@/lib/place-pages";
 
@@ -17,10 +18,10 @@ const H2 = "mb-3 font-serif text-xl text-slate-900";
 const ASK = "mt-3 text-sm text-slate-500";
 const ASK_LINK = "font-medium text-(--color-pine) hover:underline";
 
-// I-133: city page. Regular jams and classes come first: "where can I dance this week" is what
-// someone searching for a city wants to know.
+// I-133: city page. The week view comes first: "where can I dance this week" is what someone
+// searching for a city wants to know.
 export function PlacePage({ data }: { data: PlacePageData }) {
-  const { place, regular, events, communities, venues, teachers, mapMarkers } = data;
+  const { place, today, week, regular, events, communities, venues, teachers, mapMarkers } = data;
   const stats = [
     ["regular jams & classes", regular.length, "regular"],
     ["upcoming events", events.length, "events"],
@@ -45,6 +46,18 @@ export function PlacePage({ data }: { data: PlacePageData }) {
           ))}
         </div>
 
+        {week.length > 0 && (
+          <section id="week" className="mb-10 scroll-mt-6">
+            <PlaceWeek entries={week} placeName={place.name} timeZone={place.timeZone} serverToday={today} />
+            <p className={ASK}>
+              Times can change around holidays, so check the event page before you go. Something missing or changed?{" "}
+              <Link href="/feedback" className={ASK_LINK}>
+                Tell us →
+              </Link>
+            </p>
+          </section>
+        )}
+
         {regular.length > 0 && (
           <section id="regular" className="mb-10 scroll-mt-6">
             <h2 className={H2}>Regular jams and classes</h2>
@@ -54,7 +67,7 @@ export function PlacePage({ data }: { data: PlacePageData }) {
               ))}
             </ul>
             <p className={ASK}>
-              Times can change around holidays, so check the event page before you go. Is a regular jam missing?{" "}
+              Is a regular jam missing?{" "}
               <Link href="/events/new" className={ASK_LINK}>
                 Add it →
               </Link>
