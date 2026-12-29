@@ -39,7 +39,7 @@ export const EVENT_TYPE_PAGES: EventTypePageConfig[] = [
     alsoTypes: ["camp"],
     path: "/festivals",
     label: "Contact Improvisation Festivals",
-    name: "Festivals",
+    name: "Festivals & Camps",
     length: "Usually 3 to 9 days",
     summary: "Many teachers, workshops and jams in one place, with a large community. Camps are here too.",
     description:
