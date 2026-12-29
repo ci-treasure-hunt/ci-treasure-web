@@ -49,7 +49,11 @@ export async function generateMetadata({ params }: CountryPageProps): Promise<Me
   // Herzegovina" alone pushes this past the target band), and nothing currently populated is
   // long enough to matter, but a future long country name shouldn't silently regress this.
   const labelWithArticle = getCountryLabelWithArticle(country.iso);
-  const description = `Contact Improvisation in ${labelWithArticle}: find local communities, teachers, upcoming events, and venues, the full CI Treasure Hunt directory for ${labelWithArticle}.`.slice(0, 160);
+  const description = (
+    country.isEmpty
+      ? `Looking for Contact Improvisation in ${labelWithArticle}? Nothing is listed there yet: see the nearest events and get an email when that changes.`
+      : `Contact Improvisation in ${labelWithArticle}: find local communities, teachers, upcoming events, and venues, the full CI Treasure Hunt directory for ${labelWithArticle}.`
+  ).slice(0, 160);
   const title = `Contact Improvisation in ${labelWithArticle}`;
   return {
     title: `${title} — CI Treasure Hunt`,
@@ -127,7 +131,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
   const country = await getCountryPageData(slug);
   if (!country) notFound();
 
-  const { label, iso, summaryText, summaryUpdatedAt, nationalCommunities, communities, teachers, events, venues, mapMarkers } = country;
+  const { label, iso, summaryText, summaryUpdatedAt, nationalCommunities, communities, teachers, events, venues, mapMarkers, isEmpty, nearbyEvents } = country;
   const [summaryBody, summarySources] = splitSummarySources(summaryText);
   const flag = getCountryFlag(iso);
   const labelWithArticle = getCountryLabelWithArticle(iso);
@@ -170,7 +174,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
               search snippets and quick scanners something concrete to grab onto. Each stat links
               down to its own section (matching anchor id) when that section actually renders;
               a stat reading 0 has nothing to jump to, so it stays a plain box instead of a dead link. */}
-          <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {!isEmpty && <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {(
               [
                 ["communities", communities.length + nationalCommunities.length, "communities"],
@@ -199,7 +203,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
                 </div>
               );
             })}
-          </div>
+          </div>}
 
           {/* Map fixed-size and floated top-right, text flows around/below it — deliberately
               not a grid, so the map's size and the summary text's length are fully decoupled.
@@ -367,6 +371,17 @@ export default async function CountryPage({ params }: CountryPageProps) {
                 Add it →
               </Link>
             </p>
+          </section>
+        )}
+
+        {nearbyEvents.length > 0 && (
+          <section id="nearby" className="mb-8 scroll-mt-6">
+            <h2 className="mb-3 font-serif text-xl text-slate-900">Upcoming events near {labelWithArticle}</h2>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {nearbyEvents.map((event) => (
+                <EventCard key={event.id} event={event} />
+              ))}
+            </div>
           </section>
         )}
 

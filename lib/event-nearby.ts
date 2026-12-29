@@ -25,10 +25,10 @@ const RADIUS_KM = 300;
 const MAX_TEACHERS_FOR_NEXT = 4;
 
 // No description: up to 300 rows are read and only a handful shown.
-const NEARBY_COLUMNS =
+export const NEARBY_COLUMNS =
   "id, short_id, title, type, start_date, end_date, start_time, end_time, city, country, format, image_url, lat, lng, discipline, cancelled, availability, segments, series_id, event_series(series_type)";
 
-function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number) {
+export function distanceKm(aLat: number, aLng: number, bLat: number, bLng: number) {
   const rad = Math.PI / 180;
   const h =
     Math.sin(((bLat - aLat) * rad) / 2) ** 2 +

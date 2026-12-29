@@ -4,6 +4,8 @@ import { createClient as createStaticClient } from "@/lib/supabase/static";
 import { collapseRecurringSeries, getCountryLabel, upcomingClassSeriesFilter, type EventListItem } from "@/lib/event-display";
 import { mapEventRow, slugify, type SupabaseEventRow } from "@/lib/events";
 import { getCommunitiesInCountry, type Community } from "@/lib/communities";
+import { COUNTRY_POINTS } from "@/lib/country-points";
+import { distanceKm, NEARBY_COLUMNS } from "@/lib/event-nearby";
 import { safeExternalUrl } from "@/lib/url-safety";
 
 function hasSupabaseEnv() {
@@ -155,7 +157,43 @@ export type CountryPageData = {
   events: EventListItem[];
   venues: CountryVenue[];
   mapMarkers: CountryMapMarker[];
+  /** Nothing of ours in this country yet (Albania): the page then shows nearbyEvents instead of zeros. */
+  isEmpty: boolean;
+  /** Upcoming CI events across the border. Filled only when isEmpty. */
+  nearbyEvents: EventListItem[];
 };
+
+// Measured from the middle of the country (COUNTRY_POINTS), so it suits small countries; a large
+// empty country would need its own radius.
+const EMPTY_COUNTRY_RADIUS_KM = 300;
+const MAX_NEARBY_EVENTS = 6;
+
+async function getEventsNearCountry(iso: string, today: string): Promise<EventListItem[]> {
+  const point = COUNTRY_POINTS[iso];
+  if (!point) return [];
+  const [lat, lng] = point;
+  const dLat = EMPTY_COUNTRY_RADIUS_KM / 111;
+  const dLng = dLat / Math.max(0.1, Math.cos((lat * Math.PI) / 180));
+  const { data, error } = await createStaticClient()
+    .from("events")
+    .select(NEARBY_COLUMNS)
+    .eq("status", "published")
+    .neq("format", "online")
+    .not("cancelled", "is", true)
+    .contains("discipline", ["contact_improvisation"])
+    .gte("start_date", today)
+    .or(upcomingClassSeriesFilter(today))
+    .gte("lat", lat - dLat)
+    .lte("lat", lat + dLat)
+    .gte("lng", lng - dLng)
+    .lte("lng", lng + dLng)
+    .order("start_date");
+  // Throw like the detail pages: the previous version of the page stays up.
+  if (error) throw new Error(error.message);
+  return collapseRecurringSeries(((data ?? []) as unknown as SupabaseEventRow[]).map(mapEventRow))
+    .filter((e) => typeof e.lat === "number" && typeof e.lng === "number" && distanceKm(lat, lng, e.lat, e.lng) <= EMPTY_COUNTRY_RADIUS_KM)
+    .slice(0, MAX_NEARBY_EVENTS);
+}
 
 // Every country page requires a row here — this is the "minimum entity threshold before
 // publishing" gate from the I-132 spec, enforced in practice: no reviewed summary, no static
@@ -338,7 +376,11 @@ export async function getCountryPageData(slug: string): Promise<CountryPageData 
       .map((c) => ({ id: c.id, type: "community" as const, title: c.name, href: `/communities/${c.slug}`, lat: c.latitude, lng: c.longitude })),
   ];
 
+  const isEmpty = allCommunities.length + teachers.length + events.length + venues.length === 0;
+
   return {
+    isEmpty,
+    nearbyEvents: isEmpty ? await getEventsNearCountry(summary.iso, today) : [],
     iso: summary.iso,
     slug: summary.slug,
     label: summary.label,
