@@ -159,7 +159,7 @@ export type CountryPageData = {
   mapMarkers: CountryMapMarker[];
   /** Nothing of ours in this country yet (Albania): the page then shows nearbyEvents instead of zeros. */
   isEmpty: boolean;
-  /** Upcoming CI events across the border. Filled only when isEmpty. */
+  /** Upcoming CI events across the border. Filled when isEmpty or quiet (QUIET_MAX_EVENTS). */
   nearbyEvents: EventListItem[];
 };
 
@@ -170,11 +170,16 @@ const EMPTY_COUNTRY_RADIUS_KM = 300;
 const EMPTY_COUNTRY_RADIUS_KM_BY_ISO: Record<string, number> = { LA: 600 };
 const MAX_NEARBY_EVENTS = 6;
 
-async function getEventsNearCountry(iso: string, today: string): Promise<EventListItem[]> {
+// Quiet countries: few events of their own, so the nearest ones abroad help more than a short list.
+const QUIET_MAX_EVENTS = 3;
+const QUIET_COUNTRY_RADIUS_KM = 500;
+const MAX_NEARBY_EVENTS_QUIET = 3;
+
+async function getEventsNearCountry(iso: string, today: string, quiet: boolean): Promise<EventListItem[]> {
   const point = COUNTRY_POINTS[iso];
   if (!point) return [];
   const [lat, lng] = point;
-  const radiusKm = EMPTY_COUNTRY_RADIUS_KM_BY_ISO[iso] ?? EMPTY_COUNTRY_RADIUS_KM;
+  const radiusKm = quiet ? QUIET_COUNTRY_RADIUS_KM : (EMPTY_COUNTRY_RADIUS_KM_BY_ISO[iso] ?? EMPTY_COUNTRY_RADIUS_KM);
   const dLat = radiusKm / 111;
   const dLng = dLat / Math.max(0.1, Math.cos((lat * Math.PI) / 180));
   const { data, error } = await createStaticClient()
@@ -184,6 +189,7 @@ async function getEventsNearCountry(iso: string, today: string): Promise<EventLi
     .neq("format", "online")
     .not("cancelled", "is", true)
     .contains("discipline", ["contact_improvisation"])
+    .neq("country", iso)
     .gte("start_date", today)
     .or(upcomingClassSeriesFilter(today))
     .gte("lat", lat - dLat)
@@ -193,9 +199,15 @@ async function getEventsNearCountry(iso: string, today: string): Promise<EventLi
     .order("start_date");
   // Throw like the detail pages: the previous version of the page stays up.
   if (error) throw new Error(error.message);
-  return collapseRecurringSeries(((data ?? []) as unknown as SupabaseEventRow[]).map(mapEventRow))
-    .filter((e) => typeof e.lat === "number" && typeof e.lng === "number" && distanceKm(lat, lng, e.lat, e.lng) <= radiusKm)
-    .slice(0, MAX_NEARBY_EVENTS);
+  const inReach = collapseRecurringSeries(((data ?? []) as unknown as SupabaseEventRow[]).map(mapEventRow)).flatMap((event) => {
+    if (typeof event.lat !== "number" || typeof event.lng !== "number") return [];
+    const km = distanceKm(lat, lng, event.lat, event.lng);
+    return km <= radiusKm ? [{ event, km }] : [];
+  });
+  if (!quiet) return inReach.slice(0, MAX_NEARBY_EVENTS).map((e) => e.event);
+  // The nearest ones, then back in date order (both sorts are stable).
+  const nearest = new Set([...inReach].sort((a, b) => a.km - b.km).slice(0, MAX_NEARBY_EVENTS_QUIET));
+  return inReach.filter((e) => nearest.has(e)).map((e) => e.event);
 }
 
 // Every country page requires a row here — this is the "minimum entity threshold before
@@ -383,7 +395,8 @@ export async function getCountryPageData(slug: string): Promise<CountryPageData 
 
   return {
     isEmpty,
-    nearbyEvents: isEmpty ? await getEventsNearCountry(summary.iso, today) : [],
+    nearbyEvents:
+      isEmpty || events.length <= QUIET_MAX_EVENTS ? await getEventsNearCountry(summary.iso, today, !isEmpty) : [],
     iso: summary.iso,
     slug: summary.slug,
     label: summary.label,

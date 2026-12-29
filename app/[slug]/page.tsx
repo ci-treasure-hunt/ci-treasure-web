@@ -40,6 +40,9 @@ export async function generateStaticParams() {
   return slugs.map((slug) => ({ slug }));
 }
 
+const EVENTS_FIRST_MIN = 5;
+const EVENTS_FIRST_SHOWN = 6;
+
 export async function generateMetadata({ params }: CountryPageProps): Promise<Metadata> {
   const { slug } = await params;
   const country = await getCountryPageData(slug);
@@ -143,6 +146,104 @@ export default async function CountryPage({ params }: CountryPageProps) {
     </section>
   );
 
+  // Busy countries open with what is on now; the text follows, linked from the top (Jan, 2026-12-29).
+  const eventsFirst = events.length >= EVENTS_FIRST_MIN;
+  const firstEvents = eventsFirst ? events.slice(0, EVENTS_FIRST_SHOWN) : events;
+  const moreEvents = events.slice(firstEvents.length);
+
+    /* Map fixed-size and floated top-right, text flows around/below it — deliberately
+        not a grid, so the map's size and the summary text's length are fully decoupled.
+        A grid that stretches both to equal height makes the map inherit however long the
+        text is (bad: a 3-paragraph summary produced a huge, over-zoomed-out map); a grid
+        that fixes the map's height independently leaves an empty gutter under whichever
+        column is shorter. A float has neither failure mode: short text just leaves the
+        map extending a bit further down (normal, reads as an inset illustration, not a
+        layout bug), and long text simply continues at full width once it clears the
+        float's bottom edge. `flow-root` on the wrapper is the modern non-hacky way to
+        stop the section from collapsing its height around the floated child. */
+  const overviewSection = (
+    <div id="overview" className="flow-root scroll-mt-6">
+      {mapMarkers.length > 0 && (
+        <div className="mb-6 h-80 w-full overflow-hidden rounded-2xl border border-(--color-sand-strong) lg:float-right lg:mb-4 lg:ml-8 lg:h-[420px] lg:w-[420px]">
+          <CountryCombinedMap markers={mapMarkers} />
+        </div>
+      )}
+      <h2 className="mb-2 font-serif text-xl text-slate-900">Overview</h2>
+      <p className="text-lg leading-8 whitespace-pre-line text-slate-700">
+        {summaryBody}
+      </p>
+      {summarySources && (
+        <p className="mt-5 text-xs leading-5 whitespace-pre-line text-slate-500">
+          {renderSourceCitations(summarySources)}
+        </p>
+      )}
+      {/* Coverage caveat, deliberately rendered here rather than written into each
+          summary_text row. It is a statement about our own records, not about the country:
+          the earlier per-country wording ("Contact Improvisation is practiced well beyond
+          these two cities") asserted a fact we had never verified — for Czechia we hold
+          records in Prague, Brno and Trstenice and nowhere else. Template-side so it cannot
+          drift between rows, cannot pick up country-specific claims, and lands on country
+          page N+1 for free. Greece's hand-written copy was deleted from its row when this
+          shipped (2026-08-24). Deliberately not another CTA — the four per-section
+          "missing X?" prompts and the Ambassador card below already carry the invitation. */}
+      <p className="mt-4 text-xs leading-5 text-slate-500">
+        This overview covers what we have been able to verify. It is not a complete record of
+        Contact Improvisation activity in {labelWithArticle}.
+      </p>
+      <p className="mt-2 text-xs text-slate-400">
+        Last updated{" "}
+        {new Date(summaryUpdatedAt).toLocaleDateString("en-GB", {
+          month: "long",
+          year: "numeric",
+        })}
+      </p>
+    </div>
+  );
+
+  const eventsSection = events.length > 0 && (
+    <section id="events" className="mb-8 scroll-mt-6">
+      <h2 className="mb-3 font-serif text-xl text-slate-900">Upcoming events</h2>
+      {/* I-184 follow-up: no second filter UI here (this page is a plain, crawlable list);
+          the homepage already filters by country plus length, month and features. */}
+      <p className="mb-4 text-sm text-slate-600">
+        <Link href={`/?country=${iso}`} className="font-medium text-(--color-pine) hover:underline">
+          Filter these events by length, month or features →
+        </Link>
+      </p>
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {firstEvents.map((event) => (
+          <EventCard key={event.id} event={event} />
+        ))}
+      </div>
+      {/* <details>, not ExpandableList: the links stay in the HTML, so search engines still find every event. */}
+      {moreEvents.length > 0 && (
+        <details className="group mt-6">
+          <summary className="cursor-pointer rounded-xl border border-(--color-sand-strong) bg-white px-4 py-2.5 text-center text-sm font-medium text-(--color-pine) hover:border-(--color-pine) group-open:mb-6">
+            Show {moreEvents.length} more events
+          </summary>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {moreEvents.map((event) => (
+              <EventCard key={event.id} event={event} />
+            ))}
+          </div>
+        </details>
+      )}
+      {fbRegion ? (
+        <FbGroupLinks
+          lead={`More CI events across ${FB_REGION_PHRASE[fbRegion]}, weekend workshops and longer, in our Facebook group:`}
+          groups={[FB_REGIONAL_GROUPS[fbRegion]]}
+          className="mt-4"
+        />
+      ) : null}
+      <p className="mt-3 text-sm text-slate-500">
+        Missing your event in {labelWithArticle}?{" "}
+        <Link href="/events/new" className="font-medium text-(--color-pine) hover:underline">
+          Add it →
+        </Link>
+      </p>
+    </section>
+  );
+
   // Cross-links to the other country pages on the same continent; /countries has the rest.
   const continent = getContinent(iso);
   const otherCountries = (await getAllCountrySummaries())
@@ -211,53 +312,19 @@ export default async function CountryPage({ params }: CountryPageProps) {
             })}
           </div>}
 
-          {/* Map fixed-size and floated top-right, text flows around/below it — deliberately
-              not a grid, so the map's size and the summary text's length are fully decoupled.
-              A grid that stretches both to equal height makes the map inherit however long the
-              text is (bad: a 3-paragraph summary produced a huge, over-zoomed-out map); a grid
-              that fixes the map's height independently leaves an empty gutter under whichever
-              column is shorter. A float has neither failure mode: short text just leaves the
-              map extending a bit further down (normal, reads as an inset illustration, not a
-              layout bug), and long text simply continues at full width once it clears the
-              float's bottom edge. `flow-root` on the wrapper is the modern non-hacky way to
-              stop the section from collapsing its height around the floated child. */}
-          <div className="flow-root">
-            {mapMarkers.length > 0 && (
-              <div className="mb-6 h-80 w-full overflow-hidden rounded-2xl border border-(--color-sand-strong) lg:float-right lg:mb-4 lg:ml-8 lg:h-[420px] lg:w-[420px]">
-                <CountryCombinedMap markers={mapMarkers} />
-              </div>
-            )}
-            <h2 className="mb-2 font-serif text-xl text-slate-900">Overview</h2>
-            <p className="text-lg leading-8 whitespace-pre-line text-slate-700">
-              {summaryBody}
+          {eventsFirst && (
+            <p className="text-sm text-slate-600">
+              New here?{" "}
+              <a href="#overview" className="font-medium text-(--color-pine) hover:underline">
+                Read about the history and the scene in {labelWithArticle} ↓
+              </a>
             </p>
-            {summarySources && (
-              <p className="mt-5 text-xs leading-5 whitespace-pre-line text-slate-500">
-                {renderSourceCitations(summarySources)}
-              </p>
-            )}
-            {/* Coverage caveat, deliberately rendered here rather than written into each
-                summary_text row. It is a statement about our own records, not about the country:
-                the earlier per-country wording ("Contact Improvisation is practiced well beyond
-                these two cities") asserted a fact we had never verified — for Czechia we hold
-                records in Prague, Brno and Trstenice and nowhere else. Template-side so it cannot
-                drift between rows, cannot pick up country-specific claims, and lands on country
-                page N+1 for free. Greece's hand-written copy was deleted from its row when this
-                shipped (2026-08-24). Deliberately not another CTA — the four per-section
-                "missing X?" prompts and the Ambassador card below already carry the invitation. */}
-            <p className="mt-4 text-xs leading-5 text-slate-500">
-              This overview covers what we have been able to verify. It is not a complete record of
-              Contact Improvisation activity in {labelWithArticle}.
-            </p>
-            <p className="mt-2 text-xs text-slate-400">
-              Last updated{" "}
-              {new Date(summaryUpdatedAt).toLocaleDateString("en-GB", {
-                month: "long",
-                year: "numeric",
-              })}
-            </p>
-          </div>
+          )}
+          {!eventsFirst && overviewSection}
         </header>
+
+        {eventsFirst && eventsSection}
+        {eventsFirst && <div className="mb-10">{overviewSection}</div>}
 
         {/* With nothing listed yet, the email is the main offer, so it comes before events elsewhere. */}
         {isEmpty && alertSection}
@@ -352,36 +419,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
           </section>
         )}
 
-        {events.length > 0 && (
-          <section id="events" className="mb-8 scroll-mt-6">
-            <h2 className="mb-3 font-serif text-xl text-slate-900">Upcoming events</h2>
-            {/* I-184 follow-up: no second filter UI here (this page is a plain, crawlable list);
-                the homepage already filters by country plus length, month and features. */}
-            <p className="mb-4 text-sm text-slate-600">
-              <Link href={`/?country=${iso}`} className="font-medium text-(--color-pine) hover:underline">
-                Filter these events by length, month or features →
-              </Link>
-            </p>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {events.map((event) => (
-                <EventCard key={event.id} event={event} />
-              ))}
-            </div>
-            {fbRegion ? (
-              <FbGroupLinks
-                lead={`More CI events across ${FB_REGION_PHRASE[fbRegion]}, weekend workshops and longer, in our Facebook group:`}
-                groups={[FB_REGIONAL_GROUPS[fbRegion]]}
-                className="mt-4"
-              />
-            ) : null}
-            <p className="mt-3 text-sm text-slate-500">
-              Missing your event in {labelWithArticle}?{" "}
-              <Link href="/events/new" className="font-medium text-(--color-pine) hover:underline">
-                Add it →
-              </Link>
-            </p>
-          </section>
-        )}
+        {!eventsFirst && eventsSection}
 
         {nearbyEvents.length > 0 && (
           <section id="nearby" className="mb-8 scroll-mt-6">
