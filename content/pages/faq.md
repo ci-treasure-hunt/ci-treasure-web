@@ -15,11 +15,11 @@ explains both, then answers the questions that come up most often.
 
 **[Events](/).** The homepage is the calendar. Every contact improvisation festival, intensive,
 retreat, training and weekend workshop we know about, plus regular jams and classes added by the
-people who run them, sorted by date, filterable by country, type and length. Each event has its own page with dates, prices, teachers, venue, and a link straight to the
+people who run them, sorted by date, filterable by country, type, length and practice. Each event has its own page with dates, prices, teachers, venue, and a link straight to the
 organizer. Past events stay online with an "ended" marker instead of disappearing.
 
 **[Communities](/communities).** A world map of local CI groups: jam series, weekly classes,
-collectives, teacher networks. This is still the best place to look for your local Tuesday jam:
+collectives, teacher networks, and some groups for related practices. This is still the best place to look for your local Tuesday jam:
 few weekly jams are in the calendar yet, and the group running one always knows the latest. Each
 entry links to whatever the group uses, usually a Telegram, WhatsApp or Facebook group.
 
@@ -66,8 +66,21 @@ someone on another continent.
 
 **Do I need an account?**
 No. Browsing events, communities, venues and teacher profiles needs no account and no sign-in. An
-account only matters if you want to submit an event, claim a teacher profile, or manage listings
-you are part of.
+account only matters if you want to save events, submit an event, claim a teacher profile, or
+manage listings you are part of.
+
+**Can I save events or follow a teacher?**
+Yes, with a free account. The heart on an event saves it, and teacher and community pages have a
+Follow button. "My events" on your dashboard then shows what you saved, and what is coming up from
+the people and in the places you chose. Only you can see this list.
+
+**Can I get an email when something is listed in my country?**
+Yes. Some country pages have a box for it, and on the [Countries page](/countries) you can pick any
+country that has none yet. No account is needed. You get at most one email a week, and you can stop
+any time.
+
+**Do you list online courses?**
+Yes, on [their own page](/online): live courses, mentorships and self-paced courses.
 
 **Is it free?**
 Yes. Free to browse, free to submit an event, free to claim your profile. There is no advertising
@@ -88,8 +101,8 @@ ahead and more later. Without drop-in, it becomes one listing, a class series bo
 with each date shown as a session; it stays in the calendar until the first session. A weekly jam changes venue, skips holidays and
 switches to a summer schedule, so a listing only stays accurate if the people running it keep it
 up to date: each date can be edited or canceled on its own. Most local jams are still easiest to
-find through their group in [Communities](/communities). If your community is missing there, send
-it to [hello@citreasurehunt.com](mailto:hello@citreasurehunt.com) and we will add it.
+find through their group in [Communities](/communities). If your community is missing there,
+[add it here](/communities/new). No account is needed.
 
 **Can I buy tickets here?**
 No. We do not sell tickets, take payments, or handle registration. Every event page links to the
@@ -234,7 +247,7 @@ saw it announced are the ones who need to know.
 
 **Do you also list my venue?**
 If your event happens in a dance studio or venue that regularly hosts contact improvisation or related dance events, that space likely gets its own
-[venue page](/venues), with your event linked from it. It is another way people find you. Feel free to suggest venues via email.
+[venue page](/venues), with your event linked from it. It is another way people find you. If yours is missing, [add it here](/venues/new).
 
 **Can I get featured or promoted?**
 There is no paid placement on the site today. Ordering is by date, not by who asked. If that ever

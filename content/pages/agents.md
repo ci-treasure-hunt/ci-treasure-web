@@ -48,15 +48,16 @@ directly.
 
 ## What it can do
 
-- Search upcoming events by country, city, dates, type and practice
+- Search upcoming events by country, city, dates, type and practice, or by what they offer, such as
+  childcare, a sauna or a sliding scale
 - Show an event's details: dates, place, prices, teachers, organizers, level and languages
 - Find teachers, organizers and musicians, and show their profiles and upcoming events
 - Find venues and local communities, the groups that run regular jams and classes
-
-Contact improvisation is the default. Events in related practices are included when you ask
-for them.
-
 - Send an event for review: "Add this festival to CI Treasure Hunt" with a link (see below)
+
+Contact improvisation is the default. Related practices are included when you ask for them: dance
+improvisation, Authentic Movement, Axis Syllabus, Body-Mind Centering, ContacTango, water dance,
+butoh and others. For example: "Which Authentic Movement retreats are coming up in Italy?"
 
 ## Adding an event
 

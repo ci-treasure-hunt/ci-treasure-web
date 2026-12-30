@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Metadata } from "next";
 import { Suspense } from "react";
 import { Globe, MapPin } from "lucide-react";
@@ -58,7 +59,12 @@ export default async function CommunitiesPage() {
             Contact Improvisation Communities Worldwide
           </h1>
           <p className="mb-6 max-w-2xl text-lg text-slate-600">
-            Explore Contact Improvisation communities around the globe and find the public channels, websites, and resources that help you connect locally.
+            Explore Contact Improvisation communities around the globe and find the public channels, websites, and resources that help you connect locally. Groups for related practices, such as
+            dance improvisation, Authentic Movement and water dance, are listed too:{" "}
+            <Link href="/communities?discipline=all" className="font-medium text-(--color-pine) hover:underline">
+              show all practices
+            </Link>
+            .
           </p>
           <div className="mb-6">
             <HeroAddButton href="/communities/new" label="Add a community" />

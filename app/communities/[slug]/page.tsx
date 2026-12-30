@@ -116,7 +116,7 @@ export async function generateMetadata({ params }: CommunityPageProps): Promise<
       : community.discipline[0],
   );
   const description = community.description
-    ? padShortDescription(community.description, "communities")
+    ? padShortDescription(community.description, "communities", practiceName === "Contact Improvisation")
     : `${community.name} is a ${practiceName} community (${place}), part of the CI Treasure Hunt global directory of jams, classes, and gatherings.`.slice(0, 160);
 
   return {

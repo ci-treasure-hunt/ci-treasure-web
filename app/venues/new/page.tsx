@@ -10,7 +10,7 @@ import { VenueSubmitForm } from "./venue-submit-form";
 export const metadata: Metadata = {
   title: "Add a venue — CI Treasure Hunt",
   description:
-    "Add a studio, retreat centre or dance house where Contact Improvisation happens to CI Treasure Hunt, so organizers can pick it for their events.",
+    "Add a studio, retreat center or dance house where Contact Improvisation or a related practice happens to CI Treasure Hunt, so organizers can pick it for their events.",
   alternates: { canonical: "https://citreasurehunt.com/venues/new" },
 };
 
@@ -29,7 +29,7 @@ export default async function NewVenuePage() {
         <div className="mt-4 mb-8 border-l-4 border-(--color-pine) py-1 pl-5">
           <h1 className="font-serif text-3xl tracking-tight text-slate-950 sm:text-4xl">Add a venue</h1>
           <p className="mt-2 text-base text-slate-500">
-            A studio, retreat centre or dance house where Contact Improvisation happens, and that isn&apos;t listed yet.
+            A studio, retreat center or dance house where Contact Improvisation or a related practice happens, and that isn&apos;t listed yet.
             Once it&apos;s in, organizers can pick it for their events instead of typing the address.
           </p>
           <p className="mt-2 text-sm text-slate-500">

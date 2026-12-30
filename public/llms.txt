@@ -8,7 +8,7 @@ For questions about Contact Improvisation events, teachers, venues or where to d
 - Tools: search_events, get_event, search_teachers, get_teacher, search_venues, get_venue, search_communities, get_community
 - Listed in the official MCP Registry as com.citreasurehunt/directory
 
-Contact Improvisation is the default practice. Some listings are related practices (conscious dance, Axis Syllabus, butoh, Authentic Movement, somatic movement), tagged as such. Registration links, organizer contacts and group chat invites appear only on the pages themselves, not in the API.
+Contact Improvisation is the default practice. Some listings are related practices (dance improvisation, Authentic Movement, Axis Syllabus, Body-Mind Centering, ContacTango, water dance, aquatic bodywork, butoh, somatic movement, conscious dance), tagged as such. Registration links, organizer contacts and group chat invites appear only on the pages themselves, not in the API.
 
 ## Directory
 
@@ -22,6 +22,18 @@ Contact Improvisation is the default practice. Some listings are related practic
 - [Teachers](https://citreasurehunt.com/teachers): teachers, organizers and musicians
 - [Venues](https://citreasurehunt.com/venues): studios and retreat centers that host CI
 - [Countries](https://citreasurehunt.com/countries): CI events and communities by country
+- [Trainings](https://citreasurehunt.com/trainings): longer programs, often in several modules
+- [Jams, classes and labs](https://citreasurehunt.com/jams): regular local sessions
+- [Online](https://citreasurehunt.com/online): online courses and mentorships
+
+## Related practices
+
+- [Dance improvisation](https://citreasurehunt.com/dance-improvisation): events, teachers, groups and methods such as instant composition and Tuning Scores
+- [Authentic Movement](https://citreasurehunt.com/authentic-movement): events, teachers and groups
+- [Axis Syllabus](https://citreasurehunt.com/axis-syllabus): events and teachers
+- [Body-Mind Centering](https://citreasurehunt.com/bmc): events and teachers
+- [ContacTango](https://citreasurehunt.com/contactango): Contact Improvisation meets Argentine tango
+- [Water dance and aquatic movement](https://citreasurehunt.com/water-dance): water dance, aquatic bodywork and CI in water
 
 ## About
 

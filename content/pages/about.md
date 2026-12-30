@@ -9,7 +9,8 @@ ogImage: /opengraph-image.jpg
 # About CI Treasure Hunt
 
 CI Treasure Hunt is a directory of contact improvisation festivals, intensives, workshops,
-teachers, venues and local communities worldwide. It is free to use, carries no advertising, and
+teachers, venues and local communities worldwide, with a growing section for
+[related practices](/formats#practices). It is free to use, carries no advertising, and
 you do not need an account to browse it.
 
 It is run by one person, Jan Auras, with help from organizers and dancers who send in listings and
@@ -101,8 +102,10 @@ what the [communities directory](/communities) is for.
 
 There is a second boundary. The site is built around contact improvisation, but CI
 does not happen in isolation: the same festivals often program [dance improvisation](/dance-improvisation),
-[Body-Mind Centering](/bmc) and [Authentic Movement](/authentic-movement), frequently with the same teachers. Where those appear alongside
-CI, they are listed and tagged as what they are.
+[Body-Mind Centering](/bmc) and [Authentic Movement](/authentic-movement), frequently with the same teachers.
+So the site also lists events, teachers and groups for some of these practices, each tagged as what
+it is. The larger ones have [their own pages](/formats#practices). The calendar and the directories
+open with contact improvisation, and the practice filter shows the rest.
 
 ## Where the listings come from
 
@@ -117,7 +120,7 @@ AI helps with the research and the writing. It is how one person can keep a dire
 current across this many countries.
 
 The rest are submitted by organizers directly, through [the submission form](/events/new) or by
-email. Everything is read by a person before it goes live, which is why publishing is not
+email. A first submission is read by a person before it goes live, which is why publishing is not
 instant.
 
 If you are listed here and would rather not be, or something about your listing is wrong, one email

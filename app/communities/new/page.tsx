@@ -15,7 +15,7 @@ export default function NewCommunityPage() {
         <div className="mb-8 border-l-4 border-(--color-pine) py-1 pl-5">
           <h1 className="font-serif text-3xl tracking-tight text-slate-950 sm:text-4xl">Add a community</h1>
           <p className="mt-2 text-base text-slate-500">
-            Know a CI community, jam series, festival or collective that isn&apos;t listed yet? Add it here. No account
+            Know a CI community, jam series, festival or collective that isn&apos;t listed yet, or a group for a related practice? Add it here. No account
             needed, and we review every submission by hand before it goes live.
           </p>
           <p className="mt-2 text-sm text-slate-500">

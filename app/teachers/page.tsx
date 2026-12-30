@@ -73,8 +73,12 @@ export default async function TeachersPage() {
           </h1>
           <p className="mb-6 max-w-2xl text-lg text-slate-600">
             Browse Contact Improvisation teachers, organizers and musicians around the world, most
-            linked to the events they are part of. Filter by country or continent to find who
-            teaches near you, or choose a neighboring practice such as Axis Syllabus or water dance.
+            linked to the events they are part of. Teachers of related practices, such as dance
+            improvisation, Authentic Movement and Axis Syllabus, are listed too:{" "}
+            <Link href="/teachers?discipline=all" className="font-medium text-(--color-pine) hover:underline">
+              show all practices
+            </Link>
+            .
           </p>
           <div className="mb-6">
             <HeroAddButton href="/dashboard/new-profile" label="Add yourself" />

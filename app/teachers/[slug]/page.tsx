@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import Link from "next/link";
+import { DEFAULT_PRACTICE } from "@/lib/practices";
 import {
   getTeacherBySlug,
   getTeacherEvents,
@@ -38,7 +39,7 @@ import { EntityImage } from "@/components/entity-image";
 import { getLinkLabel, linkSortKey } from "@/lib/events";
 import { safeExternalUrl } from "@/lib/url-safety";
 import { profileLinkLabel, readProfileLinks } from "@/lib/profile-links";
-import { collapseRecurringSeries, GENERIC_ACCENT_GRADIENT, getCountryLabel, padShortDescription } from "@/lib/event-display";
+import { collapseRecurringSeries, GENERIC_ACCENT_GRADIENT, getCountryLabel, disciplineLabel, padShortDescription } from "@/lib/event-display";
 import { PracticeBadge, practicesToDisplay } from "@/components/shared/practice-badge";
 import { getCountryPageLink } from "@/lib/country-pages";
 import { getCountryFlag } from "@/lib/utils";
@@ -84,11 +85,17 @@ export async function generateMetadata({ params }: TeacherPageProps): Promise<Me
   const teacher = await getTeacherBySlug(slug);
   if (!teacher) return {};
 
+  // I-197: someone who teaches another practice is not called a Contact Improvisation teacher.
+  const isCi = !teacher.discipline?.length || teacher.discipline.includes(DEFAULT_PRACTICE);
+  const practiceName = isCi ? "Contact Improvisation" : disciplineLabel(teacher.discipline![0]);
+  const article = /^[aeiou]/i.test(practiceName) ? "an" : "a";
+  // Organizers and musicians are listed here too, so "teacher" only where it is true.
+  const what = teacher.is_teacher ? `is ${article} ${practiceName} teacher` : "is";
   const description = teacher.bio
-    ? padShortDescription(teacher.bio, "teachers")
+    ? padShortDescription(teacher.bio, "teachers", isCi)
     : (teacher.city
-        ? `${teacher.name} is a Contact Improvisation teacher based in ${teacher.city}, listed on CI Treasure Hunt, the global directory of CI teachers, events, and communities.`
-        : `${teacher.name} is a Contact Improvisation teacher listed on CI Treasure Hunt, the global directory of CI teachers, events, and communities.`
+        ? `${teacher.name} ${what} based in ${teacher.city}, listed on CI Treasure Hunt, the global directory of CI teachers, events, and communities.`
+        : `${teacher.name} ${what} listed on CI Treasure Hunt, the global directory of CI teachers, events, and communities.`
       ).slice(0, 160);
 
   const approvedImage = teacher.image_status === "approved" ? teacher.image_url : null;

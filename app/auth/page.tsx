@@ -26,7 +26,7 @@ const DESTINATION_META: Record<string, { title: string; description: string }> =
   "/venues/new": {
     title: "Add a venue",
     description:
-      "Add a studio, retreat centre or dance house where Contact Improvisation happens to CI Treasure Hunt, so organizers can pick it for their events.",
+      "Add a studio, retreat center or dance house where Contact Improvisation or a related practice happens to CI Treasure Hunt, so organizers can pick it for their events.",
   },
 };
 

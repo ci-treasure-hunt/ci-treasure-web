@@ -306,13 +306,15 @@ export function buildEventFallbackDescription(type: string, city: string | null,
 // outright whenever it didn't fit could leave the result still under `min` (e.g. a 90-char base +
 // sentence1 alone landing at ~99 chars) — now trimmed to fit at a word boundary instead of
 // skipped, so the floor is always met when the combined text is long enough to reach it.
-export function padShortDescription(text: string, subject: string, min = 110, max = 160) {
+export function padShortDescription(text: string, subject: string, isCi = true, min = 110, max = 160) {
   const trimmed = text.trim();
   const base = /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
   if (base.length >= min) return base.slice(0, max);
   const sentence1 = " Listed on CI Treasure Hunt.";
   const withSentence1 = base + sentence1;
-  const sentence2 = ` The global directory of Contact Improvisation ${subject} worldwide.`;
+  const sentence2 = isCi
+    ? ` The global directory of Contact Improvisation ${subject} worldwide.`
+    : " The global directory of Contact Improvisation and related practices.";
   const full = withSentence1 + sentence2;
   if (full.length <= max) return full;
   if (withSentence1.length >= min) return withSentence1;

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DEFAULT_PRACTICE } from "@/lib/practices";
 import { Suspense } from "react";
 
 import { EventsDashboard } from "@/components/events-dashboard";
@@ -80,6 +81,11 @@ export default async function Home() {
   const events = allEvents.filter((event) => !isOnlineEvent(event));
   const onlineCount = allEvents.length - events.length;
 
+  // The headline names Contact Improvisation and the calendar opens on it, so its count does too (I-197).
+  const ciEvents = events.filter((event) => event.discipline.includes(DEFAULT_PRACTICE));
+  const relatedCount = events.length - ciEvents.length;
+  const ciCountryCount = new Set(ciEvents.map((event) => event.country).filter(Boolean)).size;
+
   const countries = Array.from(new Set(events.map((event) => event.country).filter((c): c is string => Boolean(c)))).sort((a, b) =>
     getCountryLabel(a).localeCompare(getCountryLabel(b)),
   );
@@ -110,10 +116,18 @@ export default async function Home() {
               </Link>
             </h1>
             <p className="mt-3 text-base text-slate-500 sm:text-lg">
-              Browse {events.length} upcoming events across {countries.length} countries
+              Browse {ciEvents.length} upcoming events across {ciCountryCount} countries
+              {relatedCount > 0 ? (
+                <>
+                  , plus {relatedCount} in{" "}
+                  <Link href="/formats#practices" className="text-violet-600 underline underline-offset-4 hover:text-violet-800">
+                    related practices
+                  </Link>
+                </>
+              ) : null}
               {onlineCount > 0 ? (
                 <>
-                  , plus{" "}
+                  {relatedCount > 0 ? " and " : ", plus "}
                   <Link href="/online" className="text-violet-600 underline underline-offset-4 hover:text-violet-800">
                     {onlineCount} online {onlineCount === 1 ? "program" : "programs"}
                   </Link>
@@ -223,7 +237,11 @@ export default async function Home() {
               </Link>{" "}
               behind them. The directory currently lists {events.length} events,{" "}
               {venues.count} venues, and {communities.count} communities across{" "}
-              {allCountriesCount} countries.
+              {allCountriesCount} countries. That includes{" "}
+              <Link href="/formats#practices" className="text-violet-600 underline underline-offset-4 hover:text-violet-800">
+                related practices
+              </Link>{" "}
+              such as dance improvisation, Authentic Movement and water dance.
             </p>
             <p>
               Planning travel and want to find a jam or community wherever you go? Looking for
