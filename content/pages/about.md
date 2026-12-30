@@ -112,8 +112,8 @@ open with contact improvisation, and the practice filter shows the rest.
 Listings come from two places.
 
 Most events are researched and entered by hand from the organizer's own public announcement: their
-website, their festival page, their public Facebook or Telegram post. I go through them one at a
-time and read each one before it goes on the site. Each listing is a summary that links back to the
+website, their festival page, their public Facebook or Telegram post. Each one is checked
+against the organizer's own page before it goes on the site. Each listing is a summary that links back to the
 organizer's own page, which is where tickets, full schedules and the detail live.
 
 AI helps with the research and the writing. It is how one person can keep a directory this size
