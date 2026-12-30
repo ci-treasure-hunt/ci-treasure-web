@@ -210,10 +210,10 @@ export const AUTHENTIC_MOVEMENT_PAGE: PracticePageConfig = {
   description:
     "Upcoming Authentic Movement workshops and retreats in many countries, with dates, places, teachers and groups, plus where to learn more about the practice.",
   intro:
-    "One person moves with eyes closed and follows impulses from within. Another is there as a witness, attentive to the mover and to their own experience. Afterwards there is time to put into words what happened. The practice goes back to the dancer Mary Starks Whitehouse, who brought together dance and Jungian psychology. Her students took it in different directions: Joan Chodorow into dance therapy and Jungian analysis, Janet Adler into the Discipline of Authentic Movement. Here are upcoming workshops and retreats, the people who offer them, and groups. Many of the teachers also teach Contact Improvisation. Some events are for people with experience, so please read the description first.",
+    "One person moves with eyes closed and follows impulses from within. Another is there as a witness, attentive to the mover and to their own experience. Afterwards there is time to put into words what happened. The practice goes back to the dancer Mary Starks Whitehouse, who brought together dance and Jungian psychology. Her students took it in different directions: Joan Chodorow into dance therapy and Jungian analysis, Janet Adler into the Discipline of Authentic Movement. Many of the teachers here also teach Contact Improvisation. Some events ask for experience, others welcome beginners.",
   summary: "One person moves with eyes closed, another is there as a witness, and afterwards they put the experience into words.",
   accent:
-    "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.28),transparent_24%),linear-gradient(135deg,#1d2b22_0%,#5b7f63_52%,#e6e6cf_100%)]",
+    "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.14),transparent_24%),linear-gradient(135deg,#1d2b22_0%,#41614a_55%,#5c7c60_100%)]",
   teachersNote:
     "Some of them teach Authentic Movement as their main work, others bring it into Contact Improvisation or somatic work. Their training differs, so look at the profiles and feel free to ask them. For teachers of the Discipline of Authentic Movement, see the list kept by Circles of Four, linked below.",
   resources: [
