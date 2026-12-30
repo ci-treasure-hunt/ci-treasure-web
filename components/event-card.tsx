@@ -3,6 +3,7 @@ import { CalendarDays, Clock3, Laptop, MapPin } from "lucide-react";
 
 import { formatCardTimeRange, formatClassSeriesLabel, formatEventDateRange, formatMoreDates, getEventHref, getEventLocation, getTypeLabel, mapAccent, type EventListItem } from "@/lib/event-display";
 import { EventStatusBadge } from "@/components/event-status-badge";
+import { SaveHeart } from "@/components/save-button";
 import { getMediumUrl, getSmallUrl, toCdnUrl } from "@/lib/image-url";
 
 export function EventCard({ event, compact = false }: { event: EventListItem; compact?: boolean }) {
@@ -16,9 +17,10 @@ export function EventCard({ event, compact = false }: { event: EventListItem; co
 
   if (compact) {
     return (
+      <div className="relative">
       <Link
         href={getEventHref(event)}
-        className="group block overflow-hidden rounded-lg border border-slate-200 bg-card shadow-sm transition hover:shadow-md"
+        className="group block h-full overflow-hidden rounded-lg border border-slate-200 bg-card shadow-sm transition hover:shadow-md"
       >
         <article className="flex items-start gap-3 p-3">
           <div className={`h-12 w-12 shrink-0 rounded-md border border-(--color-sand-strong) overflow-hidden ${!renderImage ? mapAccent(event.type) : ""}`}>
@@ -27,7 +29,7 @@ export function EventCard({ event, compact = false }: { event: EventListItem; co
               <img src={toCdnUrl(getSmallUrl(imageUrl))} alt={event.title} className="h-full w-full object-cover" />
             )}
           </div>
-          <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="min-w-0 flex-1 space-y-0.5 pr-9">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-(--color-pine)">
                 {getTypeLabel(event.type)}
@@ -46,13 +48,17 @@ export function EventCard({ event, compact = false }: { event: EventListItem; co
           </div>
         </article>
       </Link>
+      {/* Next to the link, not inside it: a button in a link is invalid and would open the event. */}
+      <SaveHeart eventId={event.id} eventPath={getEventHref(event)} title={event.title} className="absolute top-2 right-2" />
+      </div>
     );
   }
 
   return (
+    <div className="relative">
     <Link
       href={getEventHref(event)}
-      className="group block overflow-hidden rounded-lg border border-slate-200 bg-card shadow-sm transition hover:shadow-md"
+      className="group block h-full overflow-hidden rounded-lg border border-slate-200 bg-card shadow-sm transition hover:shadow-md"
     >
       <article>
         {renderImage ? (
@@ -108,5 +114,7 @@ export function EventCard({ event, compact = false }: { event: EventListItem; co
         </div>
       </article>
     </Link>
+    <SaveHeart eventId={event.id} eventPath={getEventHref(event)} title={event.title} className="absolute top-3 right-3" />
+    </div>
   );
 }

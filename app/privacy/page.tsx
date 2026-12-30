@@ -506,7 +506,24 @@ export default function PrivacyPage() {
           </p>
         </section>
         <section>
-          <h2 className="font-semibold text-slate-950">20. Changes to this policy</h2>
+          <h2 className="font-semibold text-slate-950">20. Saved events, places and people you follow</h2>
+          <p>
+            If you have an account, you can save events, follow teachers, organizers and communities, and choose the
+            countries and cities you are interested in. We store these choices with your account so that the site can
+            show you your own list of events. Only you see them: we do not show the people you follow that you follow
+            them, and we do not use your choices for advertising or send you emails because of them. We may count how
+            often an event is saved or a page is followed, without looking at who did it.
+          </p>
+          <p className="mt-3">
+            The entries are stored in our database at Supabase, as described in section 12. You can remove each of
+            them at any time, and all of them are deleted together with your account. Legal basis:
+            Art.&nbsp;6(1)(b) GDPR: providing the function you asked for; for the counts, Art.&nbsp;6(1)(f) GDPR:
+            legitimate interest in understanding what is useful to dancers.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="font-semibold text-slate-950">21. Changes to this policy</h2>
           <p>
             This policy will be updated when new features affecting data processing are added. The date at the top of
             this page reflects the most recent revision.

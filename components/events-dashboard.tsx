@@ -19,6 +19,8 @@ import { EVENT_LEVELS, matchesLevels, parseLevels } from "@/lib/event-level";
 import { getLanguageLabel } from "@/lib/language-label";
 import { FB_REGIONAL_GROUPS, FB_REGION_PHRASE, type FbRegion } from "@/lib/fb-groups";
 import { FbGroupLinks } from "./fb-group-links";
+import { isMine, mineRules } from "@/lib/my-events";
+import { useMyEvents } from "@/lib/my-events-store";
 
 // Dynamically load the Map component without SSR to avoid 'window is not defined' errors
 const EventMap = dynamic(() => import("./map"), {
@@ -70,8 +72,20 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
     latestParams.current = searchParams.toString();
   }, [searchParams]);
 
+  // I-195: "My events" (chosen places, followed people). ?view= says which list; without it, someone
+  // who has chosen places starts with theirs, unless the address asks for a country.
+  const my = useMyEvents();
+  const hasMine =
+    my.status === "ready" && my.preferences.countries.length + my.preferences.cities.length + my.follows.size > 0;
+  const viewParam = searchParams.get("view");
+  const showMine =
+    hasMine && (viewParam === "mine" || (viewParam !== "all" && my.preferences.startWithMine && !selectedCountry));
+  const rules = useMemo(() => mineRules(my.preferences, my.followedEventIds), [my.preferences, my.followedEventIds]);
+
   function setParams(changes: Record<string, string>) {
     const params = new URLSearchParams(latestParams.current);
+    // Choosing a country means looking beyond one's own places.
+    if (hasMine && changes.country) params.set("view", "all");
     for (const [key, value] of Object.entries(changes)) {
       if (value) params.set(key, value);
       else params.delete(key);
@@ -197,8 +211,10 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
 
   // Reset all filters
   const resetFilters = () => {
-    latestParams.current = "";
-    router.replace("/", { scroll: false });
+    // With "My events" empty, clearing the filters has to lead to the full list.
+    const qs = hasMine ? `view=${showMine && filteredEvents.length > 0 ? "mine" : "all"}` : "";
+    latestParams.current = qs;
+    router.replace(qs ? `/?${qs}` : "/", { scroll: false });
     setSearchQuery("");
     setHighlightedEventId(null);
   };
@@ -306,8 +322,13 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
   const filteredEvents = useMemo(() => {
     const dateRange = normalizeDateRange(dateFrom, dateTo);
     return collapseRecurringSeries(events.filter((event) => {
-      // 0. Discipline — skip entirely when "All disciplines" is active
-      if (!showAllDisciplines && selectedDisciplines.length > 0) {
+      // 0a. My events (I-195)
+      if (showMine && !isMine(event, rules)) return false;
+
+      // 0. Discipline — skip entirely when "All disciplines" is active. In "My events", someone they
+      // follow shows with every practice, as long as no practice was chosen.
+      const followed = showMine && !disciplineParam && rules.followedEventIds.has(event.id);
+      if (!followed && !showAllDisciplines && selectedDisciplines.length > 0) {
         if (!event.discipline.some((d) => selectedDisciplines.includes(d))) {
           return false;
         }
@@ -382,7 +403,7 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
 
       return true;
     }));
-  }, [events, searchQuery, selectedCountry, selectedType, selectedDuration, selectedMonth, dateFrom, dateTo, datesFit, soonOnly, hideSoldOut, selectedDisciplines, showAllDisciplines, selectedFeatures, selectedLanguage, selectedLevels]);
+  }, [events, searchQuery, selectedCountry, selectedType, selectedDuration, selectedMonth, dateFrom, dateTo, datesFit, soonOnly, hideSoldOut, selectedDisciplines, showAllDisciplines, selectedFeatures, selectedLanguage, selectedLevels, showMine, rules, disciplineParam]);
 
   const totalListed = useMemo(() => collapseRecurringSeries(events).length, [events]);
 
@@ -416,6 +437,30 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
 
   return (
     <div className="space-y-6">
+      {hasMine ? (
+        <div role="group" aria-label="Which events" className="flex flex-wrap items-center gap-2">
+          {([["mine", "My events"], ["all", "All events"]] as const).map(([value, label]) => {
+            const active = (value === "mine") === showMine;
+            return (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setParams({ view: value, ...(value === "mine" ? { country: "" } : {}) })}
+                className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                  active ? "border-violet-300 bg-violet-100 text-violet-700" : "border-slate-200 bg-card text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+          <Link href="/dashboard/my-events" className="ml-1 text-sm font-medium text-violet-600 underline underline-offset-4">
+            Change my places
+          </Link>
+        </div>
+      ) : null}
+
       {/* Practice toggle (backed by the `discipline` column/state — user-facing word is
           "practice", chosen over "discipline"/"dance form" since it fits non-dance
           modalities like BMC too) — scope-defining (which universe of events you're

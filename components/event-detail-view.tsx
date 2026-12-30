@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CalendarDays, Clock3, ExternalLink, GraduationCap, Languages, Laptop, MapPin } from "lucide-react";
 
+import { SaveEventButton } from "@/components/save-button";
 import { ShareButton } from "@/components/share-button";
 import { TrackedLink } from "@/components/tracked-link";
 import { EventStatusBadge } from "@/components/event-status-badge";
@@ -219,6 +220,7 @@ export function EventDetailView({
         <div className="flex flex-wrap items-center gap-3">
           <BackButton label={preview ? "Back to pending events" : "Back to events"} toEventsList={!preview} />
           {!preview && <ShareButton url={`${SITE_URL}/events/${event.slug}`} title={event.title} />}
+          {!preview && <SaveEventButton eventId={event.id} eventPath={`/events/${event.slug}`} />}
         </div>
 
         {event.isPast ? (

@@ -23,6 +23,7 @@ import {
 } from "@/lib/teachers";
 import { ReportButton } from "@/components/report-button";
 import BackButton from "@/components/back-button";
+import { FollowButton } from "@/components/save-button";
 import { EntityBreadcrumb } from "@/components/entity-breadcrumb";
 import { RingSection } from "@/components/also-browse";
 import { CommunitySpotlightCard, VenueCard } from "@/components/entity-cards";
@@ -226,7 +227,10 @@ export default async function TeacherPage({ params }: TeacherPageProps) {
           currentUrl={`${SITE_URL}/teachers/${teacher.slug}`}
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <BackButton />
+          <div className="flex flex-wrap items-center gap-3">
+            <BackButton />
+            <FollowButton target={{ kind: "profile", id: teacher.id }} path={`/teachers/${teacher.slug}`} />
+          </div>
           <ClaimCta teacher={teacher} />
         </div>
         <section className="overflow-hidden rounded-[2rem] border border-card-edge bg-card shadow-[0_25px_90px_rgba(105,73,22,0.12)]">

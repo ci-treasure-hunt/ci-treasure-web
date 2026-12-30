@@ -20,6 +20,7 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import BackButton from "@/components/back-button";
+import { FollowButton } from "@/components/save-button";
 import { EntityBreadcrumb } from "@/components/entity-breadcrumb";
 import VenueMap from "@/components/venue-map";
 import { ExpandableList } from "@/components/expandable-list";
@@ -226,6 +227,7 @@ export default async function CommunityPage({ params }: CommunityPageProps) {
         />
         <div className="flex flex-wrap items-center gap-3">
           <BackButton />
+          <FollowButton target={{ kind: "community", id: community.id }} path={`/communities/${community.slug}`} />
         </div>
 
         <section className="overflow-hidden rounded-[2rem] border border-card-edge bg-card shadow-[0_25px_90px_rgba(105,73,22,0.12)]">

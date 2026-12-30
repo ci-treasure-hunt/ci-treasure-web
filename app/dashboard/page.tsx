@@ -274,6 +274,21 @@ export default async function DashboardPage({
         {showNewsletterOffer ? <NewsletterOffer email={user.email!} /> : null}
         {showNewsletterReminder ? <NewsletterReminder email={user.email!} /> : null}
 
+        <section className="flex flex-col gap-3 rounded-[1.75rem] border border-card-edge bg-card/90 p-6 shadow-[0_18px_55px_rgba(106,75,25,0.08)] sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-serif text-2xl text-slate-950">My events</h2>
+            <p className="mt-1 text-sm leading-6 text-slate-600">
+              Events you saved, and what is coming up in your places and with the people you follow.
+            </p>
+          </div>
+          <Link
+            href="/dashboard/my-events"
+            className="shrink-0 self-start rounded-full border border-(--color-sand-strong) px-5 py-2.5 text-sm font-semibold text-slate-700 hover:border-(--color-pine) hover:text-(--color-pine) sm:self-center"
+          >
+            Open my events
+          </Link>
+        </section>
+
         {!profile && pendingClaim ? (
           <section className="rounded-[1.75rem] border border-card-edge bg-card/90 p-8 shadow-[0_18px_55px_rgba(106,75,25,0.08)]">
             <h2 className="font-serif text-2xl text-slate-950">Claim pending review</h2>
