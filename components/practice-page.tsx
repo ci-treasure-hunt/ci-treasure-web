@@ -8,6 +8,7 @@ import { PracticeCommunities } from "@/components/practice-communities";
 import { PracticeGuideLink } from "@/components/practice-guide-link";
 import { ExpandableGrid } from "@/components/expandable-grid";
 import { ExpandableList } from "@/components/expandable-list";
+import { SectionNav } from "@/components/section-nav";
 import { getPracticeCommunities } from "@/lib/communities";
 import { getPracticeEvents, getUpcomingEvents } from "@/lib/events";
 import type { PracticePageConfig } from "@/lib/practice-pages";
@@ -48,7 +49,7 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
   const today = getTodayDateKey();
   const [{ events, error }, teachers, communities, allUpcoming] = await Promise.all([
     getPracticeEvents(practice, today),
-    getPracticeTeachers(practice, today),
+    getPracticeTeachers([practice], today),
     getPracticeCommunities([practice]),
     // For the "See events" links below: the same list, over all practices, that the link opens.
     resources.some((r) => r.feature) ? getUpcomingEvents(today) : null,
@@ -62,7 +63,7 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
     { id: "communities", label: "Communities", show: communities.length > 0 },
     { id: "teachers", label: "Teachers", show: teachers.length > 0 },
     { id: "learn-more", label: resourcesTitle, show: resources.length > 0 },
-  ].filter((s) => s.show);
+  ];
 
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-10 sm:px-8 lg:px-10">
@@ -83,17 +84,7 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
               <span className="text-slate-500">
                 in {countryCount} {countryCount === 1 ? "country" : "countries"}
               </span>
-              <nav aria-label="On this page" className="flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto">
-                {sections.map((s) => (
-                  <a
-                    key={s.id}
-                    href={`#${s.id}`}
-                    className="rounded-full border border-(--color-sand-strong) px-3 py-1.5 text-(--color-pine) hover:bg-(--color-mist)"
-                  >
-                    {s.label}
-                  </a>
-                ))}
-              </nav>
+              <SectionNav sections={sections} />
             </div>
           )}
         </header>

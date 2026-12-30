@@ -310,7 +310,7 @@ const loadListedPeople = unstable_cache(
 // credits, because /teachers is CI-gated and leaves out people who teach only the other practice.
 // People teaching this practice's upcoming events come first (most events first), then by name:
 // claimed-first, as on /teachers, put people with a loose link to the practice above its main teachers.
-export async function getPracticeTeachers(practice: string, today: string) {
+export async function getPracticeTeachers(practices: readonly string[], today: string) {
   if (!hasSupabaseEnv()) return [];
   const supabase = createStaticClient();
   const [{ data, error }, credits] = await Promise.all([
@@ -319,7 +319,7 @@ export async function getPracticeTeachers(practice: string, today: string) {
       .select("id, slug, name, city, country, bio, is_nomadic, image_url, image_status, website, instagram, facebook, user_id")
       .eq("visibility", "public")
       .eq("is_teacher", true)
-      .contains("discipline", [practice])
+      .overlaps("discipline", [...practices])
       .order("name"),
     supabase
       .from("event_teachers")
@@ -327,14 +327,14 @@ export async function getPracticeTeachers(practice: string, today: string) {
       .eq("events.status", "published")
       .eq("events.hide", false)
       .gte("events.end_date", today)
-      .contains("events.discipline", [practice]),
+      .overlaps("events.discipline", [...practices]),
   ]);
   if (error) {
-    console.error(`[practice page] could not load ${practice} teachers: ${error.message}`);
+    console.error(`[practice page] could not load ${practices.join("/")} teachers: ${error.message}`);
     return [];
   }
   // Only the order depends on the credits, so a failed credit query still shows the list.
-  if (credits.error) console.error(`[practice page] could not load ${practice} credits: ${credits.error.message}`);
+  if (credits.error) console.error(`[practice page] could not load ${practices.join("/")} credits: ${credits.error.message}`);
   const upcoming = new Map<string, number>();
   for (const { teacher_id } of credits.data ?? []) upcoming.set(teacher_id, (upcoming.get(teacher_id) ?? 0) + 1);
   return data
