@@ -50,9 +50,12 @@ than you would think: see [what is Contact
 Improvisation](/guides/what-is-contact-improvisation) on why dance experience is not the thing that
 matters most.
 
-**Dance improvisation** is the wider field both sit inside: movement made up in the moment rather
-than set in advance, with no requirement of contact or a partner. CI is one lineage within it. [What Is
-Contact Improvisation?](/guides/what-is-contact-improvisation) covers that distinction.
+**[Dance improvisation](/dance-improvisation)** is a wider field that overlaps with both: movement
+made up in the moment, with no requirement of contact or a partner. CI is one lineage within it.
+Others have names and teachers of their own, among them Instant Composition, Lisa Nelson's Tuning
+Scores, João Fiadeiro's Real Time Composition, Ruth Zaporah's Action Theater and David Zambrano's
+Passing Through. [What Is Contact Improvisation?](/guides/what-is-contact-improvisation) explains
+how CI fits in.
 
 ## Contact Improvisation vs. 5Rhythms
 
@@ -129,14 +132,15 @@ large shared vocabulary of steps, within a fixed embrace and a fixed lead and fo
 has no vocabulary to select from, no fixed embrace, and no roles. A tango dancer improvises by
 choosing among things they know; a CI dancer improvises with weight and momentum as they arrive.
 
-There is a fusion practice worth knowing about, which goes by several names: **Contango**,
-**Contact Tango** and **Contactango** are all in use, along with spellings like ConTango and
-ContacTango. It explores what happens when tango's embrace meets CI's improvisational, rolling
+There is also a dance that brings the two together. It goes by several names: **[ContacTango](/contactango)**,
+**Contango** and **Contact Tango** are all in use, along with spellings like ConTango and
+Contactango. It explores what happens when tango's embrace meets CI's improvisational, rolling
 point of contact, and it typically drops tango's fixed lead and follow so that both dancers do
 both.
 
-Teachers have been developing it since the mid-2000s, with regular workshops, practicas and at
-least one dedicated multi-day festival. German-speaking Europe is where it's easiest to find, and
+Dancers have been exploring the mix since around the late 1990s, and there is more than one account
+of how it began. Today there are regular workshops, practicas and at least one dedicated multi-day
+festival. German-speaking Europe is where it's easiest to find, and
 there are teachers and researchers working on it elsewhere too, including in Argentina and Italy.
 It's a smaller scene than either of the practices it draws on, so it's worth looking for
 deliberately instead of expecting to come across it.
@@ -182,10 +186,11 @@ contact improviser from the 1980s New York scene, which goes a long way toward e
 overlap. It isn't a dance form and isn't a style of CI; it's a framework for understanding how
 bodies move, and it's commonly taught alongside CI, not as an alternative to it.
 
-**Authentic Movement** pairs a mover, who dances with the eyes closed and follows whatever impulse
+**[Authentic Movement](/authentic-movement)** pairs a mover, who dances with the eyes closed and follows whatever impulse
 arrives, with a witness, who watches without directing or judging and afterwards speaks about what
-they saw in themselves while watching. It grew out of Mary Starks Whitehouse's work in the 1950s
-and was developed further by Janet Adler. It isn't a partner practice and involves no contact, but
+they saw in themselves while watching. It grew out of Mary Starks Whitehouse's work in the 1950s.
+Her students took it in different directions: Joan Chodorow into dance therapy and Jungian
+analysis, Janet Adler into the Discipline of Authentic Movement. It isn't a partner practice and involves no contact, but
 both halves of it feed CI directly. The word *witnessing* means much the same thing at a jam, where
 sitting out and watching is understood as participation (see the
 [glossary](/guides/glossary)). And the mover's side, following inner impulse with the eyes closed,

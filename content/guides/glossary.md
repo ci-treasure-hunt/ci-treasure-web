@@ -6,7 +6,7 @@ keywords: ["contact improvisation glossary", "contact improvisation terminology"
 ogImage: default
 author: "Jan, who started CI Treasure Hunt"
 published: 2026-08-07
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Contact Improvisation Glossary
@@ -20,7 +20,7 @@ term by term, not read start to finish.
 
 **Formats and gatherings** [Contemplative Dance Practice (CDP)](#contemplative-dance-practice-cdp) · [Festival](#festival) · [Intensive](#intensive) · [Jam](#jam) · [Lab](#lab) · [Silent festival](#silent-festival) · [Silent jam](#silent-jam) · [Underscore](#underscore)
 
-**Terms from adjacent practices** [Authentic Movement](#authentic-movement) · [Axis Syllabus](#axis-syllabus) · [Body-Mind Centering (BMC)](#body-mind-centering-bmc) · [Conscious dance](#conscious-dance) · [Material for the Spine](#material-for-the-spine) · [Partnering](#partnering) · [Somatic movement](#somatic-movement)
+**Terms from adjacent practices** [Authentic Movement](#authentic-movement) · [Axis Syllabus](#axis-syllabus) · [Body-Mind Centering (BMC)](#body-mind-centering-bmc) · [Butoh](#butoh) · [Conscious dance](#conscious-dance) · [ContacTango](#contactango) · [Dance improvisation](#dance-improvisation) · [Material for the Spine](#material-for-the-spine) · [Partnering](#partnering) · [Somatic movement](#somatic-movement) · [Water dance and aquatic bodywork](#water-dance-and-aquatic-bodywork)
 
 ## Principles and movement concepts
 
@@ -231,11 +231,12 @@ the score's history and structure](https://nancystarksmith.com/underscore/).
 ### Authentic Movement
 
 A movement practice built on a pair of roles: a *mover*, who moves with eyes closed following inner
-impulse, and a *witness*, who watches without directing. It grew out of Mary Starks Whitehouse's
-work, which she called Movement-in-depth, and was developed into the mover/witness discipline
-largely by Janet Adler. Separate from CI in lineage and intent, though the two overlap in
+impulse, and a *witness*, who watches without directing or judging. It grew out of Mary Starks
+Whitehouse's work, which she called Movement-in-depth. Joan Chodorow carried it into dance therapy
+and Jungian analysis, and Janet Adler developed the Discipline of Authentic Movement. Separate from CI in lineage and intent, though the two overlap in
 practitioners and venues, and CI borrows the term *witnessing* from it (see
-[Witnessing](#witnessing)).
+[Witnessing](#witnessing)). See [upcoming Authentic Movement events and
+teachers](/authentic-movement).
 
 ### Axis Syllabus
 
@@ -254,6 +255,12 @@ vocabulary has fed into CI teaching, most visibly in the idea of *yielding* (see
 [Yielding](#yielding)). Like Authentic Movement, it's a distinct practice with its own training,
 not a branch of CI. See [upcoming BMC events and teachers](/bmc).
 
+### Butoh
+
+A dance form that emerged in Japan in the late 1950s with Tatsumi Hijikata and Kazuo Ohno. Dancers
+work from inner images and sensation, often very slowly. It developed separately from CI, but a
+number of CI teachers also work in butoh, and it appears on some CI festival programs.
+
 ### Conscious dance
 
 An umbrella term sometimes used for movement practices oriented around self-inquiry, embodiment, or
@@ -262,6 +269,22 @@ Dance, and Open Floor (see the [comparison
 guide](/guides/contact-improvisation-vs-other-practices)). Some festivals draw dancers from both
 conscious dance and CI communities. Whether CI itself counts as part of that category varies by
 community and isn't settled; this glossary doesn't take a position on it.
+
+### ContacTango
+
+A dance that brings Contact Improvisation and Argentine tango together, also called Contango or
+Contact Tango. It is improvised, usually to music, and has no fixed leader or follower. Its open
+dance evenings are often called *jamilongas*, from *jam* and *milonga*. See [upcoming ContacTango
+events and teachers](/contactango).
+
+### Dance improvisation
+
+Any dance made up in the moment, alone or with others, with or without touch. CI is one practice
+within this field. Other names you may meet on a program are Instant Composition, Tuning Scores
+(Lisa Nelson), Ensemble Thinking (Nina Martin and Lower Left), Real Time Composition (João
+Fiadeiro), Action Theater (Ruth Zaporah), Passing Through (David Zambrano), Logomotion (Simone
+Forti), Skinner Releasing Technique (Joan Skinner) and Body Weather (Min Tanaka). See [what each
+of them is, with upcoming events and teachers](/dance-improvisation).
 
 ### Material for the Spine
 
@@ -285,6 +308,13 @@ Continuum and others among them. It's the label that turns up most often alongsi
 listings, and many CI teachers hold a training in one somatic practice or another. CI itself is
 usually described as somatically informed, not as a somatic practice in its own right,
 though where the line falls depends who you ask.
+
+### Water dance and aquatic bodywork
+
+Two ways of moving in water. In water dance, dancing in or under water is the practice itself. In
+aquatic bodywork, such as Watsu, one person floats while another supports and moves them. Some CI
+teachers and festivals also take Contact Improvisation into the water. See [upcoming water dance
+and aquatic bodywork events](/water-dance).
 
 ---
 

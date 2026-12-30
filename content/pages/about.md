@@ -100,8 +100,8 @@ also lists the group itself: you can find your local jam by finding the people w
 what the [communities directory](/communities) is for.
 
 There is a second boundary. The site is built around contact improvisation, but CI
-does not happen in isolation: the same festivals often program dance improvisation, Body-Mind
-Centering and authentic movement, frequently with the same teachers. Where those appear alongside
+does not happen in isolation: the same festivals often program [dance improvisation](/dance-improvisation),
+[Body-Mind Centering](/bmc) and [Authentic Movement](/authentic-movement), frequently with the same teachers. Where those appear alongside
 CI, they are listed and tagged as what they are.
 
 ## Where the listings come from

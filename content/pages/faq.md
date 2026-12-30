@@ -169,9 +169,10 @@ completely fine. Over time, we would love more organizers to add their own event
 Events where people come together to dance contact improvisation: festivals, intensives, retreats,
 weekend workshops and one-day workshops, regular jams and classes, and class series.
 
-We also list events in related movement practices: dance improvisation, Body-Mind Centering,
-[Axis Syllabus](/axis-syllabus), Authentic Movement, butoh, somatic movement and conscious dance. The calendar shows
-contact improvisation by default, and the practice filter shows the others. Water dance, aquatic
+We also list events in related movement practices: [dance improvisation](/dance-improvisation),
+[Authentic Movement](/authentic-movement), [ContacTango](/contactango),
+[Body-Mind Centering](/bmc), [Axis Syllabus](/axis-syllabus), butoh, somatic movement and conscious
+dance. The calendar shows contact improvisation by default, and the practice filter shows the others. Water dance, aquatic
 bodywork and contact improvisation in water have [their own page](/water-dance).
 
 How a schedule is listed follows how people book it. A jam or class you can drop into on any

@@ -6,7 +6,7 @@ keywords: ["what is contact improvisation", "contact improvisation for beginners
 ogImage: default
 author: "Jan, who started CI Treasure Hunt"
 published: 2026-08-07
-updated: 2026-09-02
+updated: 2026-12-30
 ---
 
 # What Is Contact Improvisation?
@@ -80,14 +80,14 @@ Most people meet CI in one of three settings:
 
 No. Every CI dance is improvised, but not every improvised dance is CI.
 
-**Dance improvisation** is the broad term for any dance made up in the moment instead of
+**[Dance improvisation](/dance-improvisation)** is the broad term for any dance made up in the moment instead of
 choreographed in advance. It doesn't require touch, a partner, or weight-sharing. A solo dancer
 improvising to music is doing dance improvisation.
 
 **Contact Improvisation** is one practice inside that broader world, defined by its physical
 premise: shared weight through a point of contact with one or more partners.
 
-People also ask how CI relates to Contact Tango, AcroYoga, 5Rhythms, and Ecstatic Dance. Some
+People also ask how CI relates to [Contact Tango](/contactango), AcroYoga, 5Rhythms, and Ecstatic Dance. Some
 share surface similarities, either partner contact or free-form movement, but come from different
 lineages with different core principles. The [comparison
 guide](/guides/contact-improvisation-vs-other-practices) takes each one individually.
