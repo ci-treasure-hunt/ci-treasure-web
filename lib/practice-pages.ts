@@ -208,14 +208,14 @@ export const AUTHENTIC_MOVEMENT_PAGE: PracticePageConfig = {
   label: "Authentic Movement",
   title: "Authentic Movement Workshops, Retreats & Teachers",
   description:
-    "Upcoming Authentic Movement workshops and retreats worldwide, with dates, places and teachers, plus where to learn more about the practice.",
+    "Upcoming Authentic Movement workshops and retreats in many countries, with dates, places, teachers and groups, plus where to learn more about the practice.",
   intro:
-    "One person moves with eyes closed and follows whatever impulse comes. Another watches, as a witness, without judging or interpreting. Afterwards they share what they noticed, and often they switch roles. The dancer Mary Starks Whitehouse began this work in the 1950s, and her student Janet Adler shaped it into the Discipline of Authentic Movement. Here are upcoming workshops and retreats, and the people who teach them. Many of these teachers also teach Contact Improvisation.",
-  summary: "One person moves with eyes closed, another witnesses, and then they share what they noticed.",
+    "One person moves with eyes closed and follows impulses from within. Another is there as a witness, attentive to the mover and to their own experience. Afterwards there is time to put into words what happened. The practice goes back to the dancer Mary Starks Whitehouse, who brought together dance and Jungian psychology. Her students took it in different directions: Joan Chodorow into dance therapy and Jungian analysis, Janet Adler into the Discipline of Authentic Movement. Here are upcoming workshops and retreats, the people who offer them, and groups. Many of the teachers also teach Contact Improvisation. Some events are for people with experience, so please read the description first.",
+  summary: "One person moves with eyes closed, another is there as a witness, and afterwards they put the experience into words.",
   accent:
     "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.28),transparent_24%),linear-gradient(135deg,#1d2b22_0%,#5b7f63_52%,#e6e6cf_100%)]",
   teachersNote:
-    "Teachers in our directory whose work includes Authentic Movement. The Circles of Four program keeps its own list of teachers of the Discipline of Authentic Movement.",
+    "Some of them teach Authentic Movement as their main work, others bring it into Contact Improvisation or somatic work. Their training differs, so look at the profiles and feel free to ask them. For teachers of the Discipline of Authentic Movement, see the list kept by Circles of Four, linked below.",
   resources: [
     {
       href: "https://disciplineofauthenticmovement.com/circles-of-four/circles-of-four-faculty/",
@@ -228,9 +228,14 @@ export const AUTHENTIC_MOVEMENT_PAGE: PracticePageConfig = {
       description: "About the life, books and films of the teacher who developed the Discipline of Authentic Movement.",
     },
     {
+      href: "https://en.wikipedia.org/wiki/Joan_Chodorow",
+      name: "Joan Chodorow",
+      description: "About the dance therapist and Jungian analyst who works with movement as active imagination.",
+    },
+    {
       href: "https://authenticmovementinstitute.com/",
       name: "Authentic Movement Institute",
-      description: "Archive of the California school that trained many of today's teachers between 1993 and 2004.",
+      description: "Archive of a school in California that offered three-year trainings between 1993 and 2004.",
     },
     {
       href: "https://movimentoautentico.com/",
