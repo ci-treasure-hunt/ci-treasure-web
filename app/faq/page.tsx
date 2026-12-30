@@ -58,7 +58,7 @@ export default async function FaqPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
       />
       <article
-        className="prose prose-slate max-w-none prose-headings:font-serif prose-h1:text-4xl prose-a:text-(--color-pine) prose-a:no-underline hover:prose-a:underline"
+        className="prose prose-slate max-w-none prose-headings:font-serif prose-h1:text-4xl prose-a:text-(--color-pine) prose-a:no-underline prose-a:break-words hover:prose-a:underline"
         dangerouslySetInnerHTML={{ __html: page.html }}
       />
     </main>

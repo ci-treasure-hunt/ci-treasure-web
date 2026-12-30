@@ -40,7 +40,7 @@ export default async function AgentsPage() {
   return (
     <main className="mx-auto min-h-screen max-w-3xl px-5 py-14 sm:px-8">
       <article
-        className="prose prose-slate max-w-none prose-headings:font-serif prose-h1:text-4xl prose-a:text-(--color-pine) prose-a:no-underline hover:prose-a:underline"
+        className="prose prose-slate max-w-none prose-headings:font-serif prose-h1:text-4xl prose-a:text-(--color-pine) prose-a:no-underline prose-a:break-words hover:prose-a:underline"
         dangerouslySetInnerHTML={{ __html: page.html }}
       />
     </main>
