@@ -42,6 +42,27 @@ type EventsDashboardProps = {
 };
 
 
+// Feature chip options (I-184): only values on at least MIN_FEATURE_COUNT loaded events, in
+// vocabulary order. A chip with one or two results hides more than it finds while tagging is
+// still filling in (decided 2026-10-23). A selected value always stays visible so it can be
+// unticked, even if it came in through a shared link and is below the threshold.
+// Counted within the chosen practices (null = all): most methods are taught outside CI, and a chip
+// that finds nothing in the default CI view would be a dead end (I-197).
+const MIN_FEATURE_COUNT = 3;
+
+function getFeatureRows(events: EventListItem[], disciplines: string[] | null, selected: string[]) {
+  const counts: Record<string, number> = {};
+  for (const event of events) {
+    if (disciplines && !event.discipline.some((d) => disciplines.includes(d))) continue;
+    for (const f of event.features) counts[f] = (counts[f] ?? 0) + 1;
+  }
+  const options = EVENT_FEATURES.filter((f) => (counts[f.slug] ?? 0) >= MIN_FEATURE_COUNT || selected.includes(f.slug));
+  return [
+    { label: "Features", options: options.filter((f) => f.group !== "method") },
+    { label: "Methods", options: options.filter((f) => f.group === "method") },
+  ].filter((row) => row.options.length > 0);
+}
+
 export function EventsDashboard({ events, today }: EventsDashboardProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -280,18 +301,10 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
     return "contact_improvisation" in counts ? ["contact_improvisation", ...rest] : rest;
   }, [events]);
 
-  // Feature chip options (I-184): only values on at least MIN_FEATURE_COUNT loaded events, in
-  // vocabulary order. A chip with one or two results hides more than it finds while tagging is
-  // still filling in (decided 2026-10-23). A selected value always stays visible so it can be
-  // unticked, even if it came in through a shared link and is below the threshold.
-  const MIN_FEATURE_COUNT = 3;
-  const featureOptions = useMemo(() => {
-    const counts: Record<string, number> = {};
-    events.forEach((e) => e.features.forEach((f) => { counts[f] = (counts[f] ?? 0) + 1; }));
-    return EVENT_FEATURES.filter(
-      (f) => (counts[f.slug] ?? 0) >= MIN_FEATURE_COUNT || selectedFeatures.includes(f.slug),
-    );
-  }, [events, selectedFeatures]);
+  const featureRows = useMemo(
+    () => getFeatureRows(events, showAllDisciplines ? null : selectedDisciplines, selectedFeatures),
+    [events, selectedFeatures, selectedDisciplines, showAllDisciplines],
+  );
 
   // Language options (I-073, built 2026-10-23): the teaching languages present in the loaded
   // events, most frequent first, so English and the big local languages lead.
@@ -730,10 +743,10 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
 
           {/* Features (I-184): own full-width row under the dropdowns, so the count and
               "Clear all filters" stay on the dropdowns' line on desktop. */}
-          {featureOptions.length > 0 && (
-            <div className="flex w-full flex-wrap items-center gap-1.5 border-t border-slate-50 pt-3">
-              <span className="mr-1 text-xs font-semibold text-slate-500">Features</span>
-              {featureOptions.map((f) => {
+          {featureRows.map((row) => (
+            <div key={row.label} className="flex w-full flex-wrap items-center gap-1.5 border-t border-slate-50 pt-3">
+              <span className="mr-1 text-xs font-semibold text-slate-500">{row.label}</span>
+              {row.options.map((f) => {
                 const active = selectedFeatures.includes(f.slug);
                 return (
                   <button
@@ -753,7 +766,7 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
                 );
               })}
             </div>
-          )}
+          ))}
         </div>
       </div>
 

@@ -6,7 +6,7 @@
 // Change the version whenever a rule changes, so assistants holding an older copy fetch it again.
 // Rules the server can check are also enforced in lib/mcp/submit.ts; this text explains them.
 
-export const GUIDE_VERSION = "2026-12-10";
+export const GUIDE_VERSION = "2026-12-30";
 
 export const SUBMISSION_GUIDE = `CI Treasure Hunt: how to submit an event (guide version ${GUIDE_VERSION})
 
@@ -45,7 +45,7 @@ PRACTICES
 contact_improvisation unless the program is clearly something else. Add another practice only when it is a named, substantial part of the program, not an influence. Up to 3. dance_improvisation is redundant next to contact_improvisation.
 
 FEATURES
-Only what the source clearly states, from the fixed list. Never "jams" on a jam or long_jam. "residential" only if participants sleep on site.
+Only what the source clearly states, from the fixed list. Never "jams" on a jam or long_jam. "residential" only if participants sleep on site. A method (underscore, instant_composition, tuning_scores, body_weather and so on) only if it is taught or danced in the program, not if it is named as an influence.
 
 PRICES
 - Only published prices. None published: send none and say so in notes. Never ask the user for a price.

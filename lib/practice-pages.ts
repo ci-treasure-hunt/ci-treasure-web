@@ -20,7 +20,13 @@ export type PracticePageConfig = {
   teachersNote: string;
   /** External places to learn more. Check every URL by hand: the old axissyllabus.org domain now
    * serves casino spam, the network's real site is axissyllabus.net (checked 2026-12-28). */
-  resources: { href: string; name: string; description: string }[];
+  resources: {
+    href: string;
+    name: string;
+    description: string;
+    /** Slug in lib/event-features.ts: the card then links to our own events with it, once there are any */
+    feature?: string;
+  }[];
 };
 
 export const AXIS_SYLLABUS_PAGE: PracticePageConfig = {
@@ -120,8 +126,9 @@ export const CONTACTANGO_PAGE: PracticePageConfig = {
   ],
 };
 
-// One practice under many names, so the cards are the methods themselves (Jan, 2026-12-30). Deliberately
-// no tag or filter per method: the names live only in this text. Links read on 2026-12-30.
+// One practice under many names, so the cards are the methods themselves (Jan, 2026-12-30). The
+// methods are event features (group "method" in lib/event-features.ts), not practices of their own;
+// Passing Through has too few events for one. Links read on 2026-12-30.
 export const DANCE_IMPROVISATION_PAGE: PracticePageConfig = {
   practice: "dance_improvisation",
   path: "/dance-improvisation",
@@ -140,26 +147,31 @@ export const DANCE_IMPROVISATION_PAGE: PracticePageConfig = {
     {
       href: "https://instantcomposition.com/",
       name: "Instant composition",
+      feature: "instant_composition",
       description: "Composing the piece while performing it. Many teachers use the name, each in their own way. This site collects notes and exercises.",
     },
     {
       href: "https://en.wikipedia.org/wiki/Lisa_Nelson",
       name: "Tuning Scores",
+      feature: "tuning_scores",
       description: "Lisa Nelson's practice for groups: dancers and watchers shape the dance together, with calls such as “pause” and “replace.”",
     },
     {
       href: "https://ensemblethinking.org/",
       name: "Ensemble Thinking",
+      feature: "ensemble_thinking",
       description: "Scores for composing as a group, begun by Nina Martin and developed with the collective Lower Left.",
     },
     {
       href: "https://joaofiadeiro.pt/real-time-composition/",
       name: "Real Time Composition",
+      feature: "real_time_composition",
       description: "João Fiadeiro's method for making decisions together in the moment, developed in Lisbon.",
     },
     {
       href: "https://www.actiontheater.com/",
       name: "Action Theater",
+      feature: "action_theater",
       description: "Ruth Zaporah's improvisation training, which joins movement, voice and speech.",
     },
     {
@@ -170,16 +182,19 @@ export const DANCE_IMPROVISATION_PAGE: PracticePageConfig = {
     {
       href: "https://en.wikipedia.org/wiki/Simone_Forti",
       name: "Logomotion",
+      feature: "logomotion",
       description: "Simone Forti's practice of moving and speaking at the same time, so that words and dance lead each other.",
     },
     {
       href: "https://skinnerreleasingnetwork.org/",
       name: "Skinner Releasing Technique",
+      feature: "skinner_releasing",
       description: "Joan Skinner's approach to dancing with ease, through guided imagery, touch and improvisation.",
     },
     {
       href: "https://bodyweatheramsterdam.nl/",
       name: "Body Weather",
+      feature: "body_weather",
       description: "Movement training and research that began around Min Tanaka in Japan, often outdoors, with close ties to butoh.",
     },
   ],

@@ -7,11 +7,12 @@
 //
 // Labels are American English, like all site text.
 
-export type FeatureGroup = "stay" | "program" | "access" | "audience";
+export type FeatureGroup = "stay" | "program" | "method" | "access" | "audience";
 
 export const FEATURE_GROUPS: ReadonlyArray<{ id: FeatureGroup; label: string }> = [
   { id: "stay", label: "Stay & setting" },
   { id: "program", label: "Program" },
+  { id: "method", label: "Methods" },
   { id: "access", label: "Access" },
   { id: "audience", label: "Who it's for" },
 ];
@@ -45,10 +46,6 @@ export const EVENT_FEATURES: ReadonlyArray<EventFeature> = [
   { slug: "hiking", label: "Hiking", group: "program" },
   { slug: "site_specific", label: "Site-specific dance", group: "program" },
   { slug: "labs", label: "Research labs", group: "program" },
-  // Named scores and methods: features, not practices (too small for the practice filter).
-  { slug: "underscore", label: "Underscore", group: "program", hint: "Nancy Stark Smith's score" },
-  { slug: "contemplative_dance", label: "Contemplative Dance Practice", group: "program", hint: "Barbara Dilley's form (CDP)" },
-  { slug: "ensemble_thinking", label: "Ensemble Thinking", group: "program", hint: "Nina Martin's method" },
   { slug: "performance", label: "Performance", group: "program" },
   { slug: "talks", label: "Talks & discussions", group: "program" },
   { slug: "film_screenings", label: "Film screenings", group: "program" },
@@ -58,6 +55,19 @@ export const EVENT_FEATURES: ReadonlyArray<EventFeature> = [
   { slug: "silence", label: "Times of silence", group: "program", hint: "No talking, from silent mornings to a silent retreat" },
   // Most "training" events are programs for dancers; this marks the ones that qualify you to teach.
   { slug: "teacher_training", label: "Teacher training", group: "program", hint: "Qualifies you to teach" },
+
+  // Named scores and methods: features, not practices (too small for the practice filter). Only when
+  // the method is taught or danced in the program, not when it is named as an influence (I-197).
+  { slug: "underscore", label: "Underscore", group: "method", hint: "Nancy Stark Smith's score" },
+  { slug: "contemplative_dance", label: "Contemplative Dance Practice", group: "method", hint: "Barbara Dilley's form (CDP)" },
+  { slug: "instant_composition", label: "Instant Composition", group: "method", hint: "Composing the piece while performing it" },
+  { slug: "real_time_composition", label: "Real Time Composition", group: "method", hint: "Composing together in the moment" },
+  { slug: "ensemble_thinking", label: "Ensemble Thinking", group: "method", hint: "Nina Martin's method" },
+  { slug: "tuning_scores", label: "Tuning Scores", group: "method", hint: "Lisa Nelson's practice" },
+  { slug: "action_theater", label: "Action Theater", group: "method", hint: "Ruth Zaporah's improvisation training" },
+  { slug: "logomotion", label: "Logomotion", group: "method", hint: "Simone Forti's practice of moving and speaking" },
+  { slug: "skinner_releasing", label: "Skinner Releasing", group: "method", hint: "Joan Skinner's technique" },
+  { slug: "body_weather", label: "Body Weather", group: "method", hint: "Training that began around Min Tanaka" },
 
   { slug: "sliding_scale", label: "Sliding scale", group: "access" },
   { slug: "work_exchange", label: "Work exchange", group: "access" },

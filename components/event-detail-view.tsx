@@ -399,7 +399,9 @@ export function EventDetailView({
                       if (!feature) return null;
                       const chipClass =
                         "inline-flex items-center rounded-full border border-(--color-sand-strong) bg-(--color-mist) px-3 py-1 text-sm font-medium text-slate-700";
-                      // Links to the homepage filtered by this feature, like the practice badges.
+                      // Links to the homepage filtered by this feature, like the practice badges. The
+                      // homepage starts with CI only, so anything found outside CI opens all practices.
+                      const allPractices = feature.group === "method" || !event.discipline.includes("contact_improvisation");
                       return preview ? (
                         <span key={slug} title={feature.hint} className={chipClass}>
                           {feature.label}
@@ -407,7 +409,7 @@ export function EventDetailView({
                       ) : (
                         <Link
                           key={slug}
-                          href={`/?features=${slug}`}
+                          href={allPractices ? `/?discipline=all&features=${slug}` : `/?features=${slug}`}
                           title={feature.hint}
                           className={`${chipClass} transition hover:border-(--color-pine) hover:text-(--color-pine)`}
                         >

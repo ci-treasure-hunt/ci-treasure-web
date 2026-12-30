@@ -7,7 +7,7 @@ import { EventCard } from "@/components/event-card";
 import { PracticeCommunities } from "@/components/practice-communities";
 import { PracticeGuideLink } from "@/components/practice-guide-link";
 import { ExpandableList } from "@/components/expandable-list";
-import { getPracticeEvents } from "@/lib/events";
+import { getPracticeEvents, getUpcomingEvents } from "@/lib/events";
 import type { PracticePageConfig } from "@/lib/practice-pages";
 import { SITE_URL, SITE_OG_IMAGE } from "@/lib/site";
 import { getPracticeTeachers } from "@/lib/teachers";
@@ -44,10 +44,13 @@ function getTodayDateKey() {
 export async function PracticePage({ config }: { config: PracticePageConfig }) {
   const { practice, label, title, intro, accent, teachersNote, resources } = config;
   const today = getTodayDateKey();
-  const [{ events, error }, teachers] = await Promise.all([
+  const [{ events, error }, teachers, allUpcoming] = await Promise.all([
     getPracticeEvents(practice, today),
     getPracticeTeachers(practice, today),
+    // For the "See events" links below: the same list, over all practices, that the link opens.
+    resources.some((r) => r.feature) ? getUpcomingEvents(today) : null,
   ]);
+  const listedFeatures = new Set(allUpcoming?.events.flatMap((e) => e.features) ?? []);
   const countryCount = new Set(events.map((e) => e.country)).size;
 
   return (
@@ -121,17 +124,26 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
             <h2 className="mb-4 font-serif text-2xl text-slate-950">Learn more</h2>
             <ul className="grid gap-4 md:grid-cols-3">
               {resources.map((r) => (
-                <li key={r.href} className="rounded-xl border border-(--color-sand-strong) bg-card p-5">
+                <li key={r.href} className="flex flex-col rounded-xl border border-(--color-sand-strong) bg-card p-5">
                   <a
                     href={r.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-serif text-lg text-slate-900 hover:underline"
+                    className="inline-flex items-center gap-1.5 self-start font-serif text-lg text-slate-900 hover:underline"
                   >
                     {r.name}
                     <ExternalLink className="size-4 text-slate-400" aria-hidden="true" />
                   </a>
                   <p className="mt-1 text-sm leading-6 text-slate-600">{r.description}</p>
+                  {r.feature && listedFeatures.has(r.feature) && (
+                    <Link
+                      href={`/?discipline=all&features=${r.feature}`}
+                      aria-label={`See ${r.name} events`}
+                      className="mt-auto self-start pt-3 text-sm font-medium text-(--color-pine) hover:underline"
+                    >
+                      See events →
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
