@@ -200,8 +200,48 @@ export const DANCE_IMPROVISATION_PAGE: PracticePageConfig = {
   ],
 };
 
+// Roots in dance therapy, so the page keeps to workshops and retreats for movers and makes no health
+// claims (I-197). Do not link authenticmovementcommunity.org: it now carries unrelated ads (2026-12-30).
+export const AUTHENTIC_MOVEMENT_PAGE: PracticePageConfig = {
+  practice: "authentic_movement",
+  path: "/authentic-movement",
+  label: "Authentic Movement",
+  title: "Authentic Movement Workshops, Retreats & Teachers",
+  description:
+    "Upcoming Authentic Movement workshops and retreats worldwide, with dates, places and teachers, plus where to learn more about the practice.",
+  intro:
+    "One person moves with eyes closed and follows whatever impulse comes. Another watches, as a witness, without judging or interpreting. Afterwards they share what they noticed, and often they switch roles. The dancer Mary Starks Whitehouse began this work in the 1950s, and her student Janet Adler shaped it into the Discipline of Authentic Movement. Here are upcoming workshops and retreats, and the people who teach them. Many of these teachers also teach Contact Improvisation.",
+  summary: "One person moves with eyes closed, another witnesses, and then they share what they noticed.",
+  accent:
+    "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.28),transparent_24%),linear-gradient(135deg,#1d2b22_0%,#5b7f63_52%,#e6e6cf_100%)]",
+  teachersNote:
+    "Teachers in our directory whose work includes Authentic Movement. The Circles of Four program keeps its own list of teachers of the Discipline of Authentic Movement.",
+  resources: [
+    {
+      href: "https://disciplineofauthenticmovement.com/circles-of-four/circles-of-four-faculty/",
+      name: "Circles of Four",
+      description: "The international program that prepares teachers of the Discipline of Authentic Movement, with a list of its teachers by country.",
+    },
+    {
+      href: "https://en.wikipedia.org/wiki/Janet_Adler",
+      name: "Janet Adler",
+      description: "About the life, books and films of the teacher who developed the Discipline of Authentic Movement.",
+    },
+    {
+      href: "https://authenticmovementinstitute.com/",
+      name: "Authentic Movement Institute",
+      description: "Archive of the California school that trained many of today's teachers between 1993 and 2004.",
+    },
+    {
+      href: "https://movimentoautentico.com/",
+      name: "CIMA",
+      description: "Center in Rio de Janeiro with groups, immersions and a library of articles (in Portuguese).",
+    },
+  ],
+};
+
 // /water-dance has no entry here (see above), but /formats shows a card for it in its color.
 export const WATER_DANCE_ACCENT =
   "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.35),transparent_24%),linear-gradient(135deg,#0b2a3c_0%,#1f6f8b_50%,#9fd8e0_100%)]";
 
-export const PRACTICE_PAGES: PracticePageConfig[] = [DANCE_IMPROVISATION_PAGE, AXIS_SYLLABUS_PAGE, BMC_PAGE, CONTACTANGO_PAGE];
+export const PRACTICE_PAGES: PracticePageConfig[] = [DANCE_IMPROVISATION_PAGE, AUTHENTIC_MOVEMENT_PAGE, AXIS_SYLLABUS_PAGE, BMC_PAGE, CONTACTANGO_PAGE];
