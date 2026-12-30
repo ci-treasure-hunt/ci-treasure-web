@@ -51,8 +51,8 @@ const MAX_CHARS = 3900
 // ---------------------------------------------------------------------------------------------
 // Lists. `countries` fixes the order of country sections; countries of a list's `regions` that
 // aren't named are appended alphabetically, so a community from a new country still lands
-// somewhere sensible. `areas` are city values of multi-country groups shown at the top
-// ("CI Latinoamérica", city "Latin America"). Decided with Jan 2026-10-15.
+// somewhere sensible. Decided with Jan 2026-10-15. Groups without a country (worldwide or
+// continent-wide) are in no list: the overview shows them under INTERNATIONAL (2026-12-30).
 type ListDef = {
   key: string
   title: string
@@ -60,7 +60,6 @@ type ListDef = {
   group: 'AMERICAS' | 'EUROPE, MIDDLE EAST & AFRICA' | 'ASIA-PACIFIC'
   countries: string[]
   regions?: string[]
-  areas?: string[]
   alphabetical?: boolean
 }
 
@@ -68,7 +67,7 @@ const LISTS: ListDef[] = [
   // Canada and the US were one list "US & CANADA" until it outgrew one message (2026-12-21).
   { key: 'canada', title: 'CANADA', globe: '🌎', group: 'AMERICAS', countries: ['CA'] },
   { key: 'us', title: 'UNITED STATES', globe: '🌎', group: 'AMERICAS', countries: ['US'], regions: ['North America'] },
-  { key: 'latin-america', title: 'LATIN AMERICA & CARIBBEAN', globe: '🌎', group: 'AMERICAS', countries: [], regions: ['Central America & Caribbean', 'South America'], areas: ['Latin America'], alphabetical: true },
+  { key: 'latin-america', title: 'LATIN AMERICA & CARIBBEAN', globe: '🌎', group: 'AMERICAS', countries: [], regions: ['Central America & Caribbean', 'South America'], alphabetical: true },
   { key: 'nordics-baltics', title: 'NORDICS & BALTICS', globe: '🌍', group: 'EUROPE, MIDDLE EAST & AFRICA', countries: ['IS', 'NO', 'SE', 'DK', 'FI', 'EE', 'LV', 'LT'], regions: ['Nordics & Baltics'] },
   { key: 'uk-ireland', title: 'UK & IRELAND', globe: '🌍', group: 'EUROPE, MIDDLE EAST & AFRICA', countries: ['GB', 'IE'] },
   { key: 'france-benelux', title: 'FRANCE & BENELUX', globe: '🌍', group: 'EUROPE, MIDDLE EAST & AFRICA', countries: ['FR', 'BE', 'NL', 'LU'], regions: ['Western Europe'] },
@@ -78,7 +77,7 @@ const LISTS: ListDef[] = [
   { key: 'spain-portugal', title: 'SPAIN & PORTUGAL', globe: '🌍', group: 'EUROPE, MIDDLE EAST & AFRICA', countries: ['ES', 'PT', 'AD'] },
   { key: 'italy-greece-malta', title: 'ITALY, GREECE & MALTA', globe: '🌍', group: 'EUROPE, MIDDLE EAST & AFRICA', countries: ['IT', 'GR', 'MT', 'SM', 'CY'], regions: ['Southern Europe'] },
   { key: 'russia-caucasus-mideast-africa', title: 'RUSSIA, CAUCASUS, MIDDLE EAST & AFRICA', globe: '🌍', group: 'EUROPE, MIDDLE EAST & AFRICA', countries: ['RU', 'BY', 'GE', 'AM', 'AZ', 'TR', 'IL', 'AE'], regions: ['Russia & Belarus', 'West Asia & Caucasus', 'Africa'] },
-  // Asia was one list until it outgrew one message (2026-12-30). Asia-wide groups sit in the overview.
+  // Asia was one list until it outgrew one message (2026-12-30).
   { key: 'east-central-asia', title: 'EAST & CENTRAL ASIA', globe: '🌏', group: 'ASIA-PACIFIC', countries: [], regions: ['East Asia', 'Central Asia'], alphabetical: true },
   { key: 'south-southeast-asia', title: 'SOUTH & SOUTHEAST ASIA', globe: '🌏', group: 'ASIA-PACIFIC', countries: [], regions: ['South Asia', 'Southeast Asia'], alphabetical: true },
   { key: 'australia-nz', title: 'AUSTRALIA & NEW ZEALAND', globe: '🌏', group: 'ASIA-PACIFIC', countries: ['AU', 'NZ'], regions: ['Oceania'] },
@@ -216,10 +215,7 @@ function countryOrder(def: ListDef, present: Set<string>): string[] {
 }
 
 function listFor(c: Community): ListDef | null {
-  if (!c.country) {
-    const city = norm(c.city ?? '')
-    return LISTS.find(l => (l.areas ?? []).some(ar => norm(ar) === city)) ?? null
-  }
+  if (!c.country) return null
   return LISTS.find(l => l.countries.includes(c.country!)) ??
     LISTS.find(l => (l.regions ?? []).includes(c.region ?? '')) ?? null
 }
@@ -258,8 +254,7 @@ function renderCommunityLists(all: Community[], overviewUrl: string): Rendered[]
   const byList = new Map<string, Community[]>()
   const unplaced: Community[] = []
   for (const c of all) {
-    // Worldwide and Asia-wide groups belong to no list: they're listed in the overview.
-    if (!c.country && !listFor(c) && area(c) !== 'Americas') continue
+    if (!c.country) continue // listed in the overview under INTERNATIONAL
     const l = listFor(c)
     if (!l) { unplaced.push(c); continue }
     byList.set(l.key, [...(byList.get(l.key) ?? []), c])
@@ -269,9 +264,7 @@ function renderCommunityLists(all: Community[], overviewUrl: string): Rendered[]
   return LISTS.map(def => {
     const members = byList.get(def.key) ?? []
     const sections: Section[] = []
-    const multi = members.filter(c => !c.country)
-    if (multi.length) sections.push({ heading: null, lines: multi.map(communityLine), label: 'Region-wide' })
-    const present = new Set(members.filter(c => c.country).map(c => c.country!))
+    const present = new Set(members.map(c => c.country!))
     for (const iso of countryOrder(def, present)) {
       const inCountry = sortWithinCountry(members.filter(c => c.country === iso), iso)
       sections.push({ heading: `${toFlag(iso)} ${countryName(iso)}`, lines: inCountry.map(communityLine), label: countryName(iso) })
@@ -370,15 +363,23 @@ function renderChatLists(all: Community[]): Rendered[] {
   return [telegram, whatsappAmApac, whatsappEmea, other]
 }
 
-// Steve's overview of the community topic: legend, then every list linked, grouped by region. A
+// Our Facebook event groups, under their real titles. Same as ci-treasure-web/lib/fb-groups.ts.
+type FbGroup = { name: string; url: string }
+const FB_EVENT_GROUPS: Record<ListDef['group'], FbGroup> = {
+  'AMERICAS': { name: 'Contact Improvisation Events in the Americas (2+ days)', url: 'https://www.facebook.com/groups/citreasurehuntamericas' },
+  'EUROPE, MIDDLE EAST & AFRICA': { name: 'Contact Improvisation Events in Europe, Middle East & Africa (2+ days)', url: 'https://www.facebook.com/groups/citreasurehuntemea' },
+  'ASIA-PACIFIC': { name: 'Contact Improvisation Events in Asia, Australia & New Zealand (2+ days)', url: 'https://www.facebook.com/groups/citreasurehuntapac' },
+}
+const FB_INTERNATIONAL_GROUP: FbGroup = { name: 'CI Treasure Hunt — Contact Improvisation Communities & Events Worldwide', url: 'https://www.facebook.com/groups/citreasurehunt' }
+const fbLine = (g: FbGroup) => `📣 Facebook: ${a(g.name, g.url)}`
+
+// Steve's overview of the community topic: legend, then every list linked, grouped by region, with
+// our Facebook group for that region; groups without a country come last. A
 // list in several parts links each part. `link(key, part)` gives the message link or null.
 function renderOverview(lists: Rendered[], all: Community[], link: (key: string, part: number) => string | null, eventList: string | null): string {
   const types = new Set(all.map(c => c.type ?? ''))
-  // Worldwide groups (Family CI, CI & Acrobatics) and Asia-wide ones belong to no list: they're
-  // listed here in full.
-  const unlisted = (ar: ReturnType<typeof area>) =>
-    all.filter(c => !c.country && !listFor(c) && area(c) === ar).sort((x, y) => x.name.localeCompare(y.name)).map(communityLine)
-  const worldwide = unlisted('Worldwide')
+  // Groups without a country belong to no list: they're listed here in full.
+  const international = all.filter(c => !c.country).sort((x, y) => x.name.localeCompare(y.name)).map(communityLine)
   // Only types that published communities still have (Studio or Space moved to venues).
   const legend = Object.entries(TYPE_EMOJI).filter(([t]) => types.has(t)).map(([t, e]) => `${e} ${escapeHtml(t)}`).join(' · ')
   const groups: string[] = []
@@ -397,13 +398,13 @@ function renderOverview(lists: Rendered[], all: Community[], link: (key: string,
       })
       return `→ ${escapeHtml(name)}: ${named.join(' · ')}`
     })
-    const regionWide = g === 'ASIA-PACIFIC' ? unlisted('Asia-Pacific') : []
-    groups.push(`${globe} ${escapeHtml(g)}\n${[...regionWide, ...lines].join('\n')}`)
+    groups.push(`${globe} ${escapeHtml(g)}\n${[...lines, fbLine(FB_EVENT_GROUPS[g])].join('\n')}`)
   }
   return [
     OVERVIEW_TITLE, '', 'Find your CI community!', 'Last updated: {DATE}', RULE, legend, RULE, '',
-    ...(worldwide.length ? ['🌐 WORLDWIDE', ...worldwide, ''] : []),
-    groups.join('\n\n'), '', RULE, a('Chat groups (Telegram, WhatsApp, Signal …)', CHAT_OVERVIEW),
+    groups.join('\n\n'), '',
+    '🌐 INTERNATIONAL', fbLine(FB_INTERNATIONAL_GROUP), ...international, '',
+    RULE, a('Chat groups (Telegram, WhatsApp, Signal …)', CHAT_OVERVIEW),
     ...(eventList ? [a('Upcoming CI festivals & intensives (4+ days)', eventList)] : []),
     a('All communities on the map', 'https://citreasurehunt.com/communities'),
   ].join('\n')
