@@ -120,8 +120,58 @@ export const CONTACTANGO_PAGE: PracticePageConfig = {
   ],
 };
 
+// One practice under many names, so the cards are the methods themselves (Jan, 2026-12-30). Deliberately
+// no tag or filter per method: the names live only in this text. Links read on 2026-12-30.
+export const DANCE_IMPROVISATION_PAGE: PracticePageConfig = {
+  practice: "dance_improvisation",
+  path: "/dance-improvisation",
+  label: "Dance Improvisation",
+  title: "Dance Improvisation Workshops, Festivals & Teachers",
+  description:
+    "Upcoming dance improvisation and instant composition workshops, intensives and festivals worldwide, with dates, places and teachers.",
+  intro:
+    "You may know it as instant composition, Real Time Composition, Ensemble Thinking, Action Theater or Tuning Scores, or simply as dancing without a set choreography. Here are upcoming workshops, intensives and festivals, and the people who teach them. The list is still growing. If something is missing, please add it.",
+  summary: "Instant composition, Ensemble Thinking, Action Theater and other ways of dancing without a set choreography.",
+  accent:
+    "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.28),transparent_24%),linear-gradient(135deg,#1b2433_0%,#4a5f8f_52%,#d9dcec_100%)]",
+  teachersNote:
+    "Teachers in our directory whose work includes dance improvisation. Many of them also teach Contact Improvisation.",
+  resources: [
+    {
+      href: "https://instantcomposition.com/",
+      name: "Instant composition",
+      description: "Composing the piece while performing it. Many teachers use the name, each in their own way. This site collects notes and exercises.",
+    },
+    {
+      href: "https://en.wikipedia.org/wiki/Lisa_Nelson",
+      name: "Tuning Scores",
+      description: "Lisa Nelson's practice for groups: dancers and watchers shape the dance together, with calls such as “pause” and “replace.”",
+    },
+    {
+      href: "https://ensemblethinking.org/",
+      name: "Ensemble Thinking",
+      description: "Scores for composing as a group, begun by Nina Martin and developed with the collective Lower Left.",
+    },
+    {
+      href: "https://joaofiadeiro.pt/real-time-composition/",
+      name: "Real Time Composition",
+      description: "João Fiadeiro's method for making decisions together in the moment, developed in Lisbon.",
+    },
+    {
+      href: "https://www.actiontheater.com/",
+      name: "Action Theater",
+      description: "Ruth Zaporah's improvisation training, which joins movement, voice and speech.",
+    },
+    {
+      href: "https://www.davidzambrano.org/",
+      name: "Passing Through",
+      description: "David Zambrano's group improvisation, in which everyone leads and follows while moving through the space.",
+    },
+  ],
+};
+
 // /water-dance has no entry here (see above), but /formats shows a card for it in its color.
 export const WATER_DANCE_ACCENT =
   "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.35),transparent_24%),linear-gradient(135deg,#0b2a3c_0%,#1f6f8b_50%,#9fd8e0_100%)]";
 
-export const PRACTICE_PAGES: PracticePageConfig[] = [AXIS_SYLLABUS_PAGE, BMC_PAGE, CONTACTANGO_PAGE];
+export const PRACTICE_PAGES: PracticePageConfig[] = [DANCE_IMPROVISATION_PAGE, AXIS_SYLLABUS_PAGE, BMC_PAGE, CONTACTANGO_PAGE];
