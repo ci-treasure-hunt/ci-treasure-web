@@ -165,9 +165,10 @@ export async function assertPublicUrl(rawUrl: string): Promise<{ error: string }
 // Returns a result object rather than throwing, so the specific reason ("URL not allowed") still
 // reaches the caller. Throwing would land in the caller's catch and be flattened into the generic
 // "Could not fetch image URL", losing the diagnostic that actually tells an admin what happened.
-async function fetchFollowingSafeRedirects(
+export async function fetchFollowingSafeRedirects(
   startUrl: string,
   accept = "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+  userAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
 ): Promise<{ response: Response } | { error: string }> {
   // ONE deadline for the whole chain, created outside the loop. Creating the signal per hop would
   // give a malicious chain MAX_REDIRECTS + 1 full timeouts (60s) and hold a serverless function
@@ -194,8 +195,7 @@ async function fetchFollowingSafeRedirects(
         redirect: "manual",
         signal: deadline,
         headers: {
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+          "User-Agent": userAgent,
           Accept: accept,
         },
       });

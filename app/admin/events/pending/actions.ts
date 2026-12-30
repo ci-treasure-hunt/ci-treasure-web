@@ -119,6 +119,8 @@ export type PendingSubmission = {
   // I-141 B0: sent through the MCP connector (events.source = 'agent'); pastedText is then the
   // assistant's notes for the reviewer.
   viaAssistant: boolean;
+  // I-209: read from a post by the intake machine (events.source = 'intake').
+  viaIntake: boolean;
   // I-141 B0: what the assistant could not link itself (event_submissions.agent_details).
   agentDetails: AgentDetails | null;
 };
@@ -165,6 +167,7 @@ export async function getPendingEvents(): Promise<{ events: PendingEvent[]; inPu
         sourceUrl: (r.source_url as string) ?? null,
         pastedText: (r.pasted_text as string) ?? null,
         viaAssistant: false,
+        viaIntake: false,
         agentDetails: (r.agent_details as AgentDetails | null) ?? null,
       } satisfies PendingSubmission,
     ]),
@@ -197,7 +200,7 @@ export async function getPendingEvents(): Promise<{ events: PendingEvent[]; inPu
         : null,
       submission: (() => {
         const s = submissions.get(event.id as string);
-        return s ? { ...s, viaAssistant: event.source === "agent" } : null;
+        return s ? { ...s, viaAssistant: event.source === "agent", viaIntake: event.source === "intake" } : null;
       })(),
       canQueue:
         !event.user_id && !submissions.has(event.id as string) && !event.series_id &&

@@ -331,7 +331,8 @@ export async function insertSubmittedEvent(data: OrganizerEventFormData, ctx: Su
     notifyAdminNewEvent(`${inserted.title} (${who})`).catch(() => {});
   }
 
-  revalidatePath("/dashboard");
+  // Only an owner sees the event on a dashboard. Without one this also runs outside Next (I-209).
+  if (userId) revalidatePath("/dashboard");
   return {
     ok: true,
     eventId: inserted.id,

@@ -15,6 +15,7 @@
     "import:manual-events": "node scripts/import_manual_event_intake.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@marsidev/react-turnstile": "^1.5.3",
     "@modelcontextprotocol/server": "^2.3.1",
     "@napi-rs/canvas": "^1.2.1",

@@ -157,7 +157,13 @@ function SubmissionInfo({ submission }: { submission: PendingSubmission | null }
         {submission.viaAssistant ? (
           <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-800">via AI assistant</span>
         ) : null}{" "}
-        {submission.signedIn ? "signed in" : "signed out"}
+        {submission.viaIntake ? (
+          <span className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-800">read from a post</span>
+        ) : submission.signedIn ? (
+          "signed in"
+        ) : (
+          "signed out"
+        )}
         {submission.email ? ` · ${submission.email}` : ""}
       </p>
       {submission.sourceUrl ? (
@@ -171,7 +177,7 @@ function SubmissionInfo({ submission }: { submission: PendingSubmission | null }
       {submission.agentDetails ? <AgentDetailsInfo details={submission.agentDetails} /> : null}
       {submission.pastedText ? (
         <details>
-          <summary className="cursor-pointer text-(--color-pine)">{submission.viaAssistant ? "Assistant's notes" : "Pasted text"}</summary>
+          <summary className="cursor-pointer text-(--color-pine)">{submission.viaAssistant ? "Assistant's notes" : submission.viaIntake ? "Notes and original post" : "Pasted text"}</summary>
           <p className="mt-1 whitespace-pre-wrap rounded-lg bg-(--color-mist) p-2 text-xs text-slate-700">{submission.pastedText}</p>
         </details>
       ) : null}
