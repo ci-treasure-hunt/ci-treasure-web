@@ -9,7 +9,7 @@ import { PRACTICE_PAGES, WATER_DANCE_ACCENT } from "@/lib/practice-pages";
 import { SITE_URL, SITE_OG_IMAGE } from "@/lib/site";
 
 // Start page for the format pages (/festivals, /jams, ...) and the practice pages (/water-dance,
-// /axis-syllabus, /bmc). Cards come from EVENT_TYPE_PAGES and PRACTICE_PAGES, so a new page shows
+// /axis-syllabus, /bmc, /contactango). Cards come from EVENT_TYPE_PAGES and PRACTICE_PAGES, so a new page shows
 // up here by itself. /online gets a sentence, not a card, until it has about 8 listings.
 
 const PATH = "/formats";

@@ -1,4 +1,4 @@
-// I-197: config for the practice pages (/axis-syllabus, /bmc). One entry drives the
+// I-197: config for the practice pages (/axis-syllabus, /bmc, /contactango). One entry drives the
 // metadata, intro, event, community and teacher queries and links of its page; components/practice-page.tsx
 // renders it and app/<path>/page.tsx is a thin wrapper. The footer strip, the sitemap and the
 // revalidate webhook read this list too, so a new practice needs an entry here and a wrapper.
@@ -91,8 +91,47 @@ export const BMC_PAGE: PracticePageConfig = {
   ],
 };
 
+// Spelled ContacTango, Contactango or Contango by different groups. How it began is told in different
+// ways, so the intro stays with what the scene's own pages agree on (checked 2026-12-30).
+export const CONTACTANGO_PAGE: PracticePageConfig = {
+  practice: "contactango",
+  path: "/contactango",
+  label: "ContacTango",
+  title: "ContacTango (Contango) Festivals, Workshops & Teachers",
+  description:
+    "Upcoming ContacTango (Contango) festivals, workshops and retreats, with dates, places and teachers, plus where to learn more about the dance.",
+  intro:
+    "ContacTango, also called Contango, brings Contact Improvisation and Argentine tango together. From tango come the music, the axis and the close connection between two people; from Contact Improvisation come shared weight, lifts and the way to the floor. There are no set steps and no fixed leader or follower, and you can dance alone, in pairs or in groups. Dancers have been exploring the mix since around the late 1990s, and its open dance evenings are often called jamilongas.",
+  summary: "Contact Improvisation meets Argentine tango: improvised, to music, without fixed roles.",
+  accent:
+    "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.28),transparent_24%),linear-gradient(135deg,#2a0f1c_0%,#8f2f45_52%,#f2cdb8_100%)]",
+  teachersNote: "Teachers in our directory who offer ContacTango as part of their work.",
+  resources: [
+    {
+      href: "https://contango.dance/",
+      name: "contango.dance",
+      description: "The scene's own calendar, with regular evenings too, and a text about how the dance came about.",
+    },
+    {
+      href: "https://contactango.info/",
+      name: "Contactango München",
+      description: "Seasonal festivals in Munich and a summer camp in Tuscany (in German).",
+    },
+    {
+      href: "https://gabrielekoch.net/international-festival-of-contact-improvisation-tango/",
+      name: "International Festival of Contact Improvisation & Tango",
+      description: "Festival in Wuppertal every February, with a summer edition in Barnin.",
+    },
+    {
+      href: "https://www.contactango.ch/",
+      name: "ContacTango Zürich",
+      description: "Workshops and open dance evenings in Zurich (in German).",
+    },
+  ],
+};
+
 // /water-dance has no entry here (see above), but /formats shows a card for it in its color.
 export const WATER_DANCE_ACCENT =
   "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.35),transparent_24%),linear-gradient(135deg,#0b2a3c_0%,#1f6f8b_50%,#9fd8e0_100%)]";
 
-export const PRACTICE_PAGES: PracticePageConfig[] = [AXIS_SYLLABUS_PAGE, BMC_PAGE];
+export const PRACTICE_PAGES: PracticePageConfig[] = [AXIS_SYLLABUS_PAGE, BMC_PAGE, CONTACTANGO_PAGE];
