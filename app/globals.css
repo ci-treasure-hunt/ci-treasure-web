@@ -41,10 +41,16 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
   --color-card-edge: var(--card-edge);
-  /* Fills that carry white text: same in light and dark mode, unlike the flipped scales below. */
-  --color-solid-violet: oklch(54.1% 0.281 293.009);
-  --color-solid-emerald: oklch(59.6% 0.145 163.225);
-  --color-solid-rose: oklch(58.6% 0.253 17.585);
+  /* Buttons (docs/web/design.md D-07): btn = the one main action, tint = every other filled button,
+     go / stop = approve and final delete. Each fill has its own text color. */
+  --color-btn: var(--btn);
+  --color-btn-ink: var(--btn-ink);
+  --color-tint: var(--tint);
+  --color-tint-ink: var(--tint-ink);
+  --color-go: var(--go);
+  --color-go-ink: var(--go-ink);
+  --color-stop: var(--stop);
+  --color-stop-ink: var(--stop-ink);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -97,14 +103,48 @@
   --color-sand-strong: #e2d5f0;
   --color-ink: #1e0c30;
   --color-pine: #6834b2;
-  --color-pine-solid: #6834b2;
+
+  --btn: #7a55b8;
+  --btn-ink: #faf5ff;
+  --tint: #dac7f5;
+  --tint-ink: #472280;
+  --go: #d6ebdf;
+  --go-ink: #1f5a40;
+  --stop: #f3d6db;
+  --stop-ink: #8a2840;
+
+  /* Muted red, yellow and green instead of Tailwind's bright ones (I-207, 2026-12-30). */
+  --color-rose-50: #faeef0;
+  --color-rose-100: #f6e1e5;
+  --color-rose-200: #ecd0d5;
+  --color-rose-300: #e3b9c1;
+  --color-rose-600: #a63d56;
+  --color-rose-700: #96324a;
+  --color-rose-800: #822a3f;
+  --color-red-600: #a63d56;
+  --color-amber-50: #f8f1e1;
+  --color-amber-100: #f3e6c8;
+  --color-amber-200: #e8d9b5;
+  --color-amber-300: #d9c48f;
+  --color-amber-700: #7d5a1b;
+  --color-amber-800: #6f5118;
+  --color-amber-900: #5f4515;
+  --color-amber-950: #45320f;
+  --color-emerald-50: #edf6f0;
+  --color-emerald-100: #d6ebdf;
+  --color-emerald-200: #bcdcc9;
+  --color-emerald-600: #3c7d5c;
+  --color-emerald-700: #2a664b;
+  --color-emerald-800: #1f5a40;
+  --color-green-100: #d6ebdf;
+  --color-green-800: #1f5a40;
 }
 
 /* Dark mode (I-207, docs/web/design.md D-06). Components keep their normal classes: here the
    scales are turned around instead, so text-slate-950 is always the strongest text and bg-amber-50
-   always a faint tint. Rules that follow from it: surfaces are bg-card (never bg-white), solid
-   fills under white text are bg-(--color-pine-solid) or bg-solid-*, and the 500 steps are the same
-   in both modes. */
+   always a faint tint. Rules that follow from it: surfaces are bg-card (never bg-white), and
+   filled buttons use the btn / tint / go / stop pairs above. The 500 steps are the same in both
+   modes. */
 .dark {
   color-scheme: dark;
   --background: #130c1d;
@@ -124,6 +164,15 @@
   --color-sand-strong: #3a2d4d;
   --color-ink: #ece6f3;
   --color-pine: #bd9af0;
+
+  --btn: #5a4090;
+  --btn-ink: #e8dcfb;
+  --tint: #443070;
+  --tint-ink: #dccafa;
+  --go: #23402f;
+  --go-ink: #a9d3bb;
+  --stop: #4a2630;
+  --stop-ink: #e6b0ba;
 
   --color-slate-50: #261b36;
   --color-slate-100: #2f2341;
@@ -146,40 +195,6 @@
   --color-violet-700: #cbb0f5;
   --color-violet-800: #d9c6f8;
 
-  --color-amber-50: #2e2211;
-  --color-amber-100: #402e13;
-  --color-amber-200: #5a4119;
-  --color-amber-300: #7a5921;
-  --color-amber-700: #f0be5c;
-  --color-amber-800: #f5cd7e;
-  --color-amber-900: #f8dba1;
-  --color-amber-950: #fbe8c4;
-
-  --color-yellow-50: #2f270f;
-  --color-yellow-100: #413613;
-  --color-yellow-200: #584a19;
-  --color-yellow-700: #ecc94b;
-  --color-yellow-800: #f1d674;
-
-  --color-rose-50: #35151f;
-  --color-rose-100: #4a1b2a;
-  --color-rose-200: #682638;
-  --color-rose-300: #8a354b;
-  --color-rose-600: #fb8197;
-  --color-rose-700: #fd9bac;
-  --color-rose-800: #feb5c1;
-  --color-rose-950: #ffdce2;
-  --color-red-600: #fb8585;
-
-  --color-emerald-50: #10291f;
-  --color-emerald-100: #15392b;
-  --color-emerald-200: #1d503c;
-  --color-emerald-600: #4fce9f;
-  --color-emerald-700: #6fdab1;
-  --color-emerald-800: #92e5c5;
-  --color-green-100: #15392b;
-  --color-green-800: #92e5c5;
-
   --color-sky-50: #10263a;
   --color-sky-100: #15344e;
   --color-sky-200: #1e496c;
@@ -187,6 +202,37 @@
   --color-sky-900: #bbe2fa;
   --color-blue-50: #14233f;
   --color-blue-700: #97bdfa;
+
+  --color-yellow-50: #2f2a1a;
+  --color-yellow-100: #3c3520;
+  --color-yellow-200: #50472b;
+  --color-yellow-700: #d6bd72;
+  --color-yellow-800: #dfca8c;
+  --color-amber-50: #30281b;
+  --color-amber-100: #3d3220;
+  --color-amber-200: #51442b;
+  --color-amber-300: #6b5a38;
+  --color-amber-700: #d0b37a;
+  --color-amber-800: #d8c092;
+  --color-amber-900: #e2cfa8;
+  --color-amber-950: #ecdfc3;
+  --color-rose-50: #331f27;
+  --color-rose-100: #432832;
+  --color-rose-200: #55333d;
+  --color-rose-300: #704653;
+  --color-rose-600: #d4919e;
+  --color-rose-700: #dba3ae;
+  --color-rose-800: #e3b4bd;
+  --color-rose-950: #f0d3d9;
+  --color-red-600: #d4919e;
+  --color-emerald-50: #1b2f25;
+  --color-emerald-100: #23402f;
+  --color-emerald-200: #315543;
+  --color-emerald-600: #7fb598;
+  --color-emerald-700: #9cc9b0;
+  --color-emerald-800: #b0d7c1;
+  --color-green-100: #23402f;
+  --color-green-800: #b0d7c1;
 }
 
 /* The typography plugin bakes in its own fixed greys instead of using the variables above. */

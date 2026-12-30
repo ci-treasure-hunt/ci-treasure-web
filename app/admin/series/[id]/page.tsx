@@ -64,7 +64,7 @@ export default async function AdminSeriesDetailPage({
             renewalDates.length ? (
               <form action={extendSeriesAction} className="mt-3">
                 <input type="hidden" name="seriesId" value={series.id} />
-                <button type="submit" className="rounded-full bg-(--color-ink) px-4 py-2 text-xs font-semibold text-(--color-mist)">
+                <button type="submit" className="rounded-full bg-tint px-4 py-2 text-xs font-semibold text-tint-ink">
                   Extend 6 months: {renewalDates.length} dates, {renewalDates[0]} to {renewalDates[renewalDates.length - 1]}
                 </button>
               </form>
@@ -84,7 +84,7 @@ export default async function AdminSeriesDetailPage({
         {pendingCount ? (
           <form action={publishPendingDatesAction}>
             <input type="hidden" name="seriesId" value={series.id} />
-            <button type="submit" className="rounded-full bg-(--color-ink) px-4 py-2 text-xs font-semibold text-(--color-mist)">
+            <button type="submit" className="rounded-full bg-btn px-4 py-2 text-xs font-medium text-btn-ink">
               Publish {pendingCount} pending {pendingCount === 1 ? "date" : "dates"}
             </button>
           </form>

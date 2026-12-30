@@ -8,7 +8,7 @@ export function HeroAddButton({ href, label }: { href: string; label: string }) 
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-1.5 rounded-full bg-(--color-pine-solid) px-5 py-2.5 text-sm font-semibold whitespace-nowrap text-white transition hover:opacity-90"
+      className="inline-flex items-center gap-1.5 rounded-full bg-tint px-5 py-2.5 text-sm font-semibold whitespace-nowrap text-tint-ink transition hover:opacity-90"
     >
       <Plus className="size-4" aria-hidden="true" />
       {label}

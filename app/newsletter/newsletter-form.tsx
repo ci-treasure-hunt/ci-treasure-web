@@ -68,7 +68,7 @@ export function NewsletterForm() {
       <button
         type="submit"
         disabled={pending || !token || !email}
-        className="rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist) disabled:opacity-50"
+        className="rounded-full bg-btn px-5 py-3 text-sm font-medium text-btn-ink disabled:opacity-50"
       >
         {pending ? "Subscribing…" : "Subscribe"}
       </button>

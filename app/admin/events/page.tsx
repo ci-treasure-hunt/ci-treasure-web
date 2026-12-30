@@ -138,7 +138,7 @@ export default async function AdminEventsPage({
           <h2 className="mt-2 font-serif text-3xl text-slate-950">Manage events</h2>
           <p className="mt-1 text-sm text-slate-600">Review, publish, hide, and open each event for detailed editing.</p>
         </div>
-        <Link href="/admin/events/new" className="self-start rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)">
+        <Link href="/admin/events/new" className="self-start rounded-full bg-tint px-5 py-3 text-sm font-semibold text-tint-ink">
           New event
         </Link>
       </div>
@@ -164,7 +164,7 @@ export default async function AdminEventsPage({
         ))}
         <button
           type="submit"
-          className="rounded-full bg-(--color-ink) px-4 py-1.5 text-xs font-semibold text-(--color-mist)"
+          className="rounded-full bg-tint px-4 py-1.5 text-xs font-semibold text-tint-ink"
         >
           Search
         </button>

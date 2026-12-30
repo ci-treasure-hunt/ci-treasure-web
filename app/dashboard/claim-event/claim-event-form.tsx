@@ -62,7 +62,7 @@ export function ClaimEventForm({ eventId }: { eventId: string }) {
         type="button"
         onClick={submit}
         disabled={submitting}
-        className="mt-6 rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist) disabled:opacity-50"
+        className="mt-6 rounded-full bg-btn px-5 py-3 text-sm font-medium text-btn-ink disabled:opacity-50"
       >
         {submitting ? "Submitting…" : "Submit claim"}
       </button>

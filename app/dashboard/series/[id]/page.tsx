@@ -101,7 +101,7 @@ export default async function DashboardSeriesPage({
                 <input type="hidden" name="seriesId" value={series.id} />
                 <button
                   type="submit"
-                  className="rounded-full bg-(--color-pine-solid) px-5 py-3 text-sm font-semibold text-white hover:opacity-90"
+                  className="rounded-full bg-tint px-5 py-3 text-sm font-semibold text-tint-ink hover:opacity-90"
                 >
                   Extend 6 months (until {renewalDates[renewalDates.length - 1]})
                 </button>

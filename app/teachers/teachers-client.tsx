@@ -224,7 +224,7 @@ export function TeachersClient({ people, countries }: Props) {
               <Filter className="size-4" />
               Filters
               {activeFilterCount > 0 && !filtersOpen && (
-                <span className="rounded-full bg-solid-violet px-1.5 py-0.5 text-[10px] leading-none font-bold text-white">
+                <span className="rounded-full bg-btn px-1.5 py-0.5 text-[10px] leading-none font-bold text-btn-ink">
                   {activeFilterCount}
                 </span>
               )}

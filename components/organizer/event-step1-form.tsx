@@ -543,7 +543,7 @@ export function EventStep1Form({ availablePractices, mode }: { availablePractice
         <button
           type="submit"
           disabled={isSubmitting || (!mode.signedIn && !token)}
-          className="rounded-full bg-(--color-pine-solid) px-6 py-3 text-sm font-semibold text-white disabled:opacity-60"
+          className="rounded-full bg-btn px-6 py-3 text-sm font-medium text-btn-ink disabled:opacity-60"
         >
           {isSubmitting ? "Saving..." : mode.signedIn && !sharing ? "Save and add details" : "Continue"}
         </button>

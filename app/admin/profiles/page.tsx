@@ -66,7 +66,7 @@ export default async function AdminProfilesPage({
         </div>
         <Link
           href="/admin/profiles/new"
-          className="shrink-0 rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)"
+          className="shrink-0 rounded-full bg-tint px-5 py-3 text-sm font-semibold text-tint-ink"
         >
           New profile
         </Link>
@@ -96,7 +96,7 @@ export default async function AdminProfilesPage({
             </option>
           ))}
         </select>
-        <button type="submit" className="rounded-full bg-(--color-ink) px-5 py-2 text-sm font-semibold text-(--color-mist)">
+        <button type="submit" className="rounded-full bg-tint px-5 py-2 text-sm font-semibold text-tint-ink">
           Search
         </button>
       </form>

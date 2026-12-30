@@ -169,7 +169,7 @@ export default async function AdminReportsPage({
                     <div className="flex gap-3">
                       <button
                         formAction={resolveReport}
-                        className="rounded-full bg-(--color-pine-solid) px-4 py-1.5 text-sm font-medium text-white hover:opacity-90"
+                        className="rounded-full bg-tint px-4 py-1.5 text-sm font-medium text-tint-ink hover:opacity-90"
                       >
                         Resolve
                       </button>

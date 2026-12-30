@@ -131,7 +131,7 @@ export default async function GuidesPage() {
           <div className="flex shrink-0 flex-wrap gap-3">
             <Link
               href="/"
-              className="inline-block rounded-lg bg-(--color-pine-solid) px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
+              className="inline-block rounded-lg bg-tint px-5 py-2.5 text-sm font-medium text-tint-ink transition hover:opacity-90"
             >
               Browse events →
             </Link>

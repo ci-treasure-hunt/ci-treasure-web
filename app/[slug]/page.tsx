@@ -498,7 +498,7 @@ export default async function CountryPage({ params }: CountryPageProps) {
             </p>
             <a
               href="mailto:hello@citreasurehunt.com"
-              className="inline-block rounded-lg bg-(--color-pine-solid) px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
+              className="inline-block rounded-lg bg-tint px-4 py-2 text-sm font-medium text-tint-ink transition hover:opacity-90"
             >
               Get in touch →
             </a>
@@ -556,7 +556,7 @@ function NationalCommunitySpotlight({ community }: { community: Community }) {
                 href={joinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-lg bg-(--color-pine-solid) px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
+                className="rounded-lg bg-tint px-4 py-2 text-sm font-medium text-tint-ink transition hover:opacity-90"
               >
                 Join →
               </a>

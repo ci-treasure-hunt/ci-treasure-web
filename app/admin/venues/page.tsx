@@ -99,7 +99,7 @@ export default async function AdminVenuesPage({
             time: flipping &quot;on list&quot; is a deliberate call, not a bulk operation.
           </p>
         </div>
-        <Link href="/admin/venues/new" className="self-start rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)">
+        <Link href="/admin/venues/new" className="self-start rounded-full bg-tint px-5 py-3 text-sm font-semibold text-tint-ink">
           New venue
         </Link>
       </div>
@@ -128,7 +128,7 @@ export default async function AdminVenuesPage({
         </label>
         <button
           type="submit"
-          className="rounded-full bg-(--color-ink) px-4 py-1.5 text-xs font-semibold text-(--color-mist)"
+          className="rounded-full bg-tint px-4 py-1.5 text-xs font-semibold text-tint-ink"
         >
           Apply
         </button>

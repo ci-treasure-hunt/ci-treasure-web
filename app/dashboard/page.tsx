@@ -302,7 +302,7 @@ export default async function DashboardPage({
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 href="/dashboard/claim"
-                className="rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)"
+                className="rounded-full bg-tint px-5 py-3 text-sm font-semibold text-tint-ink"
               >
                 There&apos;s already a profile of me
               </Link>
@@ -362,7 +362,7 @@ export default async function DashboardPage({
                   )}
                   <Link
                     href="/events/new"
-                    className="rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)"
+                    className="rounded-full bg-tint px-5 py-3 text-sm font-semibold text-tint-ink"
                   >
                     Add an event
                   </Link>
@@ -498,7 +498,7 @@ function ProfileGaps({ gaps }: { gaps: string[] }) {
       </div>
       <Link
         href="/dashboard/profile/edit"
-        className="shrink-0 self-start rounded-full bg-(--color-ink) px-5 py-2.5 text-sm font-semibold text-(--color-mist) sm:self-center"
+        className="shrink-0 self-start rounded-full bg-tint px-5 py-2.5 text-sm font-semibold text-tint-ink sm:self-center"
       >
         Edit profile
       </Link>
@@ -634,7 +634,7 @@ function ClaimSuggestionCard({ suggestion }: { suggestion: ClaimSuggestion }) {
       </div>
       <Link
         href={`/dashboard/claim?profile=${suggestion.id}`}
-        className="mt-4 inline-block rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)"
+        className="mt-4 inline-block rounded-full bg-tint px-5 py-3 text-sm font-semibold text-tint-ink"
       >
         Yes, this is me
       </Link>

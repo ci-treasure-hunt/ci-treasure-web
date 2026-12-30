@@ -46,7 +46,7 @@ export default async function AdminSeriesPage() {
             <option value="sequential">sequential</option>
           </select>
         </label>
-        <button type="submit" className="rounded-full bg-(--color-ink) px-5 py-2.5 text-sm font-semibold text-(--color-mist)">
+        <button type="submit" className="rounded-full bg-btn px-5 py-2.5 text-sm font-medium text-btn-ink">
           New series
         </button>
       </form>

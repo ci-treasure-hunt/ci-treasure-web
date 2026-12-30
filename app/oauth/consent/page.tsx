@@ -122,7 +122,7 @@ export default async function ConsentPage({
           type="submit"
           name="decision"
           value="approve"
-          className="rounded-full bg-(--color-pine-solid) px-6 py-3 text-sm font-semibold text-white"
+          className="rounded-full bg-btn px-6 py-3 text-sm font-medium text-btn-ink"
         >
           Allow
         </button>

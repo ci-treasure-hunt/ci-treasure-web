@@ -33,7 +33,7 @@ export function ResolveSuggestionActions({ suggestionId }: { suggestionId: strin
           type="button"
           disabled={pending}
           onClick={() => resolve("applied")}
-          className="rounded-full bg-solid-emerald px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="rounded-full bg-go px-4 py-2 text-sm font-semibold text-go-ink disabled:opacity-50"
         >
           Applied
         </button>

@@ -122,7 +122,7 @@ export function PersonPicker({
                   ))}
                 </select>
               ) : null}
-              <button type="button" onClick={() => removeItem(index)} className="text-sm font-semibold text-rose-700">
+              <button type="button" onClick={() => removeItem(index)} className="text-sm font-semibold text-slate-600 hover:text-rose-700">
                 Remove
               </button>
             </div>

@@ -43,7 +43,7 @@ export function GroupInvitesEditor({ value, onChange, inputClassName }: GroupInv
             <button
               type="button"
               onClick={() => onChange(value.filter((_, i) => i !== index))}
-              className="text-sm font-semibold text-rose-700 md:px-2"
+              className="text-sm font-semibold text-slate-600 hover:text-rose-700 md:px-2"
             >
               Remove
             </button>

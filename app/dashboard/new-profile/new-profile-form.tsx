@@ -76,7 +76,7 @@ export function NewProfileForm({ next = null }: { next?: string | null }) {
               </div>
               <Link
                 href={`/dashboard/claim?profile=${profile.id}`}
-                className="shrink-0 rounded-full border border-(--color-pine) px-4 py-2 text-center text-sm font-semibold text-(--color-pine) hover:bg-(--color-pine-solid) hover:text-(--color-mist)"
+                className="shrink-0 rounded-full border border-(--color-pine) px-4 py-2 text-center text-sm font-semibold text-(--color-pine) hover:bg-btn hover:text-btn-ink"
               >
                 This is me
               </Link>
@@ -165,7 +165,7 @@ export function NewProfileForm({ next = null }: { next?: string | null }) {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist) disabled:opacity-50"
+        className="rounded-full bg-btn px-5 py-3 text-sm font-medium text-btn-ink disabled:opacity-50"
       >
         {pending ? "Checking…" : "Create profile"}
       </button>

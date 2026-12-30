@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-const primary = "w-full rounded-full bg-(--color-pine-solid) px-5 py-3 text-sm font-semibold text-white hover:opacity-90 sm:w-auto";
+const primary = "w-full rounded-full bg-btn px-5 py-3 text-sm font-medium text-btn-ink hover:opacity-90 sm:w-auto";
 const secondary =
   "w-full rounded-full border border-(--color-sand-strong) px-5 py-3 text-sm font-medium text-slate-700 hover:border-(--color-pine) sm:w-auto";
 

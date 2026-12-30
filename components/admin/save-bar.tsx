@@ -28,7 +28,7 @@ export function SaveBar({
           type="button"
           disabled={isSaving}
           onClick={onSave}
-          className="rounded-full bg-(--color-ink) px-6 py-3 text-sm font-semibold text-(--color-mist) disabled:opacity-60"
+          className="rounded-full bg-btn px-6 py-3 text-sm font-medium text-btn-ink disabled:opacity-60"
         >
           {isSaving ? "Saving..." : "Save"}
         </button>

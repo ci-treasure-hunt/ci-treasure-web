@@ -617,7 +617,7 @@ function JsonListSection<T>({
               <div className="grid gap-3">
                 {renderItem(item, index)}
                 <div>
-                  <button type="button" onClick={() => onRemove(index)} className="text-sm font-semibold text-rose-700">
+                  <button type="button" onClick={() => onRemove(index)} className="text-sm font-semibold text-slate-600 hover:text-rose-700">
                     Delete row
                   </button>
                 </div>

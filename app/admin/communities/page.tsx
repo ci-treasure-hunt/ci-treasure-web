@@ -117,7 +117,7 @@ export default async function AdminCommunitiesPage({
             </Link>
           </p>
         </div>
-        <Link href="/admin/communities/new" className="self-start rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)">
+        <Link href="/admin/communities/new" className="self-start rounded-full bg-tint px-5 py-3 text-sm font-semibold text-tint-ink">
           New community
         </Link>
       </div>
@@ -147,7 +147,7 @@ export default async function AdminCommunitiesPage({
           placeholder="Search name or city..."
           className="rounded-full border border-(--color-sand-strong) bg-card px-4 py-1.5 text-sm"
         />
-        <button type="submit" className="rounded-full bg-(--color-ink) px-4 py-1.5 text-xs font-semibold text-(--color-mist)">
+        <button type="submit" className="rounded-full bg-tint px-4 py-1.5 text-xs font-semibold text-tint-ink">
           Apply
         </button>
       </form>

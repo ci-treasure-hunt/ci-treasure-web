@@ -483,7 +483,7 @@ export function EventsDashboard({ events, today }: EventsDashboardProps) {
               <Filter className="size-4" />
               Filters
               {activeFilterCount > 0 && !filtersOpen && (
-                <span className="rounded-full bg-solid-violet px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                <span className="rounded-full bg-btn px-1.5 py-0.5 text-[10px] font-bold leading-none text-btn-ink">
                   {activeFilterCount}
                 </span>
               )}

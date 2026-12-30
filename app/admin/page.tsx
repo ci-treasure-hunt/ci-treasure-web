@@ -83,7 +83,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
             aria-label="Search everything"
             className="min-w-0 flex-1 rounded-full border border-(--color-sand-strong) bg-card px-4 py-3 text-sm"
           />
-          <button type="submit" className="shrink-0 rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)">
+          <button type="submit" className="shrink-0 rounded-full bg-tint px-5 py-3 text-sm font-semibold text-tint-ink">
             Search
           </button>
         </form>

@@ -295,7 +295,7 @@ export function VenueForm({
                       <button
                         type="button"
                         onClick={() => setForm({ ...form, invites: form.invites.filter((x) => x.platform !== inv.platform) })}
-                        className="text-rose-700"
+                        className="text-slate-600 hover:text-rose-700"
                       >
                         Remove
                       </button>

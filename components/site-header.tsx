@@ -147,7 +147,7 @@ export function SiteHeader() {
           </nav>
           <Link
             href={ADD_EVENT_HREF}
-            className="rounded-full bg-(--color-pine-solid) px-4 py-1.5 text-sm font-semibold whitespace-nowrap text-white transition hover:opacity-90"
+            className="rounded-full bg-btn px-4 py-1.5 text-sm font-medium whitespace-nowrap text-btn-ink transition hover:opacity-90"
           >
             Add an event
           </Link>
@@ -181,7 +181,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-1 lg:hidden">
           <Link
             href={ADD_EVENT_HREF}
-            className="rounded-full bg-(--color-pine-solid) px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-white transition hover:opacity-90"
+            className="rounded-full bg-btn px-3 py-1.5 text-sm font-medium whitespace-nowrap text-btn-ink transition hover:opacity-90"
             onClick={() => setOpen(false)}
           >
             Add event

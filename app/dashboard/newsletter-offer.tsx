@@ -41,7 +41,7 @@ export function NewsletterOffer({ email }: { email: string }) {
           type="button"
           disabled={pending}
           onClick={() => startTransition(async () => setResult(await subscribeMe()))}
-          className="rounded-full bg-(--color-ink) px-5 py-2.5 text-sm font-semibold text-(--color-mist) disabled:opacity-50"
+          className="rounded-full bg-tint px-5 py-2.5 text-sm font-semibold text-tint-ink disabled:opacity-50"
         >
           Subscribe
         </button>

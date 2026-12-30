@@ -74,7 +74,7 @@ export default async function SeriesRenewPage({
                 <input type="hidden" name="token" value={token} />
                 <button
                   type="submit"
-                  className="w-full rounded-full bg-(--color-pine-solid) px-5 py-3 text-sm font-semibold text-white hover:opacity-90 sm:w-auto"
+                  className="w-full rounded-full bg-btn px-5 py-3 text-sm font-medium text-btn-ink hover:opacity-90 sm:w-auto"
                 >
                   Yes, still running: extend 6 months
                 </button>

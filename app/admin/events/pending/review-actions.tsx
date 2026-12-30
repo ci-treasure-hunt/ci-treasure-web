@@ -43,7 +43,7 @@ export function EventReviewActions({
           type="button"
           disabled={pending}
           onClick={() => act(() => (series ? approveSeries(series.id) : approveEvent(eventId)))}
-          className="rounded-full bg-solid-emerald px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="rounded-full bg-go px-4 py-2 text-sm font-semibold text-go-ink disabled:opacity-50"
         >
           Approve{allLabel}
         </button>
@@ -61,7 +61,7 @@ export function EventReviewActions({
           type="button"
           disabled={pending}
           onClick={() => setShowReject((v) => !v)}
-          className="rounded-full border border-rose-300 px-4 py-2 text-sm font-semibold text-rose-700 disabled:opacity-50"
+          className="rounded-full border border-(--color-sand-strong) px-4 py-2 text-sm font-semibold text-slate-700 hover:border-rose-300 hover:text-rose-700 disabled:opacity-50"
         >
           Reject{allLabel}
         </button>
@@ -93,7 +93,7 @@ export function EventReviewActions({
             type="button"
             disabled={pending}
             onClick={() => act(() => (series ? rejectSeries(series.id, reason) : rejectEvent(eventId, reason)))}
-            className="rounded-full bg-solid-rose px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="rounded-full bg-stop px-4 py-2 text-sm font-semibold text-stop-ink disabled:opacity-50"
           >
             Confirm reject
           </button>

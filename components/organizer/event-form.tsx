@@ -690,7 +690,7 @@ export function OrganizerEventForm({
             type="button"
             disabled={isSaving}
             onClick={save}
-            className="rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist) disabled:opacity-60"
+            className="rounded-full bg-btn px-5 py-3 text-sm font-medium text-btn-ink disabled:opacity-60"
           >
             {isSaving ? "Saving…" : "Save changes"}
           </button>
@@ -744,7 +744,7 @@ function ArraySection<T>({
           items.map((item, index) => (
             <div key={index} className="rounded-2xl border border-(--color-sand-strong) bg-(--color-mist) p-4">
               {render(item, index)}
-              <button type="button" onClick={() => onRemove(index)} className="mt-3 text-sm font-semibold text-rose-700">
+              <button type="button" onClick={() => onRemove(index)} className="mt-3 text-sm font-semibold text-slate-600 hover:text-rose-700">
                 Delete row
               </button>
             </div>

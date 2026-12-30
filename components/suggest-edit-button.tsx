@@ -200,7 +200,7 @@ export function SuggestEditButton({ communityId, communityName }: { communityId:
                   <button
                     type="submit"
                     disabled={isSubmitting || !token || !requestType}
-                    className="rounded-full bg-(--color-ink) px-5 py-2 text-sm font-medium text-(--color-mist) disabled:opacity-50"
+                    className="rounded-full bg-btn px-5 py-2 text-sm font-medium text-btn-ink disabled:opacity-50"
                   >
                     {isSubmitting ? "Sending..." : "Send suggestion"}
                   </button>

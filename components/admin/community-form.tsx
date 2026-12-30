@@ -300,7 +300,7 @@ export function CommunityForm({
                 <div className="space-y-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={form.imageUrl} alt="Preview" className="aspect-video w-full rounded-2xl border border-slate-200 object-cover" />
-                  <button type="button" onClick={() => set("imageUrl", "")} className="text-sm text-rose-700 underline">
+                  <button type="button" onClick={() => set("imageUrl", "")} className="text-sm text-slate-600 hover:text-rose-700 underline">
                     Remove photo (on save)
                   </button>
                 </div>
@@ -374,7 +374,7 @@ export function CommunityForm({
                         />
                         Link expired
                       </label>
-                      <label className="flex items-center gap-2 text-rose-700">
+                      <label className="flex items-center gap-2 text-slate-600 hover:text-rose-700">
                         <input
                           type="checkbox"
                           checked={inv.remove}

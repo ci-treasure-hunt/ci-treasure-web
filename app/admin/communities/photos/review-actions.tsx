@@ -27,7 +27,7 @@ export function CommunityPhotoReviewActions({ submissionId }: { submissionId: st
           type="button"
           disabled={pending}
           onClick={() => act(() => approveCommunityPhoto(submissionId))}
-          className="rounded-full bg-solid-emerald px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="rounded-full bg-go px-4 py-2 text-sm font-semibold text-go-ink disabled:opacity-50"
         >
           Approve
         </button>
@@ -35,7 +35,7 @@ export function CommunityPhotoReviewActions({ submissionId }: { submissionId: st
           type="button"
           disabled={pending}
           onClick={() => act(() => rejectCommunityPhoto(submissionId, note))}
-          className="rounded-full border border-rose-300 px-4 py-2 text-sm font-semibold text-rose-700 disabled:opacity-50"
+          className="rounded-full border border-(--color-sand-strong) px-4 py-2 text-sm font-semibold text-slate-700 hover:border-rose-300 hover:text-rose-700 disabled:opacity-50"
         >
           Reject
         </button>

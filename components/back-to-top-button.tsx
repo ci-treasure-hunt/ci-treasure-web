@@ -27,7 +27,7 @@ export function BackToTopButton({ containerRef }: { containerRef: RefObject<HTML
       type="button"
       onClick={() => containerRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
       aria-label="Back to top"
-      className="absolute bottom-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-solid-violet text-white shadow-lg transition hover:bg-solid-violet/90"
+      className="absolute bottom-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-btn text-btn-ink shadow-lg transition hover:opacity-90"
     >
       <ArrowUp className="h-5 w-5" />
     </button>

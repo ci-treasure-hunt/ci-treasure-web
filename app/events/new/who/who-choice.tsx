@@ -57,7 +57,7 @@ export function WhoChoice({ eventId, ticket }: { eventId: string; ticket: string
           <button
             type="button"
             onClick={claim}
-            className="rounded-full bg-(--color-pine-solid) px-6 py-3 text-sm font-semibold text-white"
+            className="rounded-full bg-btn px-6 py-3 text-sm font-medium text-btn-ink"
           >
             Sign in and add details
           </button>
@@ -102,7 +102,7 @@ export function WhoChoice({ eventId, ticket }: { eventId: string; ticket: string
             type="button"
             onClick={share}
             disabled={isSubmitting}
-            className="rounded-full bg-(--color-pine-solid) px-6 py-3 text-sm font-semibold text-white disabled:opacity-60"
+            className="rounded-full bg-btn px-6 py-3 text-sm font-medium text-btn-ink disabled:opacity-60"
           >
             {isSubmitting ? "Saving..." : "Done"}
           </button>

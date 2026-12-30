@@ -56,7 +56,7 @@ export default async function AdminLoginPage({
           <h1 className="font-serif text-4xl text-slate-950">Admin already signed in</h1>
           <p className="mt-4 text-base leading-7 text-slate-700">You are signed in as {adminUser.email}.</p>
           <div className="mt-6">
-            <Link href="/admin" className="rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)">
+            <Link href="/admin" className="rounded-full bg-tint px-5 py-3 text-sm font-semibold text-tint-ink">
               Open admin events
             </Link>
           </div>
@@ -99,7 +99,7 @@ export default async function AdminLoginPage({
           </div>
           <button
             type="submit"
-            className="rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist)"
+            className="rounded-full bg-btn px-5 py-3 text-sm font-medium text-btn-ink"
           >
             Send magic link
           </button>

@@ -211,7 +211,7 @@ export function TeacherManager({
         </div>
 
         {selectedProfile && (
-          <div className="mt-4 flex items-center gap-3 rounded-2xl border border-(--color-pine-light) bg-(--color-pine-mist) p-3">
+          <div className="mt-4 flex items-center gap-3 rounded-2xl border border-(--color-sand-strong) bg-(--color-sand) p-3">
             <div className="flex-1">
               <p className="text-sm font-semibold text-(--color-pine)">{selectedProfile.name}</p>
               <p className="text-xs text-slate-600">
@@ -232,7 +232,7 @@ export function TeacherManager({
             <button
               onClick={handleAdd}
               disabled={isPending}
-              className="flex items-center gap-1 rounded-full bg-(--color-pine-solid) px-4 py-1.5 text-xs font-bold text-white hover:bg-(--color-pine-strong) disabled:opacity-50"
+              className="flex items-center gap-1 rounded-full bg-tint px-4 py-1.5 text-xs font-bold text-tint-ink hover:opacity-90 disabled:opacity-50"
             >
               {isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
               Add

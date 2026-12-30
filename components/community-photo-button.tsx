@@ -160,7 +160,7 @@ export function CommunityPhotoButton({
                   <button
                     type="submit"
                     disabled={busy || !token || !file || !consent}
-                    className="rounded-full bg-(--color-ink) px-5 py-2 text-sm font-medium text-(--color-mist) disabled:opacity-50"
+                    className="rounded-full bg-btn px-5 py-2 text-sm font-medium text-btn-ink disabled:opacity-50"
                   >
                     {busy ? "Uploading..." : "Send photo"}
                   </button>

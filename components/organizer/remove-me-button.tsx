@@ -21,7 +21,7 @@ export function RemoveMeButton({ eventId, teacherId }: { eventId: string; teache
     <button
       onClick={handleRemove}
       disabled={isPending}
-      className="flex items-center gap-2 rounded-full border border-rose-200 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+      className="flex items-center gap-2 rounded-full border border-(--color-sand-strong) px-4 py-2 text-sm font-medium text-slate-700 hover:border-rose-300 hover:text-rose-700 disabled:opacity-50"
       title="Remove me from this event"
     >
       {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}

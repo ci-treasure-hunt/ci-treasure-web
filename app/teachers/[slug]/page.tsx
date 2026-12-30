@@ -439,7 +439,7 @@ function ClaimCta({ teacher }: { teacher: { id: string; user_id: string | null; 
     <div className="ml-auto flex flex-wrap justify-end gap-2">
       <Link
         href={`/dashboard/claim?profile=${teacher.id}`}
-        className="rounded-full bg-(--color-pine-solid) px-4 py-1.5 text-sm font-semibold text-white transition hover:opacity-90"
+        className="rounded-full bg-tint px-4 py-1.5 text-sm font-semibold text-tint-ink transition hover:opacity-90"
       >
         This is me
       </Link>

@@ -123,7 +123,7 @@ export function SeriesDatesEditor({
               setMessage(null);
               setEdit(startEdit(rows));
             }}
-            className="mt-5 rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist) disabled:opacity-50"
+            className="mt-5 rounded-full bg-tint px-5 py-3 text-sm font-semibold text-tint-ink disabled:opacity-50"
           >
             Change dates
           </button>
@@ -363,7 +363,7 @@ export function SeriesDatesEditor({
                       <button
                         type="button"
                         onClick={() => answer(r, q.days, true)}
-                        className="rounded-full bg-(--color-pine-solid) px-4 py-2 font-semibold text-white hover:opacity-90"
+                        className="rounded-full bg-tint px-4 py-2 font-semibold text-tint-ink hover:opacity-90"
                       >
                         Yes, move them all
                       </button>
@@ -404,7 +404,7 @@ export function SeriesDatesEditor({
                   type="button"
                   disabled={pending}
                   onClick={() => setAdded(added.filter((_, j) => j !== i))}
-                  className="text-sm font-semibold text-rose-700"
+                  className="text-sm font-semibold text-slate-600 hover:text-rose-700"
                 >
                   Remove
                 </button>
@@ -461,7 +461,7 @@ export function SeriesDatesEditor({
               Object.keys(problems).length > 0 ||
               Object.keys(newProblems).length > 0
             }
-            className="rounded-full bg-(--color-ink) px-5 py-3 font-semibold text-(--color-mist) disabled:opacity-50"
+            className="rounded-full bg-btn px-5 py-3 font-medium text-btn-ink disabled:opacity-50"
           >
             {pending
               ? "Saving…"
@@ -545,7 +545,7 @@ function RhythmPicker({
           onClick={() =>
             onFill(choice === "month" ? monthlyFrom(start) : { unit: "weeks", every: Number(choice) as 1 | 2 | 3 | 4 }, start)
           }
-          className="rounded-full bg-(--color-pine-solid) px-5 py-2.5 font-semibold text-white disabled:opacity-50"
+          className="rounded-full bg-btn px-5 py-2.5 font-medium text-btn-ink disabled:opacity-50"
         >
           Fill in the dates
         </button>

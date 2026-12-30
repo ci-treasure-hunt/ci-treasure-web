@@ -179,7 +179,7 @@ export function VenuesClient({
                 <Filter className="size-4" />
                 Filters
                 {activeFilterCount > 0 && !filtersOpen && (
-                  <span className="rounded-full bg-solid-violet px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+                  <span className="rounded-full bg-btn px-1.5 py-0.5 text-[10px] font-bold leading-none text-btn-ink">
                     {activeFilterCount}
                   </span>
                 )}
@@ -267,15 +267,15 @@ export function VenuesClient({
           </div>
         )}
 
-        <section className="mt-12 rounded-2xl bg-(--color-pine-solid) p-8 text-center text-white">
+        <section className="mt-12 rounded-2xl border border-(--color-sand-strong) bg-(--color-sand) p-8 text-center text-slate-900">
           <h2 className="mb-2 font-serif text-2xl">Is your venue missing?</h2>
-          <p className="mx-auto mb-6 max-w-2xl text-sm leading-6 text-white/75">
+          <p className="mx-auto mb-6 max-w-2xl text-sm leading-6 text-slate-700">
             Add it, and organizers can pick it for their events right away. This list stays curated: we look at
             every venue by hand before it gets its own page here.
           </p>
           <Link
             href="/venues/new"
-            className="inline-flex items-center gap-2 rounded-full bg-card px-6 py-3 text-sm font-medium text-(--color-pine) transition hover:bg-slate-100"
+            className="inline-flex items-center gap-2 rounded-full bg-tint px-6 py-3 text-sm font-semibold text-tint-ink transition hover:opacity-90"
           >
             <MapPin className="size-4" />
             Add a venue

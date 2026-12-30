@@ -14,7 +14,7 @@ async function signOut() {
 function NavBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-500 text-[10px] font-bold text-white">
+    <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-amber-200 text-[10px] font-bold text-amber-900">
       {count > 9 ? "9+" : count}
     </span>
   );
@@ -36,7 +36,7 @@ function ReviewChip({ href, label, count }: ReviewQueue) {
       }`}
     >
       {label}
-      <span className={`rounded-full px-1.5 text-[11px] ${active ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-400"}`}>
+      <span className={`rounded-full px-1.5 text-[11px] ${active ? "bg-amber-200 text-amber-900" : "bg-slate-100 text-slate-400"}`}>
         {count ?? "?"}
       </span>
     </Link>

@@ -88,7 +88,7 @@ export function SeriesAddDatesForm({
               <button
                 type="button"
                 onClick={() => setDates(dates.filter((_, j) => j !== i))}
-                className="text-sm font-semibold text-rose-700"
+                className="text-sm font-semibold text-slate-600 hover:text-rose-700"
               >
                 Remove
               </button>
@@ -151,7 +151,7 @@ export function SeriesAddDatesForm({
         type="button"
         onClick={submit}
         disabled={pending || !dates.some(Boolean) || !title.trim()}
-        className="mt-6 rounded-full bg-(--color-ink) px-5 py-3 text-sm font-semibold text-(--color-mist) disabled:opacity-50"
+        className="mt-6 rounded-full bg-btn px-5 py-3 text-sm font-medium text-btn-ink disabled:opacity-50"
       >
         {pending ? "Adding…" : "Add dates"}
       </button>

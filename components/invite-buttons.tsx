@@ -125,7 +125,7 @@ export function InviteButtons({ entity, platforms }: InviteButtonsProps) {
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-(--color-pine-solid) px-4 py-3 text-sm font-semibold text-white transition hover:bg-(--color-pine-solid)/90"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-tint px-4 py-3 text-sm font-semibold text-tint-ink transition hover:opacity-90"
           >
             <PlatformIcon platform={platform} className="h-4 w-4" />
             Join {PLATFORM_LABELS[platform]} group
@@ -143,7 +143,7 @@ export function InviteButtons({ entity, platforms }: InviteButtonsProps) {
         href={TELEGRAM_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-(--color-pine-solid) px-4 py-3 text-sm font-semibold text-white transition hover:bg-(--color-pine-solid)/90"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-tint px-4 py-3 text-sm font-semibold text-tint-ink transition hover:opacity-90"
       >
         Join our Telegram group for access
       </a>
@@ -157,7 +157,7 @@ export function InviteButtons({ entity, platforms }: InviteButtonsProps) {
         href={TELEGRAM_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-(--color-pine-solid) px-4 py-3 text-sm font-semibold text-white transition hover:bg-(--color-pine-solid)/90"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-tint px-4 py-3 text-sm font-semibold text-tint-ink transition hover:opacity-90"
       >
         Request access via Telegram
       </a>
@@ -171,7 +171,7 @@ export function InviteButtons({ entity, platforms }: InviteButtonsProps) {
           type="button"
           onClick={handleStart}
           disabled={verifying}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-(--color-pine-solid) px-4 py-3 text-sm font-semibold text-white transition hover:bg-(--color-pine-solid)/90 disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-tint px-4 py-3 text-sm font-semibold text-tint-ink transition hover:opacity-90 disabled:opacity-60"
         >
           {verifying
             ? "Verifying…"

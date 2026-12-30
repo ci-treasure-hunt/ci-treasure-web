@@ -486,7 +486,7 @@ export function ProfileEditForm({
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-full bg-(--color-ink) px-8 py-3 text-sm font-semibold text-(--color-mist) shadow-sm transition hover:bg-slate-800 disabled:opacity-50"
+            className="rounded-full bg-btn px-8 py-3 text-sm font-medium text-btn-ink shadow-sm transition hover:opacity-90 disabled:opacity-50"
           >
             {isPending ? "Saving..." : "Save changes"}
           </button>
@@ -542,7 +542,7 @@ export function ProfileEditForm({
                       type="button"
                       onClick={handleRequestDeletion}
                       disabled={dangerPending}
-                      className="rounded-full bg-rose-700 dark:bg-solid-rose px-5 py-2 text-sm font-semibold text-white transition hover:bg-rose-800 dark:hover:bg-solid-rose/90 disabled:opacity-50"
+                      className="rounded-full bg-stop px-5 py-2 text-sm font-semibold text-stop-ink transition hover:opacity-90 disabled:opacity-50"
                     >
                       Confirm request
                     </button>
@@ -698,7 +698,7 @@ function PhotoUploadSection({
               accept="image/*"
               onChange={handleFileChange}
               disabled={isPending || isCompressing}
-              className="w-full text-sm text-slate-700 file:mr-3 file:rounded-full file:border-0 file:bg-(--color-ink) file:px-4 file:py-2 file:text-xs file:font-semibold file:text-(--color-mist)"
+              className="w-full text-sm text-slate-700 file:mr-3 file:rounded-full file:border-0 file:bg-tint file:px-4 file:py-2 file:text-xs file:font-semibold file:text-tint-ink"
             />
             <p className="mt-1 text-xs text-slate-500">JPEG, PNG, or WEBP. Uploads as soon as you choose it.</p>
           </Field>

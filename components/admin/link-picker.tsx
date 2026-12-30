@@ -160,7 +160,7 @@ export function LinkPicker({
                 type="button"
                 onClick={() => onChange(items.filter((_, i) => i !== index))}
                 aria-label={`Remove ${item.name}`}
-                className="justify-self-start py-1 text-sm font-semibold text-rose-700"
+                className="justify-self-start py-1 text-sm font-semibold text-slate-600 hover:text-rose-700"
               >
                 Remove
               </button>
