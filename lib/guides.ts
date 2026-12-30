@@ -4,7 +4,6 @@ import matter from "gray-matter";
 import { marked } from "marked";
 
 import { getSiteStats } from "@/lib/site-stats";
-import { SITE_OG_IMAGE, SITE_URL } from "@/lib/site";
 
 // I-148. Same files-in-git approach as lib/content-pages.ts (/about, /faq): Jan writes and edits
 // the prose in the private ci-treasure-hunt repo, where the drafts carry editorial <!-- --> notes,
@@ -18,7 +17,6 @@ export type GuideFrontmatter = {
   title: string;
   description: string;
   keywords?: string[];
-  ogImage?: string;
   author?: string;
   published?: string;
   updated?: string;
@@ -64,6 +62,23 @@ export const GUIDE_SECTIONS: { title: string; intro: string; slugs: string[] }[]
 ];
 
 const GUIDE_ORDER = GUIDE_SECTIONS.flatMap((s) => s.slugs);
+
+// "Read next" at the end of a text follows the reading order above. The exceptions: someone who
+// arrives on the comparison from a search needs the introduction, and the two texts for organizers
+// point at each other instead of falling off the end.
+const NEXT_OVERRIDES: Record<string, string> = {
+  "contact-improvisation-vs-other-practices": "what-is-contact-improvisation",
+  "how-to-become-a-ci-teacher": "how-to-start-a-ci-jam",
+};
+
+/** The text to read after this one. A text missing from the groups points at the first one. */
+export function nextGuideSlug(slug: string): string {
+  return NEXT_OVERRIDES[slug] ?? GUIDE_ORDER[GUIDE_ORDER.indexOf(slug) + 1] ?? GUIDE_ORDER[0];
+}
+
+export function guideSectionTitle(slug: string): string {
+  return (GUIDE_SECTIONS.find((s) => s.slugs.includes(slug)) ?? GUIDE_SECTIONS[GUIDE_SECTIONS.length - 1]).title;
+}
 
 /** Menu label, breadcrumb and heading of the section. The addresses stay /guides/... */
 export const GUIDES_LABEL = "Learn about CI";
@@ -194,14 +209,6 @@ export function formatGuideDate(iso: string): string {
   });
 }
 
-export function guideOgImage(frontmatter: GuideFrontmatter): string {
-  // Guides carry `ogImage: default`, meaning "no bespoke image, use the site card". A real path
-  // is honoured if one is ever set.
-  const value = frontmatter.ogImage;
-  if (!value || value === "default") return SITE_OG_IMAGE;
-  return value.startsWith("http") ? value : `${SITE_URL}${value}`;
-}
-
 function normalizeFrontmatter(data: Record<string, unknown>, slug: string): GuideFrontmatter {
   const keywords = data.keywords;
   return {
@@ -213,7 +220,6 @@ function normalizeFrontmatter(data: Record<string, unknown>, slug: string): Guid
       : typeof keywords === "string"
         ? keywords.split(",").map((k) => k.trim())
         : undefined,
-    ogImage: typeof data.ogImage === "string" ? data.ogImage : undefined,
     author: typeof data.author === "string" ? data.author : undefined,
     published: toIsoDate(data.published),
     updated: toIsoDate(data.updated),

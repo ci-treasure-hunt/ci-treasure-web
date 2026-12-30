@@ -21,7 +21,7 @@ type FontKey = keyof typeof FONTS;
 
 let fontsReady: Promise<void> | null = null;
 
-function loadFonts(): Promise<void> {
+export function loadFonts(): Promise<void> {
   fontsReady ??= Promise.all(
     Object.values(FONTS).map(async (name) => {
       const data = await readFile(join(process.cwd(), "assets/title-card", `${name}.ttf`));

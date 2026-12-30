@@ -289,5 +289,5 @@ though where the line falls depends who you ask.
 ---
 
 *Part of [Learn about CI](/guides) on CI Treasure Hunt. Start here: [What Is
-Contact Improvisation?](/guides/what-is-contact-improvisation) · Next: [Jam
+Contact Improvisation?](/guides/what-is-contact-improvisation) · Related: [Jam
 Etiquette](/guides/contact-improvisation-jam-etiquette)*

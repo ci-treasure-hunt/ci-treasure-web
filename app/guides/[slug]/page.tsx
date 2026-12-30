@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { formatGuideDate, getGuide, getGuideSlugs, guideOgImage, GUIDES_LABEL } from "@/lib/guides";
+import { formatGuideDate, getGuide, getGuideSlugs, GUIDES_LABEL, nextGuideSlug } from "@/lib/guides";
 import { SITE_URL } from "@/lib/site";
 
 // I-172: no timed revalidation. This page's content is markdown in content/, so it can only
@@ -25,7 +25,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!guide) return {};
   const { frontmatter } = guide;
   const url = `${SITE_URL}/guides/${frontmatter.slug}`;
-  const image = guideOgImage(frontmatter);
 
   return {
     // No brand suffix: every guide title is already at or near the ~60-character SERP limit
@@ -44,13 +43,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       publishedTime: frontmatter.published,
       modifiedTime: frontmatter.updated,
-      images: [{ url: image, width: 1280, height: 1024, type: "image/jpeg" }],
+      // No images here or under twitter: opengraph-image.tsx next to this file supplies them.
     },
     twitter: {
       card: "summary_large_image",
       title: frontmatter.title,
       description: frontmatter.description,
-      images: [image],
     },
   };
 }
@@ -62,6 +60,7 @@ export default async function GuidePage({ params }: Props) {
 
   const { frontmatter, heading, html, readingMinutes } = guide;
   const url = `${SITE_URL}/guides/${frontmatter.slug}`;
+  const next = await getGuide(nextGuideSlug(slug));
 
   // Article, not FAQPage: Google deprecated FAQ rich results for most sites in August 2023, and
   // several of these guides carry question-shaped headings that would otherwise invite marking up
@@ -81,7 +80,7 @@ export default async function GuidePage({ params }: Props) {
       name: "CI Treasure Hunt",
       url: SITE_URL,
     },
-    image: guideOgImage(frontmatter),
+    image: `${url}/opengraph-image`,
   };
 
   const breadcrumbJsonLd = {
@@ -141,6 +140,32 @@ export default async function GuidePage({ params }: Props) {
           className="prose prose-slate max-w-none prose-headings:font-serif prose-h2:mt-10 prose-a:text-(--color-pine) prose-a:no-underline hover:prose-a:underline prose-th:text-left prose-table:block prose-table:overflow-x-auto"
           dangerouslySetInnerHTML={{ __html: html }}
         />
+
+        {next && (
+          <Link
+            href={`/guides/${next.frontmatter.slug}`}
+            className="group mt-10 block rounded-2xl border border-(--color-sand-strong) border-l-4 border-l-(--color-pine) bg-card p-6 shadow-sm transition hover:border-(--color-pine) hover:shadow-md"
+          >
+            <span className="text-sm font-medium text-(--color-pine)">Read next</span>
+            <span className="mt-1 block font-serif text-2xl text-slate-950 group-hover:underline">
+              {next.heading} →
+            </span>
+            <span className="mt-2 block text-base leading-7 text-slate-600">
+              {next.frontmatter.description}
+            </span>
+          </Link>
+        )}
+        <p className="mt-6 text-base text-slate-600">
+          Ready to dance? Look for{" "}
+          <Link href="/" className="text-(--color-pine) hover:underline">
+            events
+          </Link>{" "}
+          or{" "}
+          <Link href="/communities" className="text-(--color-pine) hover:underline">
+            a community near you
+          </Link>
+          .
+        </p>
       </div>
     </main>
   );
