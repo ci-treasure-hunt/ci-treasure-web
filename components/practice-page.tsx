@@ -6,7 +6,10 @@ import { CompactTeacherRow } from "@/components/compact-entity-row";
 import { EventCard } from "@/components/event-card";
 import { PracticeCommunities } from "@/components/practice-communities";
 import { PracticeGuideLink } from "@/components/practice-guide-link";
+import { ExpandableGrid } from "@/components/expandable-grid";
 import { ExpandableList } from "@/components/expandable-list";
+import { SectionNav } from "@/components/section-nav";
+import { getPracticeCommunities } from "@/lib/communities";
 import { getPracticeEvents, getUpcomingEvents } from "@/lib/events";
 import type { PracticePageConfig } from "@/lib/practice-pages";
 import { SITE_URL, SITE_OG_IMAGE } from "@/lib/site";
@@ -44,14 +47,23 @@ function getTodayDateKey() {
 export async function PracticePage({ config }: { config: PracticePageConfig }) {
   const { practice, label, title, intro, accent, teachersNote, resources } = config;
   const today = getTodayDateKey();
-  const [{ events, error }, teachers, allUpcoming] = await Promise.all([
+  const [{ events, error }, teachers, communities, allUpcoming] = await Promise.all([
     getPracticeEvents(practice, today),
-    getPracticeTeachers(practice, today),
+    getPracticeTeachers([practice], today),
+    getPracticeCommunities([practice]),
     // For the "See events" links below: the same list, over all practices, that the link opens.
     resources.some((r) => r.feature) ? getUpcomingEvents(today) : null,
   ]);
   const listedFeatures = new Set(allUpcoming?.events.flatMap((e) => e.features) ?? []);
   const countryCount = new Set(events.map((e) => e.country)).size;
+  // On a page with method cards the last section is about the methods, elsewhere it is general reading.
+  const resourcesTitle = resources.some((r) => r.feature) ? "Methods" : "Learn more";
+  const sections = [
+    { id: "events", label: "Events", show: events.length > 0 },
+    { id: "communities", label: "Communities", show: communities.length > 0 },
+    { id: "teachers", label: "Teachers", show: teachers.length > 0 },
+    { id: "learn-more", label: resourcesTitle, show: resources.length > 0 },
+  ];
 
   return (
     <main className="min-h-screen bg-(--color-mist) px-5 py-10 sm:px-8 lg:px-10">
@@ -64,7 +76,7 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
             </div>
           </div>
           {events.length > 0 && (
-            <div className="flex gap-8 bg-card px-6 py-4 text-sm font-medium text-slate-700 sm:px-8">
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-3 bg-card px-6 py-4 text-sm font-medium text-slate-700 sm:px-8">
               <span className="flex items-center gap-2">
                 <CalendarDays className="size-4 text-(--color-pine)" />
                 {events.length} upcoming {events.length === 1 ? "event" : "events"}
@@ -72,11 +84,12 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
               <span className="text-slate-500">
                 in {countryCount} {countryCount === 1 ? "country" : "countries"}
               </span>
+              <SectionNav sections={sections} />
             </div>
           )}
         </header>
 
-        <section className="mb-12">
+        <section id="events" className="mb-12 scroll-mt-24">
           <h2 className="mb-4 font-serif text-2xl text-slate-950">Upcoming events</h2>
           {error && <p className="mb-6 text-sm text-rose-600">{error}</p>}
           {!error && events.length === 0 && (
@@ -88,11 +101,11 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
               to hear about new ones.
             </p>
           )}
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ExpandableGrid initialCount={9} itemLabel="events">
             {events.map((event) => (
               <EventCard key={event.id} event={event} />
             ))}
-          </div>
+          </ExpandableGrid>
           <p className="mt-6 text-sm text-slate-600">
             Organizing {/^[aeiou]/i.test(label) ? "an" : "a"} {label} event of two days or more?{" "}
             <Link href="/events/new" className="font-medium text-(--color-pine) hover:underline">
@@ -101,10 +114,12 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
           </p>
         </section>
 
-        <PracticeCommunities practices={[practice]} className="mb-12" />
+        <div id="communities" className="scroll-mt-24">
+          <PracticeCommunities practices={[practice]} className="mb-12" />
+        </div>
 
         {teachers.length > 0 && (
-          <section className="mb-12">
+          <section id="teachers" className="mb-12 scroll-mt-24">
             <h2 className="mb-2 font-serif text-2xl text-slate-950">Teachers</h2>
             <p className="mb-4 text-sm text-slate-600">{teachersNote}</p>
             <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-card">
@@ -120,8 +135,8 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
         )}
 
         {resources.length > 0 && (
-          <section>
-            <h2 className="mb-4 font-serif text-2xl text-slate-950">Learn more</h2>
+          <section id="learn-more" className="scroll-mt-24">
+            <h2 className="mb-4 font-serif text-2xl text-slate-950">{resourcesTitle}</h2>
             <ul className="grid gap-4 md:grid-cols-3">
               {resources.map((r) => (
                 <li key={r.href} className="flex flex-col rounded-xl border border-(--color-sand-strong) bg-card p-5">

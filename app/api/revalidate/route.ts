@@ -269,9 +269,10 @@ export async function POST(request: NextRequest) {
       invalidateSnapshot(CACHE_TAGS.profiles);
       revalidatePath("/teachers");
       // I-197: a practice page lists the teachers carrying its tag (old side too, for a removed tag).
-      for (const { practice, path } of PRACTICE_PAGES) {
-        if ([rec, old].some((r) => Array.isArray(r?.discipline) && r.discipline.includes(practice))) revalidatePath(path);
-      }
+      const taggedWith = (practice: string) =>
+        [rec, old].some((r) => Array.isArray(r?.discipline) && r.discipline.includes(practice));
+      for (const { practice, path } of PRACTICE_PAGES) if (taggedWith(practice)) revalidatePath(path);
+      if (WATER_PRACTICES.some(taggedWith)) revalidatePath("/water-dance");
       revalidateCountryFor(rec, old);
       pages.ownSlugs("/teachers", rec, old);
       // Pages that show this person's name: the events crediting them, and the venues and

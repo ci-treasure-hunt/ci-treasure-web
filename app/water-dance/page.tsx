@@ -3,15 +3,21 @@ import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 
 import { EventCard } from "@/components/event-card";
+import { CompactTeacherRow } from "@/components/compact-entity-row";
+import { ExpandableGrid } from "@/components/expandable-grid";
+import { ExpandableList } from "@/components/expandable-list";
 import { FbGroupLinks } from "@/components/fb-group-links";
 import { PracticeCommunities } from "@/components/practice-communities";
 import { PracticeGuideLink } from "@/components/practice-guide-link";
+import { SectionNav } from "@/components/section-nav";
+import { getPracticeCommunities } from "@/lib/communities";
 import { FB_WATER_GROUP } from "@/lib/fb-groups";
 import { getWaterEvents, WATER_FEATURE } from "@/lib/events";
 import type { EventListItem } from "@/lib/event-display";
 import { WATER_PRACTICES } from "@/lib/practice-family";
 import { WATER_DANCE_ACCENT } from "@/lib/practice-pages";
 import { SITE_URL, SITE_OG_IMAGE } from "@/lib/site";
+import { getPracticeTeachers } from "@/lib/teachers";
 
 // I-162 follow-up (2026-11-27): one page for everything that happens in water, on the I-167
 // listing-page pattern. Three strands in one chronological list, each card labelled, rather than
@@ -64,7 +70,12 @@ function waterStrands(event: EventListItem) {
 }
 
 export default async function WaterDancePage() {
-  const { events, error } = await getWaterEvents(getTodayDateKey());
+  const today = getTodayDateKey();
+  const [{ events, error }, teachers, communities] = await Promise.all([
+    getWaterEvents(today),
+    getPracticeTeachers(WATER_PRACTICES, today),
+    getPracticeCommunities(WATER_PRACTICES),
+  ]);
   const countryCount = new Set(events.map((e) => e.country)).size;
 
   return (
@@ -83,7 +94,7 @@ export default async function WaterDancePage() {
             </div>
           </div>
           {events.length > 0 && (
-            <div className="flex gap-8 bg-card px-6 py-4 text-sm font-medium text-slate-700 sm:px-8">
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-3 bg-card px-6 py-4 text-sm font-medium text-slate-700 sm:px-8">
               <span className="flex items-center gap-2">
                 <CalendarDays className="size-4 text-(--color-pine)" />
                 {events.length} upcoming {events.length === 1 ? "event" : "events"}
@@ -93,6 +104,13 @@ export default async function WaterDancePage() {
                   in {countryCount} {countryCount === 1 ? "country" : "countries"}
                 </span>
               )}
+              <SectionNav
+                sections={[
+                  { id: "events", label: "Events", show: true },
+                  { id: "communities", label: "Communities", show: communities.length > 0 },
+                  { id: "teachers", label: "Teachers", show: teachers.length > 0 },
+                ]}
+              />
             </div>
           )}
         </header>
@@ -115,7 +133,9 @@ export default async function WaterDancePage() {
           </p>
         )}
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <section id="events" className="scroll-mt-24">
+          <h2 className="mb-4 font-serif text-2xl text-slate-950">Upcoming events</h2>
+          <ExpandableGrid initialCount={9} itemLabel="events">
           {events.map((event) => {
             const strands = waterStrands(event);
             return (
@@ -127,9 +147,30 @@ export default async function WaterDancePage() {
               </div>
             );
           })}
+          </ExpandableGrid>
+        </section>
+
+        <div id="communities" className="scroll-mt-24">
+          <PracticeCommunities practices={WATER_PRACTICES} className="mt-12" />
         </div>
 
-        <PracticeCommunities practices={WATER_PRACTICES} className="mt-12" />
+        {teachers.length > 0 && (
+          <section id="teachers" className="mt-12 scroll-mt-24">
+            <h2 className="mb-2 font-serif text-2xl text-slate-950">Teachers</h2>
+            <p className="mb-4 text-sm text-slate-600">
+              Teachers in our directory whose work includes water dance or aquatic bodywork.
+            </p>
+            <div className="divide-y divide-(--color-sand-strong) overflow-hidden rounded-xl border border-(--color-sand-strong) bg-card">
+              <ExpandableList
+                itemLabel="teachers"
+                initialCount={12}
+                items={teachers.map((t) => (
+                  <CompactTeacherRow key={t.slug} teacher={t} />
+                ))}
+              />
+            </div>
+          </section>
+        )}
 
         <PracticeGuideLink className="mt-8" />
       </div>
