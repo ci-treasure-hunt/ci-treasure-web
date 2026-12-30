@@ -113,19 +113,9 @@ export const CONTACTANGO_PAGE: PracticePageConfig = {
       description: "The scene's own calendar, with regular evenings too, and a text about how the dance came about.",
     },
     {
-      href: "https://contactango.info/",
-      name: "Contactango München",
-      description: "Seasonal festivals in Munich and a summer camp in Tuscany (in German).",
-    },
-    {
       href: "https://gabrielekoch.net/international-festival-of-contact-improvisation-tango/",
       name: "International Festival of Contact Improvisation & Tango",
       description: "Festival in Wuppertal every February, with a summer edition in Barnin.",
-    },
-    {
-      href: "https://www.contactango.ch/",
-      name: "ContacTango Zürich",
-      description: "Workshops and open dance evenings in Zurich (in German).",
     },
   ],
 };
