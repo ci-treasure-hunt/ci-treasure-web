@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, ExternalLink } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 
 import { CompactTeacherRow } from "@/components/compact-entity-row";
 import { EventCard } from "@/components/event-card";
@@ -8,6 +8,7 @@ import { PracticeCommunities } from "@/components/practice-communities";
 import { PracticeGuideLink } from "@/components/practice-guide-link";
 import { ExpandableGrid } from "@/components/expandable-grid";
 import { ExpandableList } from "@/components/expandable-list";
+import { ResourceCard } from "@/components/resource-card";
 import { SectionNav } from "@/components/section-nav";
 import { getPracticeCommunities } from "@/lib/communities";
 import { getPracticeEvents, getUpcomingEvents } from "@/lib/events";
@@ -139,27 +140,17 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
             <h2 className="mb-4 font-serif text-2xl text-slate-950">{resourcesTitle}</h2>
             <ul className="grid gap-4 md:grid-cols-3">
               {resources.map((r) => (
-                <li key={r.href} className="flex flex-col rounded-xl border border-(--color-sand-strong) bg-card p-5">
-                  <a
-                    href={r.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 self-start font-serif text-lg text-slate-900 hover:underline"
-                  >
-                    {r.name}
-                    <ExternalLink className="size-4 text-slate-400" aria-hidden="true" />
-                  </a>
-                  <p className="mt-1 text-sm leading-6 text-slate-600">{r.description}</p>
-                  {r.feature && listedFeatures.has(r.feature) && (
-                    <Link
-                      href={`/?discipline=all&features=${r.feature}`}
-                      aria-label={`See ${r.name} events`}
-                      className="mt-auto self-start pt-3 text-sm font-medium text-(--color-pine) hover:underline"
-                    >
-                      See events →
-                    </Link>
-                  )}
-                </li>
+                <ResourceCard
+                  key={r.href}
+                  href={r.href}
+                  name={r.name}
+                  description={r.description}
+                  link={
+                    r.feature && listedFeatures.has(r.feature)
+                      ? { href: `/?discipline=all&features=${r.feature}`, label: "See events", ariaLabel: `See ${r.name} events` }
+                      : undefined
+                  }
+                />
               ))}
             </ul>
           </section>

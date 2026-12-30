@@ -4,12 +4,13 @@ import { CalendarDays } from "lucide-react";
 
 import { EventCard } from "@/components/event-card";
 import { CompactTeacherRow } from "@/components/compact-entity-row";
-import { ExpandableGrid } from "@/components/expandable-grid";
 import { ExpandableList } from "@/components/expandable-list";
 import { FbGroupLinks } from "@/components/fb-group-links";
 import { PracticeCommunities } from "@/components/practice-communities";
 import { PracticeGuideLink } from "@/components/practice-guide-link";
+import { ResourceCard } from "@/components/resource-card";
 import { SectionNav } from "@/components/section-nav";
+import { WaterEvents } from "@/components/water-events";
 import { getPracticeCommunities } from "@/lib/communities";
 import { FB_WATER_GROUP } from "@/lib/fb-groups";
 import { getWaterEvents, WATER_FEATURE } from "@/lib/events";
@@ -18,11 +19,12 @@ import { WATER_PRACTICES } from "@/lib/practice-family";
 import { WATER_DANCE_ACCENT } from "@/lib/practice-pages";
 import { SITE_URL, SITE_OG_IMAGE } from "@/lib/site";
 import { getPracticeTeachers } from "@/lib/teachers";
+import { WATER_GROUPS, WATER_STRANDS, type WaterStrandId } from "@/lib/water-practices";
 
 // I-162 follow-up (2026-11-27): one page for everything that happens in water, on the I-167
 // listing-page pattern. Three strands in one chronological list, each card labelled, rather than
-// sections: with 3-10 upcoming events per strand, sections would look empty. Split into filters
-// or separate pages only once a strand outgrows that.
+// sections. Filter buttons per strand since 2026-12-30 (I-197), when bodywork trainings started to
+// outnumber the dance events.
 
 const PATH = "/water-dance";
 const TITLE = "Water Dance & Aquatic Movement Events Worldwide";
@@ -60,14 +62,16 @@ function getTodayDateKey() {
 }
 
 function waterStrands(event: EventListItem) {
-  const strands: string[] = [];
-  if (event.discipline.includes("water_dance")) strands.push("Water dance");
-  if (event.discipline.includes("aquatic_bodywork")) strands.push("Aquatic bodywork");
+  const strands: WaterStrandId[] = [];
+  if (event.discipline.includes("water_dance")) strands.push("water-dance");
+  if (event.discipline.includes("aquatic_bodywork")) strands.push("aquatic-bodywork");
   if (event.features.includes(WATER_FEATURE) && event.discipline.includes("contact_improvisation")) {
-    strands.push("CI in water");
+    strands.push("ci-in-water");
   }
   return strands;
 }
+
+const strandLabel = (id: WaterStrandId) => WATER_STRANDS.find((s) => s.id === id)?.label;
 
 export default async function WaterDancePage() {
   const today = getTodayDateKey();
@@ -109,6 +113,7 @@ export default async function WaterDancePage() {
                   { id: "events", label: "Events", show: true },
                   { id: "communities", label: "Communities", show: communities.length > 0 },
                   { id: "teachers", label: "Teachers", show: teachers.length > 0 },
+                  { id: "ways-to-practice", label: "Ways to practice", show: true },
                 ]}
               />
             </div>
@@ -134,20 +139,32 @@ export default async function WaterDancePage() {
         )}
 
         <section id="events" className="scroll-mt-24">
+          {/* Jump targets of the cards below; WaterEvents reads the same names as the filter. */}
+          {WATER_STRANDS.map((s) => (
+            <span key={s.id} id={s.id} className="block scroll-mt-24" />
+          ))}
           <h2 className="mb-4 font-serif text-2xl text-slate-950">Upcoming events</h2>
-          <ExpandableGrid initialCount={9} itemLabel="events">
-          {events.map((event) => {
-            const strands = waterStrands(event);
-            return (
-              <div key={event.id} className="flex flex-col gap-2">
-                {strands.length > 0 && (
-                  <p className="text-xs font-medium uppercase tracking-wide text-[#1f6f8b] dark:text-[#7cc4dd]">{strands.join(" · ")}</p>
-                )}
-                <EventCard event={event} />
-              </div>
-            );
-          })}
-          </ExpandableGrid>
+          {events.length > 0 && (
+            <WaterEvents
+              items={events.map((event) => {
+                const strands = waterStrands(event);
+                return {
+                  id: event.id,
+                  strands,
+                  card: (
+                    <>
+                      {strands.length > 0 && (
+                        <p className="text-xs font-medium uppercase tracking-wide text-[#1f6f8b] dark:text-[#7cc4dd]">
+                          {strands.map(strandLabel).join(" · ")}
+                        </p>
+                      )}
+                      <EventCard event={event} />
+                    </>
+                  ),
+                };
+              })}
+            />
+          )}
         </section>
 
         <div id="communities" className="scroll-mt-24">
@@ -171,6 +188,21 @@ export default async function WaterDancePage() {
             </div>
           </section>
         )}
+
+        <section id="ways-to-practice" className="mt-12 scroll-mt-24">
+          <h2 className="font-serif text-2xl text-slate-950">Ways to practice</h2>
+          {WATER_GROUPS.map((group) => (
+            <div key={group.title} className="mt-6">
+              <h3 className="font-serif text-xl text-slate-900">{group.title}</h3>
+              <p className="mt-1 mb-4 max-w-3xl text-sm leading-6 text-slate-600">{group.intro}</p>
+              <ul className={`grid gap-4 ${group.cards.length === 2 ? "md:grid-cols-2" : "md:grid-cols-2 lg:grid-cols-3"}`}>
+                {group.cards.map((card) => (
+                  <ResourceCard key={card.name} {...card} />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
 
         <PracticeGuideLink className="mt-8" />
       </div>
