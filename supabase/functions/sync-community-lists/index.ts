@@ -78,7 +78,9 @@ const LISTS: ListDef[] = [
   { key: 'spain-portugal', title: 'SPAIN & PORTUGAL', globe: '🌍', group: 'EUROPE, MIDDLE EAST & AFRICA', countries: ['ES', 'PT', 'AD'] },
   { key: 'italy-greece-malta', title: 'ITALY, GREECE & MALTA', globe: '🌍', group: 'EUROPE, MIDDLE EAST & AFRICA', countries: ['IT', 'GR', 'MT', 'SM', 'CY'], regions: ['Southern Europe'] },
   { key: 'russia-caucasus-mideast-africa', title: 'RUSSIA, CAUCASUS, MIDDLE EAST & AFRICA', globe: '🌍', group: 'EUROPE, MIDDLE EAST & AFRICA', countries: ['RU', 'BY', 'GE', 'AM', 'AZ', 'TR', 'IL', 'AE'], regions: ['Russia & Belarus', 'West Asia & Caucasus', 'Africa'] },
-  { key: 'asia', title: 'ASIA', globe: '🌏', group: 'ASIA-PACIFIC', countries: [], regions: ['East Asia', 'Southeast Asia', 'South Asia', 'Central Asia'], areas: ['Asia'], alphabetical: true },
+  // Asia was one list until it outgrew one message (2026-12-30). Asia-wide groups sit in the overview.
+  { key: 'east-central-asia', title: 'EAST & CENTRAL ASIA', globe: '🌏', group: 'ASIA-PACIFIC', countries: [], regions: ['East Asia', 'Central Asia'], alphabetical: true },
+  { key: 'south-southeast-asia', title: 'SOUTH & SOUTHEAST ASIA', globe: '🌏', group: 'ASIA-PACIFIC', countries: [], regions: ['South Asia', 'Southeast Asia'], alphabetical: true },
   { key: 'australia-nz', title: 'AUSTRALIA & NEW ZEALAND', globe: '🌏', group: 'ASIA-PACIFIC', countries: ['AU', 'NZ'], regions: ['Oceania'] },
 ]
 
@@ -256,7 +258,8 @@ function renderCommunityLists(all: Community[], overviewUrl: string): Rendered[]
   const byList = new Map<string, Community[]>()
   const unplaced: Community[] = []
   for (const c of all) {
-    if (area(c) === 'Worldwide' && !listFor(c)) continue // worldwide resources live in Jan's overview
+    // Worldwide and Asia-wide groups belong to no list: they're listed in the overview.
+    if (!c.country && !listFor(c) && area(c) !== 'Americas') continue
     const l = listFor(c)
     if (!l) { unplaced.push(c); continue }
     byList.set(l.key, [...(byList.get(l.key) ?? []), c])
@@ -371,8 +374,11 @@ function renderChatLists(all: Community[]): Rendered[] {
 // list in several parts links each part. `link(key, part)` gives the message link or null.
 function renderOverview(lists: Rendered[], all: Community[], link: (key: string, part: number) => string | null, eventList: string | null): string {
   const types = new Set(all.map(c => c.type ?? ''))
-  // Worldwide groups (Family CI, CI & Acrobatics) belong to no list: they're listed here in full.
-  const worldwide = all.filter(c => area(c) === 'Worldwide' && !listFor(c)).sort((x, y) => x.name.localeCompare(y.name)).map(communityLine)
+  // Worldwide groups (Family CI, CI & Acrobatics) and Asia-wide ones belong to no list: they're
+  // listed here in full.
+  const unlisted = (ar: ReturnType<typeof area>) =>
+    all.filter(c => !c.country && !listFor(c) && area(c) === ar).sort((x, y) => x.name.localeCompare(y.name)).map(communityLine)
+  const worldwide = unlisted('Worldwide')
   // Only types that published communities still have (Studio or Space moved to venues).
   const legend = Object.entries(TYPE_EMOJI).filter(([t]) => types.has(t)).map(([t, e]) => `${e} ${escapeHtml(t)}`).join(' · ')
   const groups: string[] = []
@@ -391,7 +397,8 @@ function renderOverview(lists: Rendered[], all: Community[], link: (key: string,
       })
       return `→ ${escapeHtml(name)}: ${named.join(' · ')}`
     })
-    groups.push(`${globe} ${escapeHtml(g)}\n${lines.join('\n')}`)
+    const regionWide = g === 'ASIA-PACIFIC' ? unlisted('Asia-Pacific') : []
+    groups.push(`${globe} ${escapeHtml(g)}\n${[...regionWide, ...lines].join('\n')}`)
   }
   return [
     OVERVIEW_TITLE, '', 'Find your CI community!', 'Last updated: {DATE}', RULE, legend, RULE, '',
