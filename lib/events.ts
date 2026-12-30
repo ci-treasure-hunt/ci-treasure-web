@@ -240,7 +240,7 @@ export function linkSortKey(type: string): number {
   return LINK_CANONICAL_ORDER[type] ?? 14;
 }
 
-function normalizeLinkItems(payload: unknown): LinkItem[] {
+export function normalizeLinkItems(payload: unknown): LinkItem[] {
   const rawItems =
     typeof payload === "object" && payload && "items" in payload
       ? (payload as { items?: unknown[] }).items

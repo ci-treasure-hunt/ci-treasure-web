@@ -51,6 +51,7 @@ const SECTIONS = [
   { href: "/admin/events/queue", label: "Publish queue" },
   { href: "/admin/series", label: "Series" },
   { href: "/admin/country-alerts", label: "Country alerts" },
+  { href: "/admin/clicks", label: "Link clicks" },
 ];
 
 const navLinkClass =

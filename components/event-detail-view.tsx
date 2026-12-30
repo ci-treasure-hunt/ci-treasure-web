@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarDays, Clock3, ExternalLink, GraduationCap, Languages, Laptop, MapPin } from "lucide-react";
 
 import { ShareButton } from "@/components/share-button";
+import { TrackedLink } from "@/components/tracked-link";
 import { EventStatusBadge } from "@/components/event-status-badge";
 import { ReportButton } from "@/components/report-button";
 import { SegmentsSection } from "@/components/segments-section";
@@ -523,8 +524,10 @@ export function EventDetailView({
                 <div className="mt-4 flex flex-col gap-3">
                   {visibleLinkItems.length ? (
                     visibleLinkItems.map((item) => (
-                      <a
+                      <TrackedLink
                         key={`${item.type}-${item.url}`}
+                        shortId={event.shortId}
+                        linkType={item.type}
                         href={item.url}
                         target="_blank"
                         // noopener, not noreferrer: organizers need to see citreasurehunt.com in
@@ -536,7 +539,7 @@ export function EventDetailView({
                       >
                         {getLinkLabel(item.type, item.label)}
                         <ExternalLink className="size-4" />
-                      </a>
+                      </TrackedLink>
                     ))
                   ) : (
                     <p className="text-sm leading-6 text-slate-600">

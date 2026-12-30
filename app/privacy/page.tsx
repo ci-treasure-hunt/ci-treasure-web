@@ -74,6 +74,16 @@ export default function PrivacyPage() {
             collected either way. Legal basis: Art.&nbsp;6(1)(f) GDPR, legitimate interest in understanding how the
             site is used and performs so we can improve it.
           </p>
+          <p className="mt-3">
+            We also count how often the links on an event page, such as the registration link, are used, and how
+            often someone follows one of our own links to an event&apos;s registration from a post or an email. For
+            each click we store only the event, the kind of link, where the link was (for example website, Telegram or
+            newsletter) and the time. We do not store your IP address, your browser details or your account with it,
+            and we set no cookie for it, so a click cannot be traced back to you. Links from our posts and emails may
+            also tell the organizer&apos;s website that the visit came from CI Treasure Hunt. Legal basis:
+            Art.&nbsp;6(1)(f) GDPR, legitimate interest in knowing whether listings are useful to dancers and
+            organizers.
+          </p>
         </section>
         <section>
           <h2 className="font-semibold text-slate-950">5. Event data</h2>

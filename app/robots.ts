@@ -176,8 +176,8 @@ export default function robots(): MetadataRoute.Robots {
         // /support (2026-12-10): a click counter that 302s to Buy Me a Coffee (I-173), linked from
         // the footer of every page. Crawled, it was a sitewide "links to redirect" in the
         // 2026-12-07 Ahrefs audit (I-150) and every crawler fetch logged a fake footer click in
-        // support_clicks.
-        disallow: ["/admin", "/dashboard", "/events/*/edit", "/api/", "/support"],
+        // support_clicks. /go/ (I-173) is the same kind of counter for event links in posts.
+        disallow: ["/admin", "/dashboard", "/events/*/edit", "/api/", "/support", "/go/"],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
