@@ -25,6 +25,7 @@ export const ADMIN_PRACTICES: readonly string[] = [
   "capoeira",
   "aikido",
   "acrobatics",
+  "movement_practice",
   "dance_theatre",
 ];
 
