@@ -16,6 +16,8 @@ const WARNING_TEXT: Record<Warning, string> = {
   year_not_stated: "year not stated",
   no_time: "time missing",
   no_place: "city or country missing",
+  no_timezone: "time zone missing",
+  timezone_assumed: "time zone not stated, assumed from where the organizer is based",
   no_price: "price missing",
   no_link: "link missing",
   link_removed: "a link was not usable",
@@ -53,7 +55,8 @@ export function describeEvent(event: ReadEvent, warnings: Warning[], outcome: Sa
   const dates =
     event.end_date === event.start_date ? day(event.start_date) : `${day(event.start_date)} to ${day(event.end_date)}`;
   const times = [event.start_time, event.end_time].filter(Boolean).join(" to ");
-  const place = [event.venue_name, event.city, event.country && countryName(event.country)].filter(Boolean).join(", ");
+  const zone = event.timezone && ` (${event.timezone.replace(/_/g, " ")} time)`;
+  const place = event.format === "online" ? "Online" : [event.venue_name, event.city, event.country && countryName(event.country)].filter(Boolean).join(", ");
   const prices = event.prices.map((p) => {
     const until = p.valid_through ? ` until ${day(p.valid_through)}` : "";
     return `${p.amount} ${p.currency}${p.description ? ` (${p.description}${until})` : until}`;
@@ -62,7 +65,7 @@ export function describeEvent(event: ReadEvent, warnings: Warning[], outcome: Sa
   const contacts = [event.contact_email && "email", ...event.contact_phones.map((p) => p.channel)].filter(Boolean);
   const lines = [
     title,
-    `${event.type.replace("_", " ")}, ${dates}${times ? `, ${times}` : ""}`,
+    `${event.type.replace("_", " ")}, ${dates}${times ? `, ${times}${zone}` : ""}`,
     place && `📍 ${place}`,
     prices.length > 0 && `💶 ${prices.join(", ")}`,
     event.people.length > 0 && `👥 ${event.people.map((p) => p.name).join(", ")}`,

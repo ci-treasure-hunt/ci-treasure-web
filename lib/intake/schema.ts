@@ -26,6 +26,10 @@ export const readEventSchema = z.object({
   start_time: z.string().describe("HH:MM, 24-hour, on the first day. Empty if not stated."),
   end_time: z.string().describe("HH:MM, 24-hour, on the last day. Empty if not stated."),
   format: z.enum(["in_person", "online"]),
+  timezone: z
+    .string()
+    .describe("Only for online events: IANA name of the time zone the times are given in, e.g. Europe/Berlin. Otherwise empty."),
+  timezone_stated: z.boolean().describe("True only if the source itself names the time zone, e.g. CET, EST or Berlin time."),
   city: z.string().describe("English name of the city. Empty if not stated."),
   country: z.string().describe("ISO code, e.g. DE. May follow from a city that is clearly identifiable. Otherwise empty."),
   venue_name: z.string(),

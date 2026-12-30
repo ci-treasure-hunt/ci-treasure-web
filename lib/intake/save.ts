@@ -24,6 +24,7 @@ const BLOCKING: Partial<Record<Warning, string>> = {
   end_before_start: "it ends before it starts",
   date_passed: "it is already over",
   no_place: "the city or country is missing",
+  no_timezone: "it is online and I found no time zone",
 };
 
 export function blockingReason(warnings: Warning[]): string | null {
@@ -97,6 +98,7 @@ export function toFormData(event: ReadEvent, venueId: string | null, linked: Arr
     startTime: event.start_time,
     endTime: event.end_time,
     format: event.format,
+    timezone: event.timezone,
     city: online ? "" : event.city.trim(),
     country: online ? "" : event.country.trim().toUpperCase(),
     venueId: online ? null : venueId,

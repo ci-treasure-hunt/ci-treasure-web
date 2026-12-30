@@ -34,6 +34,8 @@ const good: ReadEvent = {
   start_time: "10:00",
   end_time: "16:00",
   format: "in_person",
+  timezone: "",
+  timezone_stated: false,
   city: "Berlin",
   country: "DE",
   venue_name: "",
@@ -65,7 +67,12 @@ check("running since before the post", warnings({ start_date: "2027-01-09", end_
 check("year not stated", warnings({ year_stated: false }), ["year_not_stated"]);
 check("weekly jam needs no year", warnings({ year_stated: false, recurring: true }), []);
 check("no country", warnings({ country: "" }), ["no_place"]);
-check("online needs no place", warnings({ format: "online", city: "", country: "" }), []);
+const online = { format: "online" as const, city: "", country: "", timezone: "Europe/Berlin", timezone_stated: true };
+check("online needs no place", warnings(online), []);
+check("online without a time zone", warnings({ ...online, timezone: "" }), ["no_timezone"]);
+check("a time zone that does not exist", warnings({ ...online, timezone: "Europe/Nowhere" }), ["no_timezone"]);
+check("abbreviation is not a time zone", warnings({ ...online, timezone: "EST" }), ["no_timezone"]);
+check("time zone assumed", warnings({ ...online, timezone_stated: false }), ["timezone_assumed"]);
 check("no price", warnings({ prices: [] }), ["no_price"]);
 check("link only on the flyer", warnings({}, ""), ["link_not_in_text"]);
 check("unsafe link", warnings({ links: [{ type: "website", url: "javascript:alert(1)" }] }), ["link_removed", "no_link"]);
@@ -81,6 +88,7 @@ check("number without country code", warnings({ contact_phones: [{ channel: "pho
 console.log("--- cleaned values ---");
 const cleaned = checkEvent({ ...good, end_date: "", start_time: "25:00" }, "2027-01-15", text).event;
 check("missing end is the start", cleaned.end_date, "2027-03-06");
+check("time zone only for online events", checkEvent({ ...good, timezone: "Europe/Berlin" }, "2027-01-15", text).event.timezone, "");
 check("impossible time is dropped", cleaned.start_time, "");
 check("link gets https", cleaned.links[0].url, "https://example.org/falling");
 
@@ -171,6 +179,10 @@ check("answer names the kind of contact only", [withContact.includes("protected:
 
 console.log("--- saving ---");
 check("contacts go into the protected fields", [toFormData({ ...good, ...contact }, null, []).contactEmail, toFormData({ ...good, ...contact }, null, []).phoneContacts.length], ["alex@example.org", 1]);
+check("online event is valid with a time zone", validateOrganizerEvent(toFormData({ ...good, ...online }, null, [])), null);
+check("no time zone stops saving", blockingReason(["no_timezone"]), "it is online and I found no time zone");
+check("assumed time zone does not", blockingReason(["timezone_assumed"]), null);
+check("answer shows the time zone", describeEvent({ ...good, ...online }, [], saved, site).includes("10:00 to 16:00 (Europe/Berlin time)\n📍 Online"), true);
 check("missing price does not stop saving", blockingReason(["no_price", "year_not_stated"]), null);
 check("same link, same day", isSameEvent({ ...match, match: "same_link" }, "DE", good), true);
 check("same link, another day", isSameEvent({ ...match, match: "same_link", startDate: "2027-05-01" }, "DE", good), false);

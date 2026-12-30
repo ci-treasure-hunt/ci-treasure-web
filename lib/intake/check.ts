@@ -13,6 +13,8 @@ export type Warning =
   | "year_not_stated"
   | "no_time"
   | "no_place"
+  | "no_timezone"
+  | "timezone_assumed"
   | "no_price"
   | "no_link"
   | "link_removed"
@@ -31,6 +33,19 @@ function parseDay(value: string): Date | null {
 }
 
 const cleanTime = (value: string) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(value) ? value : "");
+
+/** An IANA name such as Europe/Berlin, or "". Abbreviations such as EST ignore summer time. */
+function cleanTimezone(value: string): string {
+  const name = value.trim();
+  if (name !== "UTC" && !name.includes("/")) return "";
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: name });
+    return name;
+  } catch {
+    return "";
+  }
+}
+
 /** A phone number or email address. Dates such as 2027-01-15 are not phone numbers. */
 function hasContact(text: string): boolean {
   return /\+?\d[\d ()-]{8,}\d/.test(text.replace(/\d{4}-\d{2}-\d{2}/g, "date")) || /[\w.+-]+@[\w-]+\.\w/.test(text);
@@ -44,6 +59,8 @@ export function checkEvent(event: ReadEvent, sentOn: string, sourceText: string)
     start_time: cleanTime(event.start_time),
     end_time: cleanTime(event.end_time),
     end_date: event.end_date || event.start_date,
+    // For an event at a place, saving works out the time zone from the place.
+    timezone: event.format === "online" ? cleanTimezone(event.timezone) : "",
   };
 
   const start = parseDay(checked.start_date);
@@ -61,6 +78,10 @@ export function checkEvent(event: ReadEvent, sentOn: string, sourceText: string)
   }
   if (!checked.start_time) warnings.add("no_time");
   if (checked.format === "in_person" && (!checked.city || !checked.country)) warnings.add("no_place");
+  if (checked.format === "online") {
+    if (!checked.timezone) warnings.add("no_timezone");
+    else if (!event.timezone_stated) warnings.add("timezone_assumed");
+  }
 
   checked.prices = event.prices.filter((p) => p.amount >= 0 && /^[A-Za-z]{3}$/.test(p.currency));
   if (checked.prices.length === 0) warnings.add("no_price");

@@ -36,6 +36,11 @@ ONE EVENT OR SEVERAL
 - A course booked only as a whole: one event of type class from the first to the last date, with the session dates in notes.
 - Not an announcement of an upcoming event (a chat message, a question, a ride or room offer, a review, a job): return no event and give the reason.
 
+ONLINE EVENTS
+- Online only if people take part by video or the source says online. An event at a place with an online option is in_person; mention the option in the description.
+- If the source names a time zone, give the matching IANA name and set timezone_stated to true: CET, CEST and "Berlin time" are Europe/Berlin, EST, EDT and ET are America/New_York. If it names several, take the first with its times.
+- If it names none but says where the organizer or teacher is based, take the time zone of that place and set timezone_stated to false. Do not conclude it from the language, the currency or a name. Otherwise leave it empty.
+
 WEB PAGES
 Some posts come with the text of a web page they link to.
 - The post decides which event it is about. Use the page only to complete that event: times, prices, address, teachers, registration link. Ignore other events on the page.
