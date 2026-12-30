@@ -6,7 +6,7 @@ keywords: ["contact improvisation vs 5rhythms", "contact improvisation vs ecstat
 ogImage: default
 author: "Jan, who started CI Treasure Hunt"
 published: 2026-08-07
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Contact Improvisation vs. Other Movement Practices
@@ -208,7 +208,7 @@ registered marks with their own teacher certification, and AcroYoga teachers are
 organizations that teach it. CI has none of that. Anyone can call themselves a CI teacher, which
 is a direct result of the 1970s decision not to trademark the form. It means a certified 5Rhythms
 teacher has met a defined standard, and that working out whether a CI teacher is any good is left
-to you.
+to you. More on this in [how to become a CI teacher](/guides/how-to-become-a-ci-teacher).
 
 ## Quick comparison
 

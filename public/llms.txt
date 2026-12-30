@@ -31,5 +31,5 @@ Contact Improvisation is the default practice. Some listings are related practic
 
 ## Optional
 
-- [Learn about CI](https://citreasurehunt.com/guides): introductions to Contact Improvisation, from the basics and jam etiquette to a glossary
+- [Learn about CI](https://citreasurehunt.com/guides): introductions to Contact Improvisation, from the basics and jam etiquette to a glossary, starting a jam and becoming a teacher
 - [Sitemap](https://citreasurehunt.com/sitemap.xml): every public event, teacher, venue and community page

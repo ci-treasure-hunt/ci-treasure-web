@@ -56,6 +56,11 @@ export const GUIDE_SECTIONS: { title: string; intro: string; slugs: string[] }[]
     intro: "The words dancers use, and how CI relates to other practices.",
     slugs: ["glossary", "contact-improvisation-vs-other-practices"],
   },
+  {
+    title: "Teach and organize",
+    intro: "For dancers who want to give something back to their local scene.",
+    slugs: ["how-to-start-a-ci-jam", "how-to-become-a-ci-teacher"],
+  },
 ];
 
 const GUIDE_ORDER = GUIDE_SECTIONS.flatMap((s) => s.slugs);

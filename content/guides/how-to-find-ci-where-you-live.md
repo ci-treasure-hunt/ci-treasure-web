@@ -6,7 +6,7 @@ keywords: ["how to find contact improvisation", "contact improvisation near me",
 ogImage: default
 author: "Jan, who started CI Treasure Hunt"
 published: 2026-08-07
-updated: 2026-09-02
+updated: 2026-12-30
 ---
 
 # How to Find Contact Improvisation Where You Live
@@ -84,8 +84,9 @@ when it isn't weekly practice, and it's frequently how a local group starts.
 
 **Consider starting something.** Smaller step than it sounds. Plenty of long-running jams began
 with two or three people who did a workshop together and kept meeting in a rented room. What it
-takes is a floor, a fixed time, and persistence for longer than feels reasonable. If you get
-something going, [email us](mailto:hello@citreasurehunt.com) and we'll list it. That's how most of
+takes is a floor, a fixed time, and persistence for longer than feels reasonable. Our guide on
+[how to start a jam](/guides/how-to-start-a-ci-jam) goes through it step by step. If you get
+something going, [add it here](/communities/new) and we'll list it. That's how most of
 the communities on this site got here.
 
 ## Going deeper: festivals and intensives
