@@ -90,10 +90,12 @@ export default async function AdminEditEventPage({
   const communityRows = (communities ?? []) as unknown as Array<{ community_id: string; role: string; communities: LinkedRow }>;
   const priceItems =
     typeof event.price === "object" && event.price && "items" in event.price && Array.isArray((event.price as { items?: unknown[] }).items)
-      ? ((event.price as { items: Array<{ amount?: number | null; currency?: string; description?: string }> }).items ?? []).map((item) => ({
+      ? ((event.price as { items: Array<{ amount?: number | null; currency?: string; description?: string; valid_from?: string; valid_through?: string }> }).items ?? []).map((item) => ({
           amount: typeof item.amount === "number" ? String(item.amount / 100) : "",
           currency: item.currency ?? "EUR",
           description: item.description ?? "",
+          validFrom: item.valid_from ?? "",
+          validThrough: item.valid_through ?? "",
         }))
       : [];
   const linkItems =

@@ -11,6 +11,7 @@ import { RevealEmail } from "@/components/reveal-email";
 import { RevealPhoneContacts } from "@/components/reveal-phone-contacts";
 import { PHONE_CONTACT_CHANNEL_LABELS } from "@/lib/phone-contacts";
 import BackButton from "@/components/back-button";
+import { PriceList } from "@/components/price-list";
 import { EntityBreadcrumb } from "@/components/entity-breadcrumb";
 import { PracticeBadge, practicesToDisplay } from "@/components/shared/practice-badge";
 import { CommunitySpotlightCard } from "@/components/entity-cards";
@@ -30,6 +31,7 @@ import { accommodationLabel, getFeature } from "@/lib/event-features";
 import { formatClassSeriesLabel, formatEventDateRange, getCountryLabel, getEventHref, getEventLocation, getTypeLabel } from "@/lib/event-display";
 import { shownAvailability } from "@/lib/event-availability";
 import { getEventTypeHref } from "@/lib/event-type-pages";
+import { applicablePrices, priceStatus, todayInTimezone } from "@/lib/price-dates";
 import { SITE_URL } from "@/lib/site";
 
 function renderDescription(text: string) {
@@ -120,6 +122,19 @@ export function EventDetailView({
       `${SITE_URL}/events/${event.slug}`,
   };
 
+  // I-211: the first price that applies today. This page is cached for up to a week, so when that price
+  // has a last day, the dated prices after it are published too and search engines can switch over.
+  const priceToday = todayInTimezone(event.timezone);
+  const firstOffer = applicablePrices(event.priceItems, priceToday)[0];
+  const offerItems = firstOffer
+    ? [
+        firstOffer,
+        ...(firstOffer.validThrough
+          ? event.priceItems.filter((item) => item !== firstOffer && priceStatus(item, priceToday) === "upcoming")
+          : []),
+      ]
+    : [];
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Event",
@@ -175,14 +190,16 @@ export function EventDetailView({
       ...(teacher.slug ? { url: `${SITE_URL}/teachers/${teacher.slug}` } : {}),
     })),
     offers:
-      event.priceItems.length > 0
-        ? {
+      offerItems.length > 0
+        ? offerItems.map((item) => ({
             "@type": "Offer",
-            price: typeof event.priceItems[0].amount === "number" ? event.priceItems[0].amount / 100 : undefined,
-            priceCurrency: event.priceItems[0].currency,
+            price: typeof item.amount === "number" ? item.amount / 100 : undefined,
+            priceCurrency: item.currency,
+            validFrom: item.validFrom,
+            validThrough: item.validThrough,
             availability: availability ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
             url: event.primaryRegistrationUrl ?? `${SITE_URL}/events/${event.slug}`,
-          }
+          }))
         : availability
           ? {
               "@type": "Offer",
@@ -591,17 +608,15 @@ export function EventDetailView({
                 <section className="rounded-[1.75rem] border border-(--color-sand-strong) bg-card p-5">
                   <h2 className="font-serif text-2xl text-slate-950">Pricing</h2>
                   {event.priceItems.length ? (
-                    <div className="mt-4 space-y-3">
-                      {event.priceItems.map((item, index) => (
-                        <div
-                          key={`${item.currency}-${item.amount}-${index}`}
-                          className="rounded-2xl border border-(--color-sand-strong) bg-(--color-mist) px-4 py-3"
-                        >
-                          <p className="text-lg font-semibold text-slate-950">{formatPriceLabel(item)}</p>
-                          {item.description ? <p className="mt-1 text-sm text-slate-600">{item.description}</p> : null}
-                        </div>
-                      ))}
-                    </div>
+                    <PriceList
+                      timezone={event.timezone}
+                      items={event.priceItems.map((item) => ({
+                        label: formatPriceLabel(item),
+                        description: item.description,
+                        validFrom: item.validFrom,
+                        validThrough: item.validThrough,
+                      }))}
+                    />
                   ) : null}
                   {event.priceNotes ? (
                     <p className="mt-4 whitespace-pre-line text-sm leading-6 text-slate-600">{event.priceNotes}</p>

@@ -8,6 +8,7 @@
 import { normalizeAvailability, type EventAvailability } from "@/lib/event-availability";
 import { type EventFormat, normalizeEventFormat } from "@/lib/event-display";
 import type { AdminLinkItem, AdminPriceItem } from "./admin-events";
+import { normalizePriceDate, priceDatesError } from "./price-dates";
 import { COUNTRIES } from "./countries";
 import { safeExternalUrl } from "./url-safety";
 import { isPhoneContactUrl, type PhoneContactInput } from "./phone-contacts";
@@ -285,6 +286,10 @@ export function createEmptyOrganizerEventFormData(): OrganizerEventFormData {
 // real submissions (all DKK/HUF events saved as EUR). A row with an amount but no currency is
 // dropped rather than guessed: a visibly missing price tier gets noticed and fixed on the event
 // page; a wrong-but-plausible-looking currency does not.
+//
+// The one place that builds events.price items from a form (organizer action, both admin routes, the
+// assistant tool). The admin routes had their own copies until I-211; a field missing here is
+// deleted by the next save.
 export function parsePriceItems(items: AdminPriceItem[]) {
   return items
     // A row with an amount but no currency is the broken middle case (see comment above) —
@@ -294,10 +299,15 @@ export function parsePriceItems(items: AdminPriceItem[]) {
       const amount = item.amount.trim();
       const currency = item.currency.trim();
       const hasValidAmount = Boolean(amount) && Boolean(currency);
+      const validFrom = normalizePriceDate(item.validFrom);
+      const validThrough = normalizePriceDate(item.validThrough);
       return {
         amount: hasValidAmount ? Math.round(Number.parseFloat(amount) * 100) : null,
         currency: hasValidAmount ? currency : undefined,
         description: item.description.trim() || undefined,
+        // Left out when empty, so an untouched older price still compares as unchanged.
+        ...(validFrom && { valid_from: validFrom }),
+        ...(validThrough && { valid_through: validThrough }),
       };
     })
     .filter((item) => item.amount !== null || item.description);
@@ -389,7 +399,7 @@ type EventRowForForm = {
   cancelled: boolean | null;
   cancelled_text: string | null;
   availability: string | null;
-  price: { items?: Array<{ amount?: number | null; currency?: string; description?: string }>; notes?: string; note?: string } | null;
+  price: { items?: Array<{ amount?: number | null; currency?: string; description?: string; valid_from?: string; valid_through?: string }>; notes?: string; note?: string } | null;
   links: { items?: Array<{ type?: string; url?: string; label?: string }> } | null;
 };
 
@@ -432,6 +442,8 @@ export function eventRowToFormData(row: EventRowForForm): OrganizerEventFormData
       amount: p.amount != null ? String(p.amount / 100) : "",
       currency: p.currency ?? "EUR",
       description: p.description ?? "",
+      validFrom: normalizePriceDate(p.valid_from) ?? "",
+      validThrough: normalizePriceDate(p.valid_through) ?? "",
     })),
     priceNotes: row.price?.notes ?? row.price?.note ?? "",
     linkItems: (row.links?.items ?? []).map((l) => ({
@@ -597,7 +609,7 @@ export function validateOrganizerEvent(
       return `"${item.currency}" isn't a valid currency code — use the 3-letter ISO code instead (e.g. GBP, EUR, USD).`;
     }
   }
-  return null;
+  return priceDatesError(data.priceItems ?? []);
 }
 
 // Normalize a 2-letter country code to uppercase for storage.

@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { normalizeAvailability } from "@/lib/event-availability";
 import { requireAdminRequestUser } from "@/lib/admin-api";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { buildPrice } from "@/lib/organizer-events";
+import { buildPrice, parsePriceItems } from "@/lib/organizer-events";
+import { priceDatesError } from "@/lib/price-dates";
 import { resolveExternalEventImage } from "@/lib/rehost-image";
 import { removeImageIfUnused } from "@/lib/upload-action";
 import { resolveVenueLocation } from "@/lib/geocode";
@@ -16,19 +17,6 @@ import { isPhoneContactUrl, phoneContactsErrorMessage, resolvePhoneContacts } fr
 import { ensureTitleCards } from "@/lib/title-card-store";
 function normalizeJsonItems<T>(items: T[]) {
   return items.length ? { items } : null;
-}
-
-function parsePriceItems(items: Array<{ amount: string; currency: string; description: string }>) {
-  return items
-    .map((item) => {
-      const amount = item.amount.trim();
-      return {
-        amount: amount ? Math.round(Number.parseFloat(amount) * 100) : null,
-        currency: item.currency.trim() || "EUR",
-        description: item.description.trim() || undefined,
-      };
-    })
-    .filter((item) => item.amount !== null || item.description || item.currency);
 }
 
 function parseLinkItems(items: Array<{ type: string; url: string; label?: string }>) {
@@ -54,6 +42,9 @@ export async function PUT(
     const { id } = await params;
     const payload = await request.json();
     const supabase = createAdminClient();
+
+    const priceError = priceDatesError(payload.priceItems ?? []);
+    if (priceError) return NextResponse.json({ error: priceError }, { status: 400 });
 
     const phoneContacts = resolvePhoneContacts(
       payload.phoneContacts,

@@ -12,6 +12,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { after } from "next/server";
 import { z } from "zod";
 import { shownAvailability } from "@/lib/event-availability";
+import { priceStatus, todayInTimezone } from "@/lib/price-dates";
 import { COUNTRIES } from "@/lib/countries";
 import { getCommunities, getCommunityBySlug, getCommunityOwnEvents } from "@/lib/communities";
 import { disciplineLabel, formatClassSeriesLabel, formatSegmentWhen, getCountryLabel, getEventHref, getTypeLabel, SELF_PACED_LABEL } from "@/lib/event-display";
@@ -471,6 +472,9 @@ export function registerCiTreasureHuntTools(server: McpServer) {
         prices: event.priceItems.map((p) => ({
           price: formatPriceLabel(p),
           ...(p.description && { description: p.description }),
+          ...(p.validFrom && { validFrom: p.validFrom }),
+          ...(p.validThrough && { validThrough: p.validThrough }),
+          ...((p.validFrom || p.validThrough) && { status: priceStatus(p, todayInTimezone(event.timezone)) }),
         })),
         ...(event.priceNotes && { priceNotes: event.priceNotes }),
         teachers: event.teachers.map((p) => credit(p, true)),

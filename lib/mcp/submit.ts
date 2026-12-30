@@ -63,7 +63,9 @@ const submitInput = z.object({
       z.object({
         amount: z.number().nonnegative().describe("In normal units, e.g. 350 for 350 EUR."),
         currency: z.string().length(3).describe("ISO currency code, e.g. EUR."),
-        description: z.string().max(120).optional().describe("What this price is for, e.g. 'early bird until 1 May', 'shared room'."),
+        description: z.string().max(120).optional().describe("What this price is for, e.g. 'Early bird', 'Shared room'. Dates go in valid_from and valid_through."),
+        valid_from: DATE.optional().describe("First day this price applies, only if the source states it."),
+        valid_through: DATE.optional().describe("Last day this price applies, only if the source states it. 'Before 15 Jan' means 14 Jan."),
       }),
     )
     .max(12)
@@ -137,6 +139,8 @@ function toFormData(
       amount: String(p.amount),
       currency: p.currency.toUpperCase(),
       description: p.description ?? "",
+      validFrom: p.valid_from ?? "",
+      validThrough: p.valid_through ?? "",
     })),
     priceNotes: input.price_notes ?? "",
     linkItems: [{ type: guessLinkType(sourceUrl), url: sourceUrl }, ...extraLinks],

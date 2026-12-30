@@ -11,6 +11,7 @@ import { PhotoUpload } from "@/components/admin/photo-upload";
 import { SaveBar } from "@/components/admin/save-bar";
 import { CountryPicker } from "@/components/shared/country-picker";
 import { CurrencyPicker } from "@/components/shared/currency-picker";
+import { PriceDateFields } from "@/components/price-date-fields";
 import { VenuePicker } from "@/components/shared/venue-picker";
 import { PhoneContactsEditor } from "@/components/shared/phone-contacts-editor";
 import { AVAILABILITY_OPTIONS } from "@/lib/event-availability";
@@ -48,7 +49,7 @@ const toPerson = ({ id, ...rest }: LinkedEntity): AdminPersonItem => ({ profileI
 const fromPerson = ({ profileId, ...rest }: AdminPersonItem): LinkedEntity => ({ id: profileId, ...rest });
 
 function emptyPriceItem(): AdminPriceItem {
-  return { amount: "", currency: "EUR", description: "" };
+  return { amount: "", currency: "EUR", description: "", validFrom: "", validThrough: "" };
 }
 
 function emptyLinkItem(): AdminLinkItem {
@@ -465,6 +466,11 @@ export function EventForm({
               onChange={(event) => updateArrayItem(form.priceItems, index, { description: event.target.value }, (priceItems) => setForm({ ...form, priceItems }))}
               className={inputClassName}
               placeholder="Standard"
+            />
+            <PriceDateFields
+              item={item}
+              inputClassName={inputClassName}
+              onChange={(dates) => updateArrayItem(form.priceItems, index, dates, (priceItems) => setForm({ ...form, priceItems }))}
             />
           </div>
         )}

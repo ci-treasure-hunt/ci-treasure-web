@@ -128,4 +128,5 @@ jobs:
           npx --yes tsx tests/unit/country-alert-email.check.ts
           npx --yes tsx tests/unit/event-date-range.check.ts
           npx --yes tsx tests/unit/event-level.check.ts
+          npx --yes tsx tests/unit/price-dates.check.ts
           npx --yes tsx tests/unit/admin-panel.check.ts

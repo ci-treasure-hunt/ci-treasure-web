@@ -6,7 +6,7 @@
 // Change the version whenever a rule changes, so assistants holding an older copy fetch it again.
 // Rules the server can check are also enforced in lib/mcp/submit.ts; this text explains them.
 
-export const GUIDE_VERSION = "2026-12-30";
+export const GUIDE_VERSION = "2026-12-30b";
 
 export const SUBMISSION_GUIDE = `CI Treasure Hunt: how to submit an event (guide version ${GUIDE_VERSION})
 
@@ -49,7 +49,7 @@ Only what the source clearly states, from the fixed list. Never "jams" on a jam 
 
 PRICES
 - Only published prices. None published: send none and say so in notes. Never ask the user for a price.
-- Amounts in normal units (350 for 350 EUR); the server converts. One item per tier, its label in description (e.g. "Early bird, until 31 March"). What is included goes in price_notes.
+- Amounts in normal units (350 for 350 EUR); the server converts. One item per tier, its label in description (e.g. "Early bird"). A price that only applies for a time gets valid_from and/or valid_through (whole days, last day included: "before 15 Jan" is valid_through 14 Jan), and the date is not repeated in description. Only dates the source states. What is included goes in price_notes.
 
 LINKS
 - source_url: the event's own page.

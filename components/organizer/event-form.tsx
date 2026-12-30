@@ -9,6 +9,7 @@ import { AVAILABILITY_OPTIONS } from "@/lib/event-availability";
 import { ONLINE_COUNTRY, ONLINE_FREE_UNTIL_LABEL, SELF_PACED_LABEL, disciplineLabel } from "@/lib/event-display";
 import { CountryPicker } from "@/components/shared/country-picker";
 import { CurrencyPicker } from "@/components/shared/currency-picker";
+import { PriceDateFields } from "@/components/price-date-fields";
 import { VenuePicker } from "@/components/shared/venue-picker";
 import { PhoneContactsEditor } from "@/components/shared/phone-contacts-editor";
 import { PHONE_CONTACTS_HINT } from "@/lib/phone-contacts";
@@ -38,7 +39,7 @@ const inputClassName =
 // CurrencyPicker into its unselected "Search currencies…" state, so a currency has to be a
 // deliberate choice.
 function emptyPriceItem(): AdminPriceItem {
-  return { amount: "", currency: "", description: "" };
+  return { amount: "", currency: "", description: "", validFrom: "", validThrough: "" };
 }
 function emptyLinkItem(): AdminLinkItem {
   return { type: "registration", url: "" };
@@ -575,7 +576,7 @@ export function OrganizerEventForm({
 
       <ArraySection
         title="Pricing"
-        description="Add one row per price tier: click + Add for each (e.g. Early bird, Regular, Social). Enter amounts in major units, so 150 means €150, not cents. Pick the real currency you charge in, not your own: a Danish workshop priced in DKK stays DKK here, even if you also mention a EUR estimate elsewhere. Left blank rows are ignored."
+        description="Add one row per price tier: click + Add for each (e.g. Early bird, Regular, Social). Enter amounts in major units, so 150 means €150, not cents. Pick the real currency you charge in, not your own: a Danish workshop priced in DKK stays DKK here, even if you also mention a EUR estimate elsewhere. Left blank rows are ignored. If a price only applies for a time, like an early bird, set its dates: we then show which price is valid today."
         items={form.priceItems}
         onAdd={() => set("priceItems", [...form.priceItems, emptyPriceItem()])}
         onRemove={(i) => set("priceItems", form.priceItems.filter((_, idx) => idx !== i))}
@@ -588,6 +589,11 @@ export function OrganizerEventForm({
               inputClassName={inputClassName}
             />
             <input value={item.description} onChange={(e) => set("priceItems", patch(form.priceItems, i, { description: e.target.value }))} className={inputClassName} placeholder="e.g. Early bird (a tier name, not a price)" />
+            <PriceDateFields
+              item={item}
+              inputClassName={inputClassName}
+              onChange={(dates) => set("priceItems", patch(form.priceItems, i, dates))}
+            />
           </div>
         )}
         footer={

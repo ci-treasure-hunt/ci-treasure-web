@@ -1,6 +1,8 @@
 import { WATER_PRACTICES } from "@/lib/practice-family";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
+
+import { normalizePriceDate } from "@/lib/price-dates";
 import { normalizeAvailability, type EventAvailability } from "@/lib/event-availability";
 import { CACHE_TAGS, DETAIL_REVALIDATE_SECONDS, SNAPSHOT_REVALIDATE_SECONDS, eventTag } from "@/lib/cache-tags";
 import { createClient } from "@/lib/supabase/server";
@@ -101,6 +103,9 @@ export type PriceItem = {
   amount: number | null;
   currency: string;
   description?: string;
+  // First and last day the price applies (I-211, lib/price-dates.ts).
+  validFrom?: string;
+  validThrough?: string;
 };
 
 export type EventDetail = EventListItem & {
@@ -302,11 +307,15 @@ function normalizePriceItems(payload: unknown): PriceItem[] {
     if (!item || typeof item !== "object") {
       return null;
     }
-    const typed = item as { amount?: unknown; currency?: unknown; description?: unknown };
+    const typed = item as { amount?: unknown; currency?: unknown; description?: unknown; valid_from?: unknown; valid_through?: unknown };
+    const validFrom = normalizePriceDate(typed.valid_from);
+    const validThrough = normalizePriceDate(typed.valid_through);
     return {
       amount: typeof typed.amount === "number" ? typed.amount : null,
       currency: typeof typed.currency === "string" ? typed.currency : "EUR",
       description: typeof typed.description === "string" ? typed.description : undefined,
+      ...(validFrom && { validFrom }),
+      ...(validThrough && { validThrough }),
     };
   });
 
@@ -819,7 +828,7 @@ export async function getEventBySlug(shortId: string): Promise<EventDetail | nul
   // ("cibs" for "CIbs") gets its own entry under its own key, which the webhook does not know
   // about; it only feeds the redirect to the canonical URL, so up to the fallback lifetime of
   // staleness there is harmless.
-  return unstable_cache(() => loadEventBySlug(shortId), ["event-detail-v1", shortId], {
+  return unstable_cache(() => loadEventBySlug(shortId), ["event-detail-v2", shortId], {
     tags: [eventTag(shortId)],
     revalidate: DETAIL_REVALIDATE_SECONDS,
   })();

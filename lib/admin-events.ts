@@ -46,6 +46,9 @@ export type AdminPriceItem = {
   amount: string;
   currency: string;
   description: string;
+  // First and last day the price applies, YYYY-MM-DD or "" (I-211, lib/price-dates.ts).
+  validFrom: string;
+  validThrough: string;
 };
 
 export type AdminLinkItem = {

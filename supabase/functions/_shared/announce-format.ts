@@ -126,7 +126,14 @@ export function formatDates(start: string, end: string | null): string {
     : `${sm} ${sd}-${em} ${ed}${yearSuffix}`
 }
 
-type PriceItem = { amount?: number; currency?: string; description?: string }
+type PriceItem = {
+  amount?: number
+  currency?: string
+  description?: string
+  // I-211: first and last day the price applies, inclusive, in the event's timezone.
+  valid_from?: string
+  valid_through?: string
+}
 
 const SKIP_KEYWORDS = ['deposit', 'single', 'day pass', 'drop-in', 'work-study']
 const MAX_SUFFIX_LEN = 40
@@ -157,6 +164,17 @@ function shortLabel(description: string): string {
   return label.length > MAX_SUFFIX_LEN ? `${label.slice(0, MAX_SUFFIX_LEN).trim()}…` : label
 }
 
+function todayIn(timezone: string | null | undefined, now: Date): string {
+  try {
+    // en-CA writes YYYY-MM-DD.
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone || 'UTC', year: 'numeric', month: '2-digit', day: '2-digit',
+    }).format(now)
+  } catch {
+    return now.toISOString().slice(0, 10)
+  }
+}
+
 // Headline price. Two real patterns found in live data (2026-07-20), handled differently:
 //
 // 1. Sliding scale (`6cmy` Jam on Orcas Island, `MoS4` JamJam Festival) — tiers represent one
@@ -168,8 +186,18 @@ function shortLabel(description: string): string {
 //    real live events, organizers consistently list the main/full price first, exceptions after).
 //    Skip forward past any tier that looks like an add-on/exception, not the main offer
 //    (deposit, single-item, day-pass, drop-in, work-study discount).
-export function headlinePrice(price: { items?: PriceItem[] } | null): string | null {
-  const items = (price?.items ?? []).filter(
+//
+// I-211: only prices that apply today count, or the coming ones when none does. If all have ended,
+// the post shows no price. Same rule as applicablePrices() in lib/price-dates.ts.
+export function headlinePrice(
+  price: { items?: PriceItem[] } | null,
+  timezone?: string | null,
+  now = new Date(),
+): string | null {
+  const today = todayIn(timezone, now)
+  const open = (price?.items ?? []).filter(i => !(i.valid_through && i.valid_through < today))
+  const current = open.filter(i => !(i.valid_from && i.valid_from > today))
+  const items = (current.length ? current : open).filter(
     i => typeof i.amount === 'number' && i.currency,
   ) as (PriceItem & Required<Pick<PriceItem, 'amount' | 'currency'>>)[]
   if (!items.length) return null
@@ -187,7 +215,11 @@ export function headlinePrice(price: { items?: PriceItem[] } | null): string | n
     ?? items[0]
   if (item.amount === 0) return 'Free'
   const formatted = fmtMoney(item.amount!, item.currency!)
-  const suffix = item.description ? ` (${shortLabel(item.description)})` : ''
+  const suffixParts = [
+    item.description ? shortLabel(item.description) : null,
+    item.valid_through ? `until ${formatDates(item.valid_through, null)}` : null,
+  ].filter(Boolean)
+  const suffix = suffixParts.length ? ` (${suffixParts.join(', ')})` : ''
   return `From ${formatted}${suffix}`
 }
 
@@ -276,6 +308,7 @@ export type RichCaptionEvent = {
   start_time?: string | null
   end_time?: string | null
   price: { items?: PriceItem[] } | null
+  timezone?: string | null
   level: string | null
   discipline: string[] | null
   features?: string[] | null
@@ -312,7 +345,7 @@ export function buildRichCaption(event: RichCaptionEvent, teacherNames: string[]
   const soldOut = soldOutText(event)
   if (soldOut) lines.push(`🎟️ ${soldOut}`)
 
-  const price = headlinePrice(event.price)
+  const price = headlinePrice(event.price, event.timezone)
   const level = event.level ? LEVEL_LABEL[event.level] ?? event.level : null
   if (price || level) {
     lines.push([price ? `🏷️ ${escapeHtml(price)}` : null, level ? `📶 ${level}` : null].filter(Boolean).join(' · '))
