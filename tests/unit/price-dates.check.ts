@@ -5,7 +5,7 @@
  * Run:  npx tsx tests/unit/price-dates.check.ts        (exits non-zero on failure)
  */
 import { buildPrice, parsePriceItems } from "@/lib/organizer-events";
-import { applicablePrices, formatPriceDates, normalizePriceDate, priceDatesError, priceStatus, todayInTimezone } from "@/lib/price-dates";
+import { applicablePrices, formatPriceDates, normalizePriceDate, offerPrices, priceDatesError, priceStatus, todayInTimezone } from "@/lib/price-dates";
 import { headlinePrice } from "../../supabase/functions/_shared/announce-format";
 
 let failed = 0;
@@ -29,6 +29,12 @@ check("early bird running", applicablePrices([early, regular], "2027-01-11"), [e
 check("early bird over", applicablePrices([early, regular], "2027-01-12"), [regular]);
 check("only coming prices", applicablePrices([regular], "2027-01-01"), [regular]);
 check("all ended: none", applicablePrices([early], "2027-02-01"), []);
+
+check("mistyped year refused", [normalizePriceDate("0027-01-11"), priceDatesError([{ validThrough: "0027-01-11" }]) !== null], [null, true]);
+check("offers: early bird, then the dated regular", offerPrices([early, regular], "2027-01-10"), [early, regular]);
+check("offers: early bird, then an undated regular", offerPrices([early, {}], "2027-01-10"), [early, {}]);
+check("offers: only the regular afterwards", offerPrices([early, regular], "2027-01-12"), [regular]);
+check("offers: nothing left", offerPrices([early], "2027-01-12"), []);
 
 const lateEvening = new Date("2027-01-11T23:30:00Z");
 check("today is the event's day", [todayInTimezone("America/Los_Angeles", lateEvening), todayInTimezone("Asia/Bangkok", lateEvening)], ["2027-01-11", "2027-01-12"]);

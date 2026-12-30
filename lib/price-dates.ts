@@ -10,11 +10,12 @@
 export type PriceDates = { validFrom?: string | null; validThrough?: string | null };
 export type PriceStatus = "current" | "ended" | "upcoming";
 
-// A real calendar day written YYYY-MM-DD, else null ("2027-02-30" is null, not March 2).
+// A real calendar day written YYYY-MM-DD, else null ("2027-02-30" is null, not March 2). Years outside
+// 20xx are refused: typing "27" into a date field gives 0027, which would end the price for good.
 export function normalizePriceDate(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const day = value.trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  if (!/^20\d{2}-\d{2}-\d{2}$/.test(day)) return null;
   const date = new Date(`${day}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === day ? day : null;
 }
@@ -45,6 +46,18 @@ export function priceStatus(item: PriceDates, today: string): PriceStatus {
 export function applicablePrices<T extends PriceDates>(items: T[], today: string): T[] {
   const current = items.filter((item) => priceStatus(item, today) === "current");
   return current.length ? current : items.filter((item) => priceStatus(item, today) === "upcoming");
+}
+
+// What search engines get: the first price that applies today and, when it has a last day, the first
+// one that applies the day after. Event pages are cached for up to a week, so the next price has to be
+// in there already. It may have no dates itself (an early bird with a date, a regular price without).
+export function offerPrices<T extends PriceDates>(items: T[], today: string): T[] {
+  const first = applicablePrices(items, today)[0];
+  if (!first) return [];
+  if (!first.validThrough) return [first];
+  const dayAfter = new Date(Date.parse(`${first.validThrough}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  const next = applicablePrices(items, dayAfter)[0];
+  return next ? [first, next] : [first];
 }
 
 function formatDay(day: string, withYear: boolean) {

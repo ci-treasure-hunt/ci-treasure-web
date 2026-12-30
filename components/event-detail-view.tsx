@@ -31,7 +31,7 @@ import { accommodationLabel, getFeature } from "@/lib/event-features";
 import { formatClassSeriesLabel, formatEventDateRange, getCountryLabel, getEventHref, getEventLocation, getTypeLabel } from "@/lib/event-display";
 import { shownAvailability } from "@/lib/event-availability";
 import { getEventTypeHref } from "@/lib/event-type-pages";
-import { applicablePrices, priceStatus, todayInTimezone } from "@/lib/price-dates";
+import { offerPrices, todayInTimezone } from "@/lib/price-dates";
 import { SITE_URL } from "@/lib/site";
 
 function renderDescription(text: string) {
@@ -122,18 +122,7 @@ export function EventDetailView({
       `${SITE_URL}/events/${event.slug}`,
   };
 
-  // I-211: the first price that applies today. This page is cached for up to a week, so when that price
-  // has a last day, the dated prices after it are published too and search engines can switch over.
-  const priceToday = todayInTimezone(event.timezone);
-  const firstOffer = applicablePrices(event.priceItems, priceToday)[0];
-  const offerItems = firstOffer
-    ? [
-        firstOffer,
-        ...(firstOffer.validThrough
-          ? event.priceItems.filter((item) => item !== firstOffer && priceStatus(item, priceToday) === "upcoming")
-          : []),
-      ]
-    : [];
+  const offerItems = offerPrices(event.priceItems, todayInTimezone(event.timezone));
 
   const jsonLd = {
     "@context": "https://schema.org",
