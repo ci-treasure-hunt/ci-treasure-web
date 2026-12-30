@@ -1,3 +1,4 @@
+import { normalizeLanguages } from "@/lib/event-languages";
 import type { EventAvailability } from "@/lib/event-availability";
 import type { PhoneContactInput } from "./phone-contacts";
 import { sanitizeAdminPractices } from "./admin-profiles";
@@ -143,8 +144,6 @@ export type AdminEventFormData = {
   discipline: string[];
   level: string;
   languages: string[];
-  // Comma-separated codes that are not in LANGUAGE_OPTIONS.
-  languagesOther: string;
   features: string[];
   accommodationType: string[];
   imageCredit: string;
@@ -163,14 +162,10 @@ export function eventDetailColumns(
   const list = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
   const features = sanitizeFeatures(list(payload.features), String(payload.type ?? ""));
   const practices = sanitizeAdminPractices(payload.discipline, stored?.discipline);
-  const languages = [
-    ...list(payload.languages),
-    ...String(payload.languagesOther ?? "").split(","),
-  ].map((l) => l.trim().toLowerCase()).filter(Boolean);
   return {
     ...(payload.discipline !== undefined ? { discipline: practices.length ? practices : [DEFAULT_PRACTICE] } : {}),
     ...(payload.level !== undefined ? { level: normalizeLevel(text(payload.level)) } : {}),
-    ...(payload.languages !== undefined ? { language: languages.length ? [...new Set(languages)] : null } : {}),
+    ...(payload.languages !== undefined ? { language: normalizeLanguages(payload.languages) } : {}),
     ...(payload.features !== undefined
       ? { features, accommodation_type: sanitizeAccommodation(list(payload.accommodationType), features) }
       : {}),
@@ -216,7 +211,6 @@ export function createEmptyEventFormData(): AdminEventFormData {
     discipline: [DEFAULT_PRACTICE],
     level: "",
     languages: [],
-    languagesOther: "",
     features: [],
     accommodationType: [],
     imageCredit: "",

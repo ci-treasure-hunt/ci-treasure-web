@@ -47,7 +47,7 @@ check("event columns: nothing sent, nothing written", eventDetailColumns({ type:
 check(
   "event columns: cleaned",
   eventDetailColumns(
-    { type: "jam", discipline: [], level: "mixed", languages: ["en"], languagesOther: "FI, en", features: ["jams", "sauna"], accommodationType: ["yurt"], imageCredit: " ", adminNotes: "x" },
+    { type: "jam", discipline: [], level: "mixed", languages: ["en", "FI", "en", "finnish"], features: ["jams", "sauna"], accommodationType: ["yurt"], imageCredit: " ", adminNotes: "x" },
     null,
   ),
   { discipline: ["contact_improvisation"], level: "all_levels", language: ["en", "fi"], features: ["sauna"], accommodation_type: null, image_credit: null, admin_notes: "x" },

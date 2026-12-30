@@ -28,32 +28,6 @@ export type OrganizerTeacherItem = {
 // single "everyone welcome" value; open_level/mixed/intermediate_plus were migrated away.
 export const LEVEL_OPTIONS = ["", "all_levels", "beginner", "intermediate", "advanced"] as const;
 
-// Multi-select checkboxes (like discipline) instead of a free-text "en, de" field — the free-text
-// version silently stored whatever the organizer typed ("English") instead of an ISO code, only
-// caught downstream by a name→code guess-map. A closed list removes the guessing entirely. Covers
-// the languages that actually recur across current events/organizers (checked live 2026-08-18);
-// "Other" keeps a free-text escape hatch rather than blocking a genuine gap.
-export const LANGUAGE_OPTIONS = [
-  { code: "en", label: "English" },
-  { code: "de", label: "German" },
-  { code: "fr", label: "French" },
-  { code: "es", label: "Spanish" },
-  { code: "it", label: "Italian" },
-  { code: "pt", label: "Portuguese" },
-  { code: "pl", label: "Polish" },
-  { code: "cs", label: "Czech" },
-  { code: "nl", label: "Dutch" },
-  { code: "he", label: "Hebrew" },
-  { code: "da", label: "Danish" },
-  { code: "hu", label: "Hungarian" },
-  { code: "sv", label: "Swedish" },
-  { code: "tr", label: "Turkish" },
-  { code: "zh", label: "Mandarin" },
-  { code: "ja", label: "Japanese" },
-] as const;
-
-const KNOWN_LANGUAGE_CODES: Set<string> = new Set(LANGUAGE_OPTIONS.map((l) => l.code));
-
 // Global timezone coverage, roughly ordered west→east, with Europe first (CI events
 // skew European). The form shows each zone's live UTC offset and keeps the event's
 // current value even if it's not listed, so edits never drop it. IANA names are stored
@@ -140,10 +114,8 @@ export type OrganizerEventFormData = {
   description: string;
   imageUrl: string;
   level: string;
-  // Closed multi-select against LANGUAGE_OPTIONS, plus a free-text escape hatch for anything
-  // not in that list (e.g. a language that hasn't come up in the DB yet).
+  // ISO codes from the closed list in lib/event-languages.ts.
   languages: string[];
-  languagesOther: string;
   // I-184: closed checkbox lists from lib/event-features.ts, no free text. Room types only
   // count when "residential" is ticked (sanitizeAccommodation clears them otherwise).
   features: string[];
@@ -257,7 +229,6 @@ export function createEmptyOrganizerEventFormData(): OrganizerEventFormData {
     imageUrl: "",
     level: "",
     languages: [],
-    languagesOther: "",
     features: [],
     accommodationType: [],
     teachers: [],
@@ -357,20 +328,6 @@ export function buildPrice<T>(items: T[], notes: string | null | undefined) {
   return { ...(items.length > 0 && { items }), ...(note && { notes: note }) };
 }
 
-// languages is already ISO codes from the checkbox picker (LANGUAGE_OPTIONS) — this just merges
-// in the free-text "Other" field, comma-split and lowercased, without re-guessing anything the
-// picker already got right. Replaces the earlier name→code guess-map approach (2026-08-18):
-// organizers typed full names ("English") into a free-text field despite the "en, de"
-// placeholder, so the closed picker removes the guessing rather than papering over it.
-export function parseLanguages(codes: string[], other: string): string[] | null {
-  const extra = other
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  const parts = [...new Set([...codes, ...extra])];
-  return parts.length ? parts : null;
-}
-
 // ── Prefill (DB → form) ────────────────────────────────────────────────────
 
 type EventRowForForm = {
@@ -425,8 +382,7 @@ export function eventRowToFormData(row: EventRowForForm): OrganizerEventFormData
     description: row.description ?? "",
     imageUrl: row.image_url ?? "",
     level: row.level ?? "",
-    languages: (row.language ?? []).filter((l) => KNOWN_LANGUAGE_CODES.has(l)),
-    languagesOther: (row.language ?? []).filter((l) => !KNOWN_LANGUAGE_CODES.has(l)).join(", "),
+    languages: row.language ?? [],
     // Legacy free-text values outside the vocabulary are left out here, so saving the form
     // drops them. sanitizeFeatures applies the same rule server-side.
     features: sanitizeFeatures(row.features, row.type) ?? [],

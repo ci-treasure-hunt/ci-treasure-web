@@ -8,6 +8,7 @@ import { X } from "lucide-react";
 import { ChipGroup, Field, FormSection, adminInputClassName as inputClassName } from "@/components/admin/form-parts";
 import { LinkPicker } from "@/components/admin/link-picker";
 import { PhotoUpload } from "@/components/admin/photo-upload";
+import { LanguagePicker } from "@/components/shared/language-picker";
 import { SaveBar } from "@/components/admin/save-bar";
 import { CountryPicker } from "@/components/shared/country-picker";
 import { CurrencyPicker } from "@/components/shared/currency-picker";
@@ -20,7 +21,6 @@ import { ADMIN_PRACTICES } from "@/lib/admin-profiles";
 import { ONLINE_FREE_UNTIL, disciplineLabel } from "@/lib/event-display";
 import { ACCOMMODATION_TYPES, EVENT_FEATURES, FEATURE_GROUPS } from "@/lib/event-features";
 import { EVENT_LEVELS } from "@/lib/event-level";
-import { LANGUAGE_OPTIONS } from "@/lib/organizer-events";
 import {
   EVENT_STATUS_OPTIONS,
   EVENT_TYPE_OPTIONS,
@@ -408,21 +408,11 @@ export function EventForm({
             ))}
           </select>
         </Field>
-        <ChipGroup
-          label="Languages"
-          options={LANGUAGE_OPTIONS.map((l) => ({ value: l.code, label: l.label }))}
+        <LanguagePicker
           value={form.languages}
           onChange={(languages) => setForm({ ...form, languages })}
+          selectClassName={inputClassName}
         />
-        <Field label="Other languages (two-letter codes, comma-separated)">
-          <input
-            value={form.languagesOther}
-            onChange={(event) => setForm({ ...form, languagesOther: event.target.value })}
-            className={inputClassName}
-            autoCapitalize="none"
-            placeholder="fi, el"
-          />
-        </Field>
         {FEATURE_GROUPS.map((group) => (
           <ChipGroup
             key={group.id}

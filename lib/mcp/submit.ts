@@ -131,8 +131,7 @@ function toFormData(
     description: (input.description ?? "").trim(),
     imageUrl: input.image_url ? (safeExternalUrl(input.image_url) ?? "") : "",
     level: input.level ?? "",
-    languages: [],
-    languagesOther: (input.languages ?? []).join(","),
+    languages: input.languages ?? [],
     features: input.features ?? [],
     discipline: input.practices,
     priceItems: (input.prices ?? []).map((p) => ({

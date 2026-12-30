@@ -11,13 +11,13 @@ import { CountryPicker } from "@/components/shared/country-picker";
 import { CurrencyPicker } from "@/components/shared/currency-picker";
 import { PriceDateFields } from "@/components/price-date-fields";
 import { VenuePicker } from "@/components/shared/venue-picker";
+import { LanguagePicker } from "@/components/shared/language-picker";
 import { PhoneContactsEditor } from "@/components/shared/phone-contacts-editor";
 import { PHONE_CONTACTS_HINT } from "@/lib/phone-contacts";
 import { compressImageForUpload } from "@/lib/client-image-compress";
 import { ACCOMMODATION_TYPES, EVENT_FEATURES, FEATURE_GROUPS } from "@/lib/event-features";
 import {
   EVENT_TYPE_OPTIONS,
-  LANGUAGE_OPTIONS,
   LEVEL_OPTIONS,
   LINK_TYPE_OPTIONS,
   TIMEZONE_OPTIONS,
@@ -150,15 +150,6 @@ export function OrganizerEventForm({
     }));
   }
 
-  function toggleLanguage(code: string) {
-    setForm((prev) => ({
-      ...prev,
-      languages: prev.languages.includes(code)
-        ? prev.languages.filter((l) => l !== code)
-        : [...prev.languages, code],
-    }));
-  }
-
   function save() {
     setError(null);
     setSuccess(null);
@@ -276,39 +267,11 @@ export function OrganizerEventForm({
               ))}
             </select>
           </Field>
-          <Field label="Languages">
-            {/* Closed multi-select against LANGUAGE_OPTIONS instead of a free-text "en, de"
-                field — the free-text version stored whatever was typed ("English") rather
-                than an ISO code, only caught downstream by a name→code guess-map (found live
-                2026-08-18, 4/4 submissions from one organizer). "Other" below is the escape
-                hatch for a genuine gap in the list. */}
-            <div className="flex flex-wrap gap-2">
-              {LANGUAGE_OPTIONS.map((l) => (
-                <label
-                  key={l.code}
-                  className={`flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${
-                    form.languages.includes(l.code)
-                      ? "border-(--color-pine) bg-(--color-pine)/10 text-(--color-pine)"
-                      : "border-(--color-sand-strong) text-slate-700 hover:border-(--color-pine)"
-                  }`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={form.languages.includes(l.code)}
-                    onChange={() => toggleLanguage(l.code)}
-                    className="sr-only"
-                  />
-                  {l.label}
-                </label>
-              ))}
-            </div>
-            <input
-              value={form.languagesOther}
-              onChange={(e) => set("languagesOther", e.target.value)}
-              className={`${inputClassName} mt-2`}
-              placeholder="Other language(s), comma-separated"
-            />
-          </Field>
+          <LanguagePicker
+            value={form.languages}
+            onChange={(languages) => set("languages", languages)}
+            selectClassName={inputClassName}
+          />
         </div>
       </section>
 

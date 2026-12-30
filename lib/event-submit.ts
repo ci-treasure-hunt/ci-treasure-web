@@ -2,6 +2,7 @@
 // (app/events/actions.ts, submitEventStep1) and the MCP connector's submit_event (lib/mcp/
 // submit.ts, I-141 Stage B0). Plain server module, deliberately without "use server": nothing here
 // may become a browser-callable endpoint, because insertSubmittedEvent trusts its context.
+import { normalizeLanguages } from "@/lib/event-languages";
 import { revalidatePath } from "next/cache";
 import tzlookup from "tz-lookup";
 
@@ -20,7 +21,6 @@ import {
   isOngoingRepeat,
   normalizeCountry,
   normalizeJsonItems,
-  parseLanguages,
   parseLinkItems,
   parsePriceItems,
   recurrenceRuleFor,
@@ -87,7 +87,7 @@ export function eventColumns(data: OrganizerEventFormData, imageUrl: string | nu
     description: data.description.trim() || null,
     image_url: imageUrl,
     level: data.level || null,
-    language: parseLanguages(data.languages, data.languagesOther),
+    language: normalizeLanguages(data.languages),
     features,
     accommodation_type: sanitizeAccommodation(data.accommodationType, features),
     // Real, user-controlled field (checkbox picker, validated non-empty) — safe to share

@@ -6,7 +6,6 @@ import {
 import { normalizeAvailability } from "@/lib/event-availability";
 import { sanitizeAccommodation, sanitizeFeatures } from "@/lib/event-features";
 import { normalizeLevel } from "@/lib/event-level";
-import { LANGUAGE_OPTIONS } from "@/lib/organizer-events";
 import { DEFAULT_PRACTICE } from "@/lib/practices";
 import { requireAdminUser } from "@/lib/admin-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -29,8 +28,6 @@ function describe(row: LinkedRow) {
     hidden: row.status !== undefined ? row.status !== "published" || Boolean(row.deleted_at) : row.visibility !== "public",
   };
 }
-
-const KNOWN_LANGUAGES = new Set<string>(LANGUAGE_OPTIONS.map((l) => l.code));
 
 export default async function AdminEditEventPage({
   params,
@@ -147,8 +144,7 @@ export default async function AdminEditEventPage({
     communities: communityRows.map((r) => ({ communityId: r.community_id, role: r.role, ...describe(r.communities) })),
     discipline: event.discipline?.length ? event.discipline : [DEFAULT_PRACTICE],
     level: normalizeLevel(event.level) ?? "",
-    languages: (event.language ?? []).filter((l: string) => KNOWN_LANGUAGES.has(l)),
-    languagesOther: (event.language ?? []).filter((l: string) => !KNOWN_LANGUAGES.has(l)).join(", "),
+    languages: event.language ?? [],
     features: sanitizeFeatures(event.features, event.type) ?? [],
     accommodationType: sanitizeAccommodation(event.accommodation_type, event.features) ?? [],
     imageCredit: event.image_credit ?? "",
