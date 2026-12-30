@@ -167,6 +167,21 @@ export const DANCE_IMPROVISATION_PAGE: PracticePageConfig = {
       name: "Passing Through",
       description: "David Zambrano's group improvisation, in which everyone leads and follows while moving through the space.",
     },
+    {
+      href: "https://en.wikipedia.org/wiki/Simone_Forti",
+      name: "Logomotion",
+      description: "Simone Forti's practice of moving and speaking at the same time, so that words and dance lead each other.",
+    },
+    {
+      href: "https://skinnerreleasingnetwork.org/",
+      name: "Skinner Releasing Technique",
+      description: "Joan Skinner's approach to dancing with ease, through guided imagery, touch and improvisation.",
+    },
+    {
+      href: "https://bodyweatheramsterdam.nl/",
+      name: "Body Weather",
+      description: "Movement training and research that began around Min Tanaka in Japan, often outdoors, with close ties to butoh.",
+    },
   ],
 };
 
