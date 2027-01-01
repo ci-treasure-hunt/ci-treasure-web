@@ -74,7 +74,7 @@ export default async function TeachersPage() {
           <p className="mb-6 max-w-2xl text-lg text-slate-600">
             Browse Contact Improvisation teachers, organizers and musicians around the world, most
             linked to the events they are part of. Teachers of related practices, such as dance
-            improvisation, Authentic Movement and Axis Syllabus, are listed too:{" "}
+            improvisation, Authentic Movement, butoh and Axis Syllabus, are listed too:{" "}
             <Link href="/teachers?discipline=all" className="font-medium text-(--color-pine) hover:underline">
               show all practices
             </Link>

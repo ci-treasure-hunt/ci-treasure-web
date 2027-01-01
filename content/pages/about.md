@@ -102,7 +102,8 @@ what the [communities directory](/communities) is for.
 
 There is a second boundary. The site is built around contact improvisation, but CI
 does not happen in isolation: the same festivals often program [dance improvisation](/dance-improvisation),
-[Body-Mind Centering](/bmc) and [Authentic Movement](/authentic-movement), frequently with the same teachers.
+[Body-Mind Centering](/bmc) and [Authentic Movement](/authentic-movement), frequently with the same teachers,
+and some CI teachers also work in [butoh](/butoh).
 So the site also lists events, teachers and groups for some of these practices, each tagged as what
 it is. The larger ones have [their own pages](/formats#practices). The calendar and the directories
 open with contact improvisation, and the practice filter shows the rest.

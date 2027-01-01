@@ -241,7 +241,7 @@ export default async function Home() {
               <Link href="/formats#practices" className="text-violet-600 underline underline-offset-4 hover:text-violet-800">
                 related practices
               </Link>{" "}
-              such as dance improvisation, Authentic Movement and water dance.
+              such as dance improvisation, Authentic Movement, butoh and water dance.
             </p>
             <p>
               Planning travel and want to find a jam or community wherever you go? Looking for
