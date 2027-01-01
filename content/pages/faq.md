@@ -184,7 +184,7 @@ weekend workshops and one-day workshops, regular jams and classes, and class ser
 
 We also list events in related movement practices: [dance improvisation](/dance-improvisation),
 [Authentic Movement](/authentic-movement), [ContacTango](/contactango),
-[Body-Mind Centering](/bmc), [Axis Syllabus](/axis-syllabus), butoh, somatic movement and conscious
+[Body-Mind Centering](/bmc), [Axis Syllabus](/axis-syllabus), [butoh](/butoh), somatic movement and conscious
 dance. The calendar shows contact improvisation by default, and the practice filter shows the others. Water dance, aquatic
 bodywork and contact improvisation in water have [their own page](/water-dance).
 

@@ -245,8 +245,54 @@ export const AUTHENTIC_MOVEMENT_PAGE: PracticePageConfig = {
   ],
 };
 
+// Links read on 2027-01-01. Do not link daipanbutoh.com (domain for sale); the collective is on
+// daipanbutohcollective.com.
+export const BUTOH_PAGE: PracticePageConfig = {
+  practice: "butoh",
+  path: "/butoh",
+  label: "Butoh",
+  title: "Butoh Workshops, Festivals & Teachers",
+  description:
+    "Upcoming butoh workshops, retreats and festivals worldwide, with dates, places, teachers and groups, plus where to learn more about the dance.",
+  intro:
+    "Butoh emerged in Japan in the late 1950s, with Tatsumi Hijikata and Kazuo Ohno, and broke with how dance was supposed to look. There is no fixed technique. Dancers often work with images: the body becomes an animal, a stone, an old person or the wind, and the movement follows. It can be very slow, and it can also be wild, funny or grotesque. Today butoh is taught on several continents, and every teacher has their own way into it. Many workshops welcome people without dance experience, some ask for it.",
+  summary: "Dance from Japan that grows out of inner images and transformation, often slow, sometimes wild.",
+  accent:
+    "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.12),transparent_24%),linear-gradient(135deg,#121212_0%,#3f2f30_55%,#7d5a54_100%)]",
+  teachersNote:
+    "Some of them teach butoh as their main work, others bring it into Contact Improvisation, theater or Body Weather. For many more butoh artists, by name and country, see the Butoh Directory, linked below.",
+  resources: [
+    {
+      href: "https://butohdirectory.com/",
+      name: "Butoh Directory",
+      description: "More than 1,400 butoh artists by name, country and company, with a family tree of butoh. Artists can add themselves.",
+    },
+    {
+      href: "http://www.art-c.keio.ac.jp/en/archives/list-of-archives/hijikata-tatsumi/",
+      name: "Hijikata Tatsumi Archive",
+      description: "Research archive on Tatsumi Hijikata and the artists he worked with, at Keio University in Tokyo.",
+    },
+    {
+      href: "http://www.kazuoohnodancestudio.com/english/",
+      name: "Kazuo Ohno Dance Studio",
+      description: "About the lives and work of Kazuo Ohno and his son Yoshito, from their own studio in Yokohama.",
+    },
+    {
+      href: "https://butohmanual.com/",
+      name: "Shadowbody Butoh Manual",
+      description: "A free online handbook with ideas and exercises for your own research.",
+    },
+    {
+      href: "https://bodyweatheramsterdam.nl/",
+      name: "Body Weather",
+      feature: "body_weather",
+      description: "Movement training and research that began around Min Tanaka in Japan, often outdoors, with close ties to butoh.",
+    },
+  ],
+};
+
 // /water-dance has no entry here (see above), but /formats shows a card for it in its color.
 export const WATER_DANCE_ACCENT =
   "bg-[radial-gradient(circle_at_80%_15%,rgba(255,255,255,0.35),transparent_24%),linear-gradient(135deg,#0b2a3c_0%,#1f6f8b_50%,#9fd8e0_100%)]";
 
-export const PRACTICE_PAGES: PracticePageConfig[] = [DANCE_IMPROVISATION_PAGE, AUTHENTIC_MOVEMENT_PAGE, AXIS_SYLLABUS_PAGE, BMC_PAGE, CONTACTANGO_PAGE];
+export const PRACTICE_PAGES: PracticePageConfig[] = [DANCE_IMPROVISATION_PAGE, AUTHENTIC_MOVEMENT_PAGE, BUTOH_PAGE, AXIS_SYLLABUS_PAGE, BMC_PAGE, CONTACTANGO_PAGE];

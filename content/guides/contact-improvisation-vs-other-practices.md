@@ -196,7 +196,7 @@ sitting out and watching is understood as participation (see the
 [glossary](/guides/glossary)). And the mover's side, following inner impulse with the eyes closed,
 is close to what CI dancers do when they dance alone inside a jam. Many teachers work in both.
 
-**Butoh** emerged in Japan in the late 1950s, with Tatsumi Hijikata and Kazuo Ohno, and developed
+**[Butoh](/butoh)** emerged in Japan in the late 1950s, with Tatsumi Hijikata and Kazuo Ohno, and developed
 entirely separately from CI. What it shares is a way of working: movement driven by internal image
 and sensation instead of by steps, often very slow, and unconcerned with looking like dancing. A
 number of CI teachers also work in butoh, and it appears on European CI festival programs, usually

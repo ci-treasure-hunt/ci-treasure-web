@@ -259,7 +259,7 @@ not a branch of CI. See [upcoming BMC events and teachers](/bmc).
 
 A dance form that emerged in Japan in the late 1950s with Tatsumi Hijikata and Kazuo Ohno. Dancers
 work from inner images and sensation, often very slowly. It developed separately from CI, but a
-number of CI teachers also work in butoh, and it appears on some CI festival programs.
+number of CI teachers also work in butoh, and it appears on some CI festival programs. See [upcoming butoh events and teachers](/butoh).
 
 ### Conscious dance
 
