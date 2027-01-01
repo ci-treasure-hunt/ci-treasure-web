@@ -4,7 +4,7 @@
  *
  * Run:  npx tsx tests/unit/intake-calendar.check.ts        (exits non-zero on failure)
  */
-import { calendarEntrySchema, entryLink, entryRef, guessType, looksOnline, splitTitle, toReadEvent, type CalendarEntry } from "@/lib/intake/calendar";
+import { calendarEntrySchema, entryLink, entryRef, guessType, looksOnline, splitTitle, toReadEvent, venueFields, type CalendarEntry } from "@/lib/intake/calendar";
 import { checkEvent } from "@/lib/intake/check";
 import { locationQueries, placeFromHit, regionCountry } from "@/lib/intake/place";
 import { blockingReason, toFormData } from "@/lib/intake/save";
@@ -75,6 +75,8 @@ check("passes the website's validation", validateOrganizerEvent(toFormData(ready
 check("original text is not in the public description", ready.event.description, "");
 check("address kept", ready.event.venue_address, entry.location);
 check("no address from a guessed city", toReadEvent(entry, { city: "Utrecht", country: "NL", source: "title" }).venue_address, "");
+check("venue name", venueFields("Rockingham Community Centre", "London"), { venue_name: "Rockingham Community Centre", venue_address: "" });
+check("only the city again", venueFields("Delft, Netherlands", "Delft"), { venue_name: "", venue_address: "" });
 const noPlace = checkEvent(toReadEvent(entry, null), "2027-01-15", "");
 check("without a place it is not saved", blockingReason(noPlace.warnings), "the city or country is missing");
 

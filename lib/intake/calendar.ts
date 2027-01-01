@@ -8,7 +8,7 @@ import { z } from "zod";
 import { guessLinkType } from "@/lib/event-submit";
 import { warningTexts } from "@/lib/intake/answer";
 import { checkEvent } from "@/lib/intake/check";
-import { linksToOpen } from "@/lib/intake/page";
+import { htmlToText, linksToOpen } from "@/lib/intake/page";
 import { findPlace, type Place } from "@/lib/intake/place";
 import { saveEvent } from "@/lib/intake/save";
 import type { ReadEvent } from "@/lib/intake/schema";
@@ -73,6 +73,13 @@ export function entryLink(entry: CalendarEntry): string | null {
   return safeExternalUrl(entry.url) ?? linksToOpen(entry.description)[0] ?? null;
 }
 
+/** "Dance Base, 14 Example Street" is an address, "Dance Base" a name, and "Utrecht" only repeats the city. */
+export function venueFields(location: string, city: string): { venue_name: string; venue_address: string } {
+  const text = location.replace(/\s+/g, " ").trim().slice(0, 300);
+  if (!text || text.split(",")[0].trim().toLowerCase() === city.toLowerCase()) return { venue_name: "", venue_address: "" };
+  return /[\d,]/.test(text) ? { venue_name: "", venue_address: text } : { venue_name: text, venue_address: "" };
+}
+
 export function toReadEvent(entry: CalendarEntry, place: Place | null): ReadEvent {
   const url = entryLink(entry);
   return {
@@ -91,8 +98,7 @@ export function toReadEvent(entry: CalendarEntry, place: Place | null): ReadEven
     timezone_stated: false,
     city: place?.city ?? "",
     country: place?.country ?? "",
-    venue_name: "",
-    venue_address: place?.source === "location" ? entry.location.replace(/\s+/g, " ").trim().slice(0, 300) : "",
+    ...venueFields(place?.source === "location" ? entry.location : "", place?.city ?? ""),
     // From our own source list. It can hold practices that the forms do not offer.
     practices: [entry.practice as ReadEvent["practices"][number]],
     // The original text goes into the review notes: it can hold phone numbers and is often not in English.
@@ -117,7 +123,7 @@ const PLACE_REMARK: Record<Place["source"], string | null> = {
 };
 
 function entryText(entry: CalendarEntry): string {
-  return [`Calendar: ${entry.source}`, entry.title, `${entry.start_date} to ${entry.end_date}`, entry.location, entry.url, entry.description]
+  return [`Calendar: ${entry.source}`, entry.title, `${entry.start_date} to ${entry.end_date}`, entry.location, entry.url, htmlToText(entry.description)]
     .filter(Boolean)
     .join("\n");
 }
@@ -129,7 +135,7 @@ export async function processEntry(entry: CalendarEntry): Promise<CalendarOutcom
   const sourceText = entryText(entry);
   const id = await storePart("calendar", entryRef(entry), today, { id: 1, text: sourceText, file_id: null });
   const item = await loadItem(id);
-  if (!item || item.status === "done" || item.status === "no_event") return { outcome: "known", detail: "handled before" };
+  if (!item || item.status === "done" || item.status === "no_event") return { outcome: "known", detail: "" };
   if (!(await claimItem(id, item.status, item.attempts))) return { outcome: "known", detail: "being handled" };
 
   try {
