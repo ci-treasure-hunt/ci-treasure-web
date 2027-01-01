@@ -76,7 +76,8 @@ export function EventDetailView({
   const classSeriesStarted = Boolean(classSeries) && !event.isPast && event.startDate < today;
   // I-199: null once it no longer matters (cancelled, ended, class series under way).
   const availability = event.isPast ? null : shownAvailability(event, today);
-  // I-171: the other editions of the same festival or touring workshop.
+  // I-171: the other editions of the same festival or touring workshop. Only those still to come:
+  // a past page points to the next one in its banner, and nobody needs last year's prices.
   const editions = isEditionsSeries(event.seriesType) ? splitEditions(event.seriesSiblings, event, today) : null;
   const SCHEMA_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -461,7 +462,9 @@ export function EventDetailView({
               ) : null}
 
               {editions ? (
-                <EditionsSection editions={[...editions.upcoming, ...editions.past]} today={today} />
+                <EditionsSection
+                  editions={editions.upcoming.filter((e) => !event.isPast || e.id !== editions.next?.id)}
+                />
               ) : event.seriesSiblings.length > 1 ? (
                 <SeriesSection
                   seriesName={event.seriesName ?? "Part of series"}
@@ -701,11 +704,11 @@ function PeopleSection({
   );
 }
 
-function EditionsSection({ editions, today }: { editions: SeriesSibling[]; today: string }) {
+function EditionsSection({ editions }: { editions: SeriesSibling[] }) {
   if (!editions.length) return null;
   return (
     <section className="space-y-5">
-      <h2 className="font-serif text-2xl text-slate-950">Other editions</h2>
+      <h2 className="font-serif text-2xl text-slate-950">Other upcoming editions</h2>
       <ul className="divide-y divide-(--color-sand-strong) rounded-[1.5rem] border border-(--color-sand-strong) bg-card">
         {editions.map((edition) => (
           <li key={edition.id}>
@@ -716,7 +719,6 @@ function EditionsSection({ editions, today }: { editions: SeriesSibling[]; today
                   {[edition.city, edition.country ? getCountryLabel(edition.country) : null].filter(Boolean).join(", ") ||
                     "Online"}
                 </span>
-                {edition.endDate < today ? <span className="text-slate-500">(past)</span> : null}
                 <EventStatusBadge event={edition} size="sm" />
               </span>
               <span className="mt-1 block text-slate-600">{edition.title}</span>

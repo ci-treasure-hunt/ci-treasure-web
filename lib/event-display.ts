@@ -169,14 +169,13 @@ export function isEditionsSeries(seriesType: string | null | undefined) {
 
 type Edition = { id: string; startDate: string; endDate: string; cancelled: boolean };
 
-// The other editions of the one being shown: those still to come (soonest first), those over
-// (newest first), and the one to point to from a past page.
+// The editions still to come besides the one being shown (soonest first), and the one to point to
+// from a past page.
 export function splitEditions<T extends Edition>(editions: T[], current: { id: string; startDate: string }, today: string) {
   const others = editions.filter((e) => e.id !== current.id);
   const upcoming = others.filter((e) => e.endDate >= today).sort((a, b) => a.startDate.localeCompare(b.startDate));
-  const past = others.filter((e) => e.endDate < today).sort((a, b) => b.startDate.localeCompare(a.startDate));
   const next = upcoming.find((e) => !e.cancelled && e.startDate > current.startDate) ?? null;
-  return { upcoming, past, next };
+  return { upcoming, next };
 }
 
 // The rule every upcoming list applies (DEC-8): a class series booked as a whole lists until its

@@ -9,9 +9,9 @@ const all = [e("a", "2026-05-01"), e("b", "2026-08-01"), e("c", "2027-03-01", tr
 
 const fromPast = splitEditions(all, all[0], "2027-01-01");
 assert.deepEqual(fromPast.upcoming.map((x) => x.id), ["c", "d"]);
-assert.deepEqual(fromPast.past.map((x) => x.id), ["b"]);
 assert.equal(fromPast.next?.id, "d", "a cancelled edition is not the next one");
 assert.equal(splitEditions(all, all[3], "2027-01-01").next, null);
+assert.deepEqual(splitEditions([all[0], all[3]], all[3], "2027-01-01").upcoming, [], "past editions are not listed");
 assert.equal(isEditionsSeries("editions"), true);
 assert.equal(isEditionsSeries("sequential"), false);
 console.log("editions: ok");
