@@ -44,6 +44,7 @@ export default async function AdminSeriesPage() {
           <select name="seriesType" defaultValue="recurring" className={`${inputClass} normal-case tracking-normal`}>
             <option value="recurring">recurring</option>
             <option value="sequential">sequential</option>
+            <option value="editions">editions</option>
           </select>
         </label>
         <button type="submit" className="rounded-full bg-btn px-5 py-2.5 text-sm font-medium text-btn-ink">

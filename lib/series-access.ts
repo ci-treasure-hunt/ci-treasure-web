@@ -27,7 +27,12 @@ export async function getManageableSeriesIds(
     .select("series_id")
     .not("series_id", "is", null)
     .or(filter);
-  return [...new Set((rows ?? []).map((r) => r.series_id as string))];
+  const ids = [...new Set((rows ?? []).map((r) => r.series_id as string))];
+  if (!ids.length) return ids;
+  // Editions are separate listings: there are no dates to add or change as a set.
+  const { data: editions } = await supabase.from("event_series").select("id").in("id", ids).eq("series_type", "editions");
+  const skip = new Set((editions ?? []).map((r) => r.id as string));
+  return ids.filter((id) => !skip.has(id));
 }
 
 // I-200: the dates of a series this organizer may change, same rule as above but per date (the

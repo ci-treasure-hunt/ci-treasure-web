@@ -1,5 +1,6 @@
 "use server";
 
+import { isEditionsSeries } from "@/lib/event-display";
 import { ONLINE_FREE_UNTIL_LABEL } from "@/lib/event-display";
 import { revalidatePath } from "next/cache";
 
@@ -140,7 +141,7 @@ export async function getPendingEvents(): Promise<{ events: PendingEvent[]; inPu
   const { data: rows, error } = await admin
     .from("events")
     .select(
-      "id, title, start_date, city, country, source, user_id, image_url, hide, cancelled, series_id, event_series(title), event_organizers(role, profiles(id, name, is_trusted, user_id))",
+      "id, title, start_date, city, country, source, user_id, image_url, hide, cancelled, series_id, event_series(title, series_type), event_organizers(role, profiles(id, name, is_trusted, user_id))",
     )
     .eq("status", "pending")
     .order("start_date", { ascending: true });
@@ -192,7 +193,7 @@ export async function getPendingEvents(): Promise<{ events: PendingEvent[]; inPu
       organizer: profile
         ? { profileId: profile.id, name: profile.name, isTrusted: profile.is_trusted }
         : null,
-      series: event.series_id
+      series: event.series_id && !isEditionsSeries((event.event_series as unknown as { series_type?: string } | null)?.series_type)
         ? {
             id: event.series_id as string,
             title: ((event.event_series as unknown as { title?: string } | null)?.title ?? event.title) as string,

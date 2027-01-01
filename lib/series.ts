@@ -21,7 +21,7 @@ import { sanitizeAccommodation, sanitizeFeatures } from "@/lib/event-features";
 
 export { parseDateList } from "@/lib/date-list";
 
-export type SeriesType = "recurring" | "sequential";
+export type SeriesType = "recurring" | "sequential" | "editions";
 
 export type SeriesListItem = {
   id: string;

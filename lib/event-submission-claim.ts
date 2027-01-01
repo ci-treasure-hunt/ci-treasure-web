@@ -1,3 +1,4 @@
+import { isEditionsSeries } from "@/lib/event-display";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildEventSlug } from "@/lib/events";
 import { verifyEventSubmitTicket } from "@/lib/event-submit-ticket";
@@ -39,7 +40,7 @@ export async function claimEventSubmission(opts: {
     .maybeSingle();
   const { data: event } = await admin
     .from("events")
-    .select("id, short_id, title, user_id, series_id, status")
+    .select("id, short_id, title, user_id, series_id, status, event_series(series_type)")
     .eq("id", opts.eventId)
     .maybeSingle();
   if (!submission || !event) return { kind: "expired" };
@@ -49,11 +50,13 @@ export async function claimEventSubmission(opts: {
   // Every date of a repeating event created by this submission (they share the series and have
   // no owner yet); a one-off is just this row.
   let eventIds = [event.id as string];
-  if (event.series_id) {
+  const series = event.event_series as unknown as { series_type?: string } | null;
+  const datesSeriesId = isEditionsSeries(series?.series_type) ? null : (event.series_id as string | null);
+  if (datesSeriesId) {
     const { data: siblings } = await admin
       .from("events")
       .select("id")
-      .eq("series_id", event.series_id)
+      .eq("series_id", datesSeriesId)
       .is("user_id", null);
     eventIds = [...new Set([event.id as string, ...(siblings ?? []).map((r) => r.id as string)])];
   }
@@ -63,8 +66,8 @@ export async function claimEventSubmission(opts: {
     .from("event_submissions")
     .update({ user_id: opts.userId, roles: opts.roles, claimed_at: new Date().toISOString() })
     .eq("id", submission.id);
-  if (event.series_id) {
-    await admin.from("event_series").update({ created_by: opts.userId }).eq("id", event.series_id).is("created_by", null);
+  if (datesSeriesId) {
+    await admin.from("event_series").update({ created_by: opts.userId }).eq("id", datesSeriesId).is("created_by", null);
   }
 
   const { data: profile } = await admin.from("profiles").select("id").eq("user_id", opts.userId).maybeSingle();

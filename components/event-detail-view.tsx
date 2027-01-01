@@ -28,7 +28,7 @@ import {
 } from "@/lib/events";
 import { toCdnUrl } from "@/lib/image-url";
 import { accommodationLabel, getFeature } from "@/lib/event-features";
-import { formatClassSeriesLabel, formatEventDateRange, getCountryLabel, getEventHref, getEventLocation, getTypeLabel } from "@/lib/event-display";
+import { formatClassSeriesLabel, formatEventDateRange, getCountryLabel, getEventHref, getEventLocation, getTypeLabel, isEditionsSeries, splitEditions } from "@/lib/event-display";
 import { shownAvailability } from "@/lib/event-availability";
 import { getEventTypeHref } from "@/lib/event-type-pages";
 import { offerPrices, todayInTimezone } from "@/lib/price-dates";
@@ -76,6 +76,8 @@ export function EventDetailView({
   const classSeriesStarted = Boolean(classSeries) && !event.isPast && event.startDate < today;
   // I-199: null once it no longer matters (cancelled, ended, class series under way).
   const availability = event.isPast ? null : shownAvailability(event, today);
+  // I-171: the other editions of the same festival or touring workshop.
+  const editions = isEditionsSeries(event.seriesType) ? splitEditions(event.seriesSiblings, event, today) : null;
   const SCHEMA_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
   // I-181: the street address under the place's name. Skipped when the name already contains it,
@@ -233,7 +235,15 @@ export function EventDetailView({
           <div className="rounded-2xl border border-slate-300 bg-slate-100 px-5 py-4 text-sm text-slate-700">
             <span className="font-semibold text-slate-900">This event has ended.</span> It&apos;s kept here for
             reference.{" "}
-            {nearby ? (
+            {editions?.next ? (
+              <>
+                Next edition:{" "}
+                <Link href={getEventHref(editions.next)} className="font-semibold text-(--color-pine) underline">
+                  {formatEventDateRange(editions.next)}
+                  {editions.next.city ? ` in ${editions.next.city}` : ""}
+                </Link>
+              </>
+            ) : nearby ? (
               <>
                 <a href="#nearby" className="font-semibold text-(--color-pine) underline">
                   See what is coming up nearby
@@ -450,7 +460,9 @@ export function EventDetailView({
                 />
               ) : null}
 
-              {event.seriesSiblings.length > 1 ? (
+              {editions ? (
+                <EditionsSection editions={[...editions.upcoming, ...editions.past]} today={today} />
+              ) : event.seriesSiblings.length > 1 ? (
                 <SeriesSection
                   seriesName={event.seriesName ?? "Part of series"}
                   siblings={event.seriesSiblings}
@@ -685,6 +697,33 @@ function PeopleSection({
           );
         })}
       </div>
+    </section>
+  );
+}
+
+function EditionsSection({ editions, today }: { editions: SeriesSibling[]; today: string }) {
+  if (!editions.length) return null;
+  return (
+    <section className="space-y-5">
+      <h2 className="font-serif text-2xl text-slate-950">Other editions</h2>
+      <ul className="divide-y divide-(--color-sand-strong) rounded-[1.5rem] border border-(--color-sand-strong) bg-card">
+        {editions.map((edition) => (
+          <li key={edition.id}>
+            <Link href={getEventHref(edition)} className="block px-5 py-4 text-sm transition hover:bg-slate-50">
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold text-(--color-pine)">{formatEventDateRange(edition)}</span>
+                <span className="text-slate-900">
+                  {[edition.city, edition.country ? getCountryLabel(edition.country) : null].filter(Boolean).join(", ") ||
+                    "Online"}
+                </span>
+                {edition.endDate < today ? <span className="text-slate-500">(past)</span> : null}
+                <EventStatusBadge event={edition} size="sm" />
+              </span>
+              <span className="mt-1 block text-slate-600">{edition.title}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

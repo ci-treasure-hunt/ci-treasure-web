@@ -1,3 +1,4 @@
+import { isEditionsSeries } from "@/lib/event-display";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
@@ -143,11 +144,21 @@ export default async function EditEventPage({
 
   // The other upcoming dates a series-wide save would reach (same filter as updateEvent's copy).
   let otherSeriesDates = 0;
-  if (event.series_id) {
+  // Editions are separate listings, so the page knows no series for them.
+  let datesSeriesId: string | null = event.series_id;
+  if (datesSeriesId) {
+    const { data: series } = await createAdminClient()
+      .from("event_series")
+      .select("series_type")
+      .eq("id", datesSeriesId)
+      .maybeSingle();
+    if (isEditionsSeries(series?.series_type)) datesSeriesId = null;
+  }
+  if (datesSeriesId) {
     const { count } = await createAdminClient()
       .from("events")
       .select("id", { count: "exact", head: true })
-      .eq("series_id", event.series_id)
+      .eq("series_id", datesSeriesId)
       .eq("hide", false)
       .neq("id", event.id)
       .gte("end_date", new Date().toISOString().slice(0, 10))
@@ -199,11 +210,11 @@ export default async function EditEventPage({
             Changes save immediately. Editing a published event keeps it published — it won&apos;t need
             re-approval.
           </p>
-          {event.series_id ? (
+          {datesSeriesId ? (
             <p className="mt-3 rounded-2xl border border-(--color-sand-strong) bg-card/80 px-4 py-3 text-sm text-slate-700">
               This is one date of a repeating event. Changes here apply to this date only
               {otherSeriesDates > 0 ? ", unless you tick “Also apply my changes” next to Save" : ""}.{" "}
-              <Link href={`/dashboard/series/${event.series_id}`} className="font-semibold text-(--color-pine) underline">
+              <Link href={`/dashboard/series/${datesSeriesId}`} className="font-semibold text-(--color-pine) underline">
                 See all dates or add more
               </Link>
             </p>
@@ -216,7 +227,7 @@ export default async function EditEventPage({
             initial={initial}
             availablePractices={availablePractices}
             otherSeriesDates={otherSeriesDates}
-            seriesId={event.series_id}
+            seriesId={datesSeriesId}
             extraSections={
               <>
                 <TeacherManager eventId={event.id} initialTeachers={initialTeachers} />

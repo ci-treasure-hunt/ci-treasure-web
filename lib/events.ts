@@ -22,6 +22,7 @@ import {
   collapseRecurringSeries,
   disciplineLabel,
   isClassSeries,
+  isEditionsSeries,
   mapAccent,
   normalizeEventFormat,
   summarizeClassSeries,
@@ -81,6 +82,8 @@ export type SeriesSibling = {
   seriesOrder: number | null;
   cancelled: boolean;
   availability: EventAvailability | null;
+  city: string | null;
+  country: string | null;
 };
 
 // Shape returned by the get_event_credited_people RPC (lib/events.ts's getEventBySlug) —
@@ -149,6 +152,8 @@ export type EventDetail = EventListItem & {
   features: string[];
   accommodationType: string[];
   seriesName: string | null;
+  seriesType: string | null;
+  // Published dates or parts; for an "editions" series also the archived ones.
   seriesSiblings: SeriesSibling[];
   imageCredit: string | null;
   // True for archived (past) events — the page renders an "event has ended" state.
@@ -673,7 +678,7 @@ function getTimezoneOffset(timezone: string, date: Date) {
 }
 
 const EVENT_DETAIL_COLUMNS =
-  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, timezone, city, country, format, listed_until, self_paced, cancelled, cancelled_text, availability, image_url, image_credit, links, price, segments, venue_id, address, has_email, has_phone_contacts, series_id, series_order, status, level, language, discipline, features, accommodation_type, event_series(title)";
+  "id, short_id, title, description, type, start_date, end_date, start_time, end_time, timezone, city, country, format, listed_until, self_paced, cancelled, cancelled_text, availability, image_url, image_credit, links, price, segments, venue_id, address, has_email, has_phone_contacts, series_id, series_order, status, level, language, discipline, features, accommodation_type, event_series(title, series_type)";
 
 // Shared by the public event page (RLS-gated client, RPC-scoped credits) and the admin
 // pending-event preview (service-role client, direct table reads) — same output shape either
@@ -689,18 +694,22 @@ async function buildEventDetail(
     series_id: string | null;
     venue_id: string | null;
     status: string;
-    event_series: { title?: string } | { title?: string }[] | null;
+    event_series: { title?: string; series_type?: string } | { title?: string; series_type?: string }[] | null;
   };
 
   const base = mapEventRow(eventRow as unknown as SupabaseEventRow);
+
+  const series = Array.isArray(row.event_series) ? row.event_series[0] : row.event_series;
+  const seriesType = series?.series_type ?? null;
 
   let seriesSiblings: SeriesSibling[] = [];
   if (row.series_id) {
     const { data: siblingsData, error: siblingsError } = await supabase
       .from("events")
-      .select("id, short_id, title, type, start_date, end_date, series_order, cancelled, availability")
+      .select("id, short_id, title, type, start_date, end_date, series_order, cancelled, availability, city, country")
       .eq("series_id", row.series_id)
-      .eq("status", "published")
+      // A past edition stays worth linking; past dates and parts of other series do not.
+      .in("status", isEditionsSeries(seriesType) ? ["published", "archived"] : ["published"])
       // series_order is NULL for recurring series by design (D-02: interchangeable instances have
       // no position), so ordering by it alone leaves those siblings in arbitrary order. Nulls last,
       // then chronological, which keeps sequential series numbered and gives recurring ones dates.
@@ -720,6 +729,8 @@ async function buildEventDetail(
         seriesOrder: sib.series_order,
         cancelled: Boolean(sib.cancelled),
         availability: normalizeAvailability(sib.availability),
+        city: sib.city,
+        country: sib.country,
       }));
     }
   }
@@ -807,9 +818,8 @@ async function buildEventDetail(
       row.timezone,
       new Date(`${row.end_date}T${row.end_time ?? "23:59:00"}`),
     )}`,
-    seriesName: Array.isArray(row.event_series)
-      ? (row.event_series[0] as { title?: string } | null)?.title ?? null
-      : (row.event_series as { title?: string } | null)?.title ?? null,
+    seriesName: series?.title ?? null,
+    seriesType,
     seriesSiblings,
     imageCredit: row.image_credit ?? null,
     isPast: row.status === "archived",
@@ -828,7 +838,7 @@ export async function getEventBySlug(shortId: string): Promise<EventDetail | nul
   // ("cibs" for "CIbs") gets its own entry under its own key, which the webhook does not know
   // about; it only feeds the redirect to the canonical URL, so up to the fallback lifetime of
   // staleness there is harmless.
-  return unstable_cache(() => loadEventBySlug(shortId), ["event-detail-v2", shortId], {
+  return unstable_cache(() => loadEventBySlug(shortId), ["event-detail-v3", shortId], {
     tags: [eventTag(shortId)],
     revalidate: DETAIL_REVALIDATE_SECONDS,
   })();

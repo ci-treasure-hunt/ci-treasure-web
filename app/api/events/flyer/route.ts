@@ -1,3 +1,4 @@
+import { isEditionsSeries } from "@/lib/event-display";
 import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -55,7 +56,10 @@ export async function POST(request: NextRequest) {
 
   let ids = [event.id as string];
   const replaced: Array<string | null> = [event.image_url];
-  if (event.series_id) {
+  const { data: series } = event.series_id
+    ? await admin.from("event_series").select("series_type").eq("id", event.series_id).maybeSingle()
+    : { data: null };
+  if (event.series_id && !isEditionsSeries(series?.series_type)) {
     const { data: siblings } = await admin
       .from("events")
       .select("id, image_url")

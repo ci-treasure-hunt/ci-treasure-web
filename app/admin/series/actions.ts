@@ -74,7 +74,7 @@ export async function createSeriesAction(formData: FormData) {
   const seriesId = await createSeriesFromEvent({
     eventId: event.id,
     title: String(formData.get("title") ?? ""),
-    seriesType: seriesType === "sequential" ? "sequential" : "recurring",
+    seriesType: seriesType === "sequential" || seriesType === "editions" ? seriesType : "recurring",
     createdBy: userId,
   });
 

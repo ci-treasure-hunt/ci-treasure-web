@@ -1,5 +1,6 @@
 "use server";
 
+import { isEditionsSeries } from "@/lib/event-display";
 import { revalidatePath } from "next/cache";
 
 import { ONLINE_FREE_UNTIL, looksOnline, normalizeEventFormat } from "@/lib/event-display";
@@ -255,6 +256,15 @@ export async function updateEvent(
   // through the user's own client, so RLS limits it to dates they may edit anyway.
   let seriesUpdated: number | undefined;
   const cardIds = [eventId];
+  // Editions are separate listings: a save never reaches the others, whatever the form sent.
+  if (options.applyToSeries && current?.series_id) {
+    const { data: series } = await createAdminClient()
+      .from("event_series")
+      .select("series_type")
+      .eq("id", current.series_id)
+      .maybeSingle();
+    if (isEditionsSeries(series?.series_type)) options = { ...options, applyToSeries: false };
+  }
   if (options.applyToSeries && current?.series_id) {
     const changed: Record<string, unknown> = {};
     for (const key of SERIES_PROPAGATED_COLUMNS) {

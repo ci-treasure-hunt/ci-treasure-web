@@ -8,6 +8,7 @@
 //   - every link points at citreasurehunt.com with UTM tags, never at an organizer's own
 //     registration URL, so agent-driven visits are countable (I-173);
 //   - small capped result sets and no unfiltered bulk listing (I-127's scraping stance).
+import { isEditionsSeries } from "@/lib/event-display";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { after } from "next/server";
 import { z } from "zod";
@@ -483,7 +484,21 @@ export function registerCiTreasureHuntTools(server: McpServer) {
           name: c.name,
           url: siteUrl(`/communities/${c.slug}`),
         })),
-        ...(event.seriesName && { series: event.seriesName }),
+        ...(event.seriesName && !isEditionsSeries(event.seriesType) && { series: event.seriesName }),
+        // The same festival or workshop held again: separate listings, not a duplicate or a mistake.
+        ...(isEditionsSeries(event.seriesType) &&
+          event.seriesSiblings.some((s) => s.id !== event.id) && {
+            otherEditions: event.seriesSiblings
+              .filter((s) => s.id !== event.id)
+              .map((s) => ({
+                title: s.title,
+                startDate: s.startDate,
+                endDate: s.endDate,
+                ...(s.city && { city: s.city }),
+                ...(s.country && { country: s.country }),
+                url: siteUrl(getEventHref(s)),
+              })),
+          }),
         description: truncate(event.description),
         imageUrl: imageLink(event.imageUrl),
         registration: event.primaryRegistrationUrl

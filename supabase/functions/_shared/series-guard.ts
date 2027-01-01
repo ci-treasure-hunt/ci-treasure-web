@@ -1,18 +1,16 @@
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 // Series de-dup for announce-event (entity_type 'event') and announce-event-channel
-// ('event_channel'). Decided 2026-10-14 (I-171 DEC-7b): a later date of a series stays silent only
-// when an already-announced sibling has the same title AND the same credited people. That is what
-// "near-identical post" actually means, and it no longer depends on series_type:
+// ('event_channel'). Only a `recurring` series can be silenced (I-171, 2027-01-01): its later dates are the same jam again. `sequential` parts and `editions` are events
+// of their own and always announce. Within a recurring series a date stays silent only when an
+// already-announced sibling has the same title AND the same credited people:
 //
 // - Deep Contact Retreaton, a weekly jam: same title, same people -> suppressed (the 2026-07-25
 //   spam this guard was written for).
-// - CI on Saturday at SerVivo: one series, a different guest teacher each date -> announced. The
-//   old any-sibling rule silently swallowed V4cx/lhUg because the September date had posted.
-// - Sequential modules (Deep Dive into CI) and yearly editions: distinct titles -> announced. The
-//   group already special-cased sequential via series_type; the channel never did and suppressed
-//   them too. series_type was also the reason the Deep Contact guard never fired while it was
-//   mistyped, which is why the rule stopped reading it.
+// - CI on Saturday at SerVivo: a different guest teacher each date -> announced.
+//
+// The guard depends on the series type, so a weekly jam mistyped as another type announces every
+// date. The organizer form and /admin/series default to recurring.
 //
 // Includes announcement rows whose message was since deleted (cleanup-tg-messages), same as before:
 // "already announced once" is the fact that matters, not whether the post is still up.
@@ -28,6 +26,13 @@ export async function sameSiblingAlreadyAnnounced(
   entityType: 'event' | 'event_channel',
 ): Promise<boolean> {
   if (!event.series_id) return false
+  const { data: series } = await supabase
+    .from('event_series')
+    .select('series_type')
+    .eq('id', event.series_id)
+    .maybeSingle()
+  // A failed lookup falls through to the comparison: a missed post is repairable, spam is not.
+  if (series && series.series_type !== 'recurring') return false
 
   const normalize = (title: string) => title.trim().toLowerCase()
   const { data: siblings } = await supabase

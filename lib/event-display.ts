@@ -160,6 +160,25 @@ export function formatClassSeriesLabel(summary: ClassSeriesSummary) {
   return days ? `${length} · ${days}` : length;
 }
 
+// I-171: an "editions" series links the same offering held again, at another time or place (a
+// yearly festival, a touring workshop). Each edition is its own listing with its own booking, so
+// nothing may treat the members as dates of one listing: no series-wide edits, claims or flyers.
+export function isEditionsSeries(seriesType: string | null | undefined) {
+  return seriesType === "editions";
+}
+
+type Edition = { id: string; startDate: string; endDate: string; cancelled: boolean };
+
+// The other editions of the one being shown: those still to come (soonest first), those over
+// (newest first), and the one to point to from a past page.
+export function splitEditions<T extends Edition>(editions: T[], current: { id: string; startDate: string }, today: string) {
+  const others = editions.filter((e) => e.id !== current.id);
+  const upcoming = others.filter((e) => e.endDate >= today).sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const past = others.filter((e) => e.endDate < today).sort((a, b) => b.startDate.localeCompare(a.startDate));
+  const next = upcoming.find((e) => !e.cancelled && e.startDate > current.startDate) ?? null;
+  return { upcoming, past, next };
+}
+
 // The rule every upcoming list applies (DEC-8): a class series booked as a whole lists until its
 // first session, after which nobody can join it, so it leaves the upcoming lists while it runs.
 // Its own page, the archive and past-event search keep it. Everything else lists until it ends.
