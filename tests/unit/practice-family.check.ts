@@ -20,8 +20,8 @@ check("no tags means CI", [neighborPracticeFamily([]), neighborPracticeFamily(nu
 check("axis points to its page", neighborPracticeFamily(["axis_syllabus"]), { practices: ["axis_syllabus"], label: "Axis Syllabus", path: "/axis-syllabus" });
 check("water dance covers bodywork", neighborPracticeFamily(["water_dance"])?.practices, water);
 check("bodywork covers water dance", neighborPracticeFamily(["aquatic_bodywork"])?.path, "/water-dance");
-check("a practice with a page wins over one without", neighborPracticeFamily(["butoh", "axis_syllabus"])?.path, "/axis-syllabus");
-check("a practice without a page still works", neighborPracticeFamily(["butoh"]), { practices: ["butoh"], label: "Butoh", path: null });
+check("a practice with a page wins over one without", neighborPracticeFamily(["contemporary_dance", "axis_syllabus"])?.path, "/axis-syllabus");
+check("a practice without a page still works", neighborPracticeFamily(["contemporary_dance"]), { practices: ["contemporary_dance"], label: "Contemporary Dance", path: null });
 check("webhook: CI alone touches no practice", relatedNeighborPractices(["contact_improvisation"]), []);
 check("webhook: water touches both water tags once", relatedNeighborPractices(["contact_improvisation", ...water]), water);
 const events = [{ id: 1, country: "FR" }, { id: 2, country: "IT" }, { id: 3, country: null }, { id: 4, country: "IT" }];
