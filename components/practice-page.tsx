@@ -57,8 +57,8 @@ export async function PracticePage({ config }: { config: PracticePageConfig }) {
   ]);
   const listedFeatures = new Set(allUpcoming?.events.flatMap((e) => e.features) ?? []);
   const countryCount = new Set(events.map((e) => e.country)).size;
-  // On a page with method cards the last section is about the methods, elsewhere it is general reading.
-  const resourcesTitle = resources.some((r) => r.feature) ? "Methods" : "Learn more";
+  // Mostly method cards (dance improvisation): "Methods". One among general links (butoh) does not count.
+  const resourcesTitle = resources.filter((r) => r.feature).length > resources.length / 2 ? "Methods" : "Learn more";
   const sections = [
     { id: "events", label: "Events", show: events.length > 0 },
     { id: "communities", label: "Communities", show: communities.length > 0 },
