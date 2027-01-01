@@ -16,11 +16,15 @@ const CLOSED_HOSTS =
 
 export type Page = { url: string; text: string };
 
-/** Addresses in the text that are worth opening, in order, without repeats. */
+export function canOpen(url: string): boolean {
+  return !CLOSED_HOSTS.test(new URL(url).hostname);
+}
+
 export function linksToOpen(text: string): string[] {
+  // Addresses that are worth opening, in order, without repeats.
   const urls = (text.match(/(?:https?:\/\/|www\.)[^\s<>"'()[\]]+/gi) ?? [])
     .map((raw) => safeExternalUrl(raw.replace(/[.,;:!?]+$/, "")))
-    .filter((url): url is string => url !== null && !CLOSED_HOSTS.test(new URL(url).hostname));
+    .filter((url): url is string => url !== null && canOpen(url));
   return [...new Set(urls)].slice(0, MAX_PAGES);
 }
 
@@ -40,9 +44,9 @@ const REGISTRATION = /regist|anmeld|book|buch|ticket|sign.?up|inscri|iscri|form/
 /**
  * The readable text of a page, plus event data for search engines and the addresses of registration
  * links. Walks through the page once: pages are written by strangers, and patterns over the whole
- * page can take minutes on a prepared one.
+ * page can take minutes on a prepared one. With `base`, the address of the page, every link is kept.
  */
-export function htmlToText(html: string): string {
+export function htmlToText(html: string, base?: string): string {
   const lower = html.toLowerCase();
   const eventData: string[] = [];
   let out = "";
@@ -80,7 +84,10 @@ export function htmlToText(html: string): string {
         href = /\bhref\s*=\s*["']?([^"'\s>]+)/i.exec(tag)?.[1] ?? "";
         linkStart = out.length;
       } else if (href) {
-        if (/^https?:/i.test(href) && REGISTRATION.test(`${out.slice(linkStart).slice(0, 200)} ${href}`)) out += ` (${href}) `;
+        if (base) {
+          const url = /^(#|mailto:|tel:|javascript:)/i.test(href) ? null : absoluteUrl(href, base);
+          if (url) out += ` (${url}) `;
+        } else if (/^https?:/i.test(href) && REGISTRATION.test(`${out.slice(linkStart).slice(0, 200)} ${href}`)) out += ` (${href}) `;
         href = "";
       }
     }
@@ -95,8 +102,16 @@ export function htmlToText(html: string): string {
   return eventData.length > 0 ? `Event data of the page: ${eventData.join("\n").slice(0, 4000)}\n\n${text}` : text;
 }
 
-/** The text of one page, or null if it cannot be read. */
-export async function openPage(url: string): Promise<Page | null> {
+function absoluteUrl(href: string, base: string): string | null {
+  try {
+    return safeExternalUrl(new URL(decodeEntities(href), base).href);
+  } catch {
+    return null;
+  }
+}
+
+/** The text of one page, or null if it cannot be read. `list` is for overview pages: longer, with all links. */
+export async function openPage(url: string, list?: { maxText: number }): Promise<Page | null> {
   try {
     const result = await fetchFollowingSafeRedirects(url, "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5", USER_AGENT);
     if ("error" in result) return null;
@@ -117,8 +132,8 @@ export async function openPage(url: string): Promise<Page | null> {
     }
     await reader.cancel().catch(() => {});
     const charset = /charset=["']?([\w-]+)/i.exec(type)?.[1] ?? "utf-8";
-    const text = htmlToText(new TextDecoder(charset).decode(Buffer.concat(chunks)));
-    return text.length >= MIN_TEXT ? { url, text: text.slice(0, MAX_TEXT) } : null;
+    const text = htmlToText(new TextDecoder(charset).decode(Buffer.concat(chunks)), list ? url : undefined);
+    return text.length >= MIN_TEXT ? { url, text: text.slice(0, list?.maxText ?? MAX_TEXT) } : null;
   } catch {
     return null;
   }

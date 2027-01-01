@@ -1,7 +1,7 @@
 // I-209 A6: one event from a public calendar, sent by the weekly scan (collector/ in the private repo).
 // Calendar entries are structured already, so no language model is involved. They rarely have more than a
 // title, days and a place: the rest is added in review. Saves pending events only.
-import { createHash, createHmac } from "node:crypto";
+import { createHash } from "node:crypto";
 
 import { z } from "zod";
 
@@ -33,13 +33,6 @@ export const calendarEntrySchema = z.object({
 export type CalendarEntry = z.infer<typeof calendarEntrySchema>;
 
 export type CalendarOutcome = { outcome: "saved" | "listed" | "not_saved" | "known"; detail: string };
-
-/** Both sides hold the service role key, so there is no extra secret to set up or to lose. */
-export function collectorSecret(): string {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!key) throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set");
-  return createHmac("sha256", key).update("intake-collector").digest("hex");
-}
 
 /** The same entry always gets the same name, so it is saved only once. */
 export function entryRef(entry: CalendarEntry): string {

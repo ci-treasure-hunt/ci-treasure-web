@@ -138,7 +138,7 @@ export async function readingsToday(): Promise<number> {
     .from("intake_items")
     .select("id", { count: "exact", head: true })
     .gt("attempts", 0)
-    .neq("source", "calendar") // not read by a model, so they cost nothing
+    .not("source", "in", "(calendar,page)") // no model involved, or a limit of its own
     .gte("updated_at", new Date(Date.now() - 86_400_000).toISOString());
   if (error) throw new Error(`intake_items count: ${error.message}`);
   return count ?? 0;

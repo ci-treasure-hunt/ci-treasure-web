@@ -1,8 +1,7 @@
-import { timingSafeEqual } from "node:crypto";
-
 import { NextResponse, type NextRequest } from "next/server";
 
-import { calendarEntrySchema, collectorSecret, processEntry } from "@/lib/intake/calendar";
+import { calendarEntrySchema, processEntry } from "@/lib/intake/calendar";
+import { isCollector } from "@/lib/intake/collector-auth";
 import { itemsToday } from "@/lib/intake/store";
 
 // I-209 A6: the weekly calendar scan sends new events here, one per call. They become pending events.
@@ -10,12 +9,6 @@ export const maxDuration = 120;
 
 /** In 24 hours. The scan sends at most 25 per run, so more than this is a mistake. */
 const DAILY_LIMIT = 60;
-
-function isCollector(request: NextRequest): boolean {
-  const given = Buffer.from(request.headers.get("authorization") ?? "");
-  const expected = Buffer.from(`Bearer ${collectorSecret()}`);
-  return given.length === expected.length && timingSafeEqual(given, expected);
-}
 
 export async function POST(request: NextRequest) {
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return NextResponse.json({ error: "not configured" }, { status: 503 });

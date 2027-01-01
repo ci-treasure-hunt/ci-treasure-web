@@ -80,7 +80,7 @@ export async function processItem(id: string): Promise<string> {
     }
 
     const links = linksToOpen(post.text);
-    const opened = await Promise.all(links.map(openPage));
+    const opened = await Promise.all(links.map((url) => openPage(url)));
     const pages = opened.filter((page): page is Page => page !== null);
     if (pages.length === 0 && decide(post) === "only_link") {
       await finishItem(id, "no_event");
