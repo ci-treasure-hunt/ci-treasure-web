@@ -138,7 +138,19 @@ export async function readingsToday(): Promise<number> {
     .from("intake_items")
     .select("id", { count: "exact", head: true })
     .gt("attempts", 0)
+    .neq("source", "calendar") // not read by a model, so they cost nothing
     .gte("updated_at", new Date(Date.now() - 86_400_000).toISOString());
+  if (error) throw new Error(`intake_items count: ${error.message}`);
+  return count ?? 0;
+}
+
+/** How many items one source delivered in the last 24 hours. */
+export async function itemsToday(source: string): Promise<number> {
+  const { count, error } = await createAdminClient()
+    .from("intake_items")
+    .select("id", { count: "exact", head: true })
+    .eq("source", source)
+    .gte("created_at", new Date(Date.now() - 86_400_000).toISOString());
   if (error) throw new Error(`intake_items count: ${error.message}`);
   return count ?? 0;
 }

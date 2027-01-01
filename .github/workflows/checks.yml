@@ -106,6 +106,7 @@ jobs:
           npx --yes tsx tests/unit/phone-contacts.check.ts
           npx --yes tsx tests/unit/place-case.check.ts
           npx --yes tsx tests/unit/intake.check.ts
+          npx --yes tsx tests/unit/intake-calendar.check.ts
           npx --yes tsx tests/unit/venue-records.check.ts
           npx --yes tsx tests/unit/event-features.check.ts
           npx --yes tsx tests/unit/fb-groups.check.ts
