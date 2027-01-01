@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <main className="mx-auto min-h-screen max-w-3xl px-5 py-14 sm:px-8">
       <h1 className="font-serif text-4xl text-slate-950">Privacy Policy</h1>
       <div className="mt-8 space-y-6 text-base leading-8 text-slate-700">
-        <p className="text-sm text-slate-500">Last updated: December 2026</p>
+        <p className="text-sm text-slate-500">Last updated: January 2027</p>
         <section>
           <h2 className="font-semibold text-slate-950">1. Controller</h2>
           <p>
@@ -100,6 +100,24 @@ export default function PrivacyPage() {
             for details.
           </p>
           <p className="mt-2">
+            <strong className="font-semibold text-slate-950">How we find events.</strong>{" "}
+            Besides events people send us, we collect announcements from publicly accessible sources: websites and
+            calendars of teachers, organizers and venues, and public posts and flyers. We follow the robots.txt rules
+            of the websites we scan. To turn an announcement into a draft listing, we have its text and images read by
+            Claude, an AI service of Anthropic Ireland, Limited, our processor. This can include names of teachers and
+            organizers and contact details given for registration. Anthropic does not use this content to train its
+            models and deletes it within 30 days, or later where the law requires it or a possible misuse is flagged
+            (up to 2 years). Transfers to the US are governed by Standard Contractual Clauses (SCCs) under
+            Art.&nbsp;46(2)(c) GDPR. See{" "}
+            <a href="https://www.anthropic.com/legal/privacy" className="underline" target="_blank" rel="noopener noreferrer">
+              Anthropic&apos;s privacy policy
+            </a>{" "}
+            for details. A person checks every event before it is published. We delete our copy of the original 30 days
+            after it came in or, if it led to a draft, 30 days after we decided on it. If you ask, we tell you which
+            source we used. Legal basis: Art.&nbsp;6(1)(f) GDPR: our legitimate interest in an accurate and complete
+            directory. You can object at any time, as described in sections 6 and 10.
+          </p>
+          <p className="mt-2">
             Anyone can add an event through the &quot;Add an event&quot; form, with or without an account. The event
             details you enter, including the link you give, are shown on the event page once we have reviewed them. We
             also store what you tell us about yourself (whether you organize the event, teach at it, or are passing it
@@ -172,7 +190,8 @@ export default function PrivacyPage() {
             group, and that announcement names the teachers, organizers and musicians credited on the event, so
             those names are transmitted to Telegram (Telegram FZ-LLC, Dubai) and shown to its subscribers. Technically the data is stored
             by our hosting and database providers, Vercel Inc. and Supabase Inc. (US); transfers to Supabase are
-            governed by Standard Contractual Clauses (SCCs) under Art.&nbsp;46(2)(c) GDPR. We do not sell personal
+            governed by Standard Contractual Clauses (SCCs) under Art.&nbsp;46(2)(c) GDPR. Announcements that
+            name you can also be read by an AI service that works for us (section 5). We do not sell personal
             data and we do not share it with advertisers.
           </p>
           <p className="mt-2">
