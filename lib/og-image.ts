@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { toCdnUrl } from "@/lib/image-url";
 import { SITE_OG_IMAGE } from "@/lib/site";
-import { assertPublicUrl } from "@/lib/rehost-image";
+import { fetchFollowingSafeRedirects } from "@/lib/rehost-image";
 
 // Facebook's crawler (unlike Telegram's, which just probes the image directly) wants explicit
 // og:image:width/height/type to reliably render a preview — the homepage gets these for free from
@@ -34,9 +34,10 @@ type ImageMeta = { width: number; height: number; type: string };
 // stores a returned value. A definitive "no usable dimensions" is returned as null and cached.
 const probeImage = unstable_cache(
   async (url: string): Promise<ImageMeta | null> => {
-    if (await assertPublicUrl(url)) return null;
     const sharp = (await import("sharp")).default;
-    const res = await fetch(url, { signal: AbortSignal.timeout(5000), cache: "no-store" });
+    const fetched = await fetchFollowingSafeRedirects(url);
+    if ("error" in fetched) throw new Error(`og image probe: ${fetched.error}`);
+    const res = fetched.response;
     if (!res.ok) throw new Error(`og image probe: HTTP ${res.status}`);
     const { width, height, format } = await sharp(Buffer.from(await res.arrayBuffer())).metadata();
     if (!width || !height) return null;
