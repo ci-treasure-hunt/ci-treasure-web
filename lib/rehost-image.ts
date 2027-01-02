@@ -1,5 +1,6 @@
-import { promises as dns } from "dns";
-import { isIP } from "net";
+import dns from "dns";
+import { isIP, type LookupFunction } from "net";
+import { Agent, fetch as undiciFetch } from "undici";
 import sharp from "@/lib/sharp";
 import { createAdminClient, toStorageBody } from "@/lib/supabase/admin";
 import { getMediumUrl, getSmallUrl } from "@/lib/image-url";
@@ -42,9 +43,9 @@ function isOwnBucketUrl(url: string): boolean {
 // (a hostname can have mixed public/private A/AAAA records). IPv4-mapped IPv6
 // (::ffff:169.254.169.254, incl. hex and expanded forms) and NAT64 (64:ff9b::/96) are
 // unwrapped and checked as IPv4 — the first version of this guard treated them as public IPv6.
-// Not a complete fix for DNS-rebinding (the IP is re-resolved by fetch() itself, not pinned
-// to the address checked here) — acceptable for this app's threat model, but worth knowing
-// if this ever needs to be airtight.
+// DNS rebinding (a hostname that answers with a public address here and a private one when the
+// connection is made) is covered by lookupPublicOnly below, which checks the address that is
+// really connected to.
 export function isPrivateIp(ip: string): boolean {
   const cleanIp = ip.replace(/^\[|\]$/g, "").trim().toLowerCase();
   const version = isIP(cleanIp);
@@ -106,22 +107,17 @@ export function isPrivateIp(ip: string): boolean {
       }
     }
 
-    // fe80::/10 link-local (fe8, fe9, fea, feb)
-    if (/^fe[89ab]/i.test(cleanIp)) return true;
-    // fc00::/7 unique local (fc, fd)
-    if (cleanIp.startsWith("fc") || cleanIp.startsWith("fd")) return true;
     // 64:ff9b::/96 (IPv4/IPv6 translation, incl. the hex form a DNS64 resolver returns)
     if (cleanIp.startsWith("64:ff9b:")) {
       return embeddedV4(cleanIp.slice("64:ff9b:".length));
     }
-    // 2001:db8::/32 documentation
-    if (cleanIp.startsWith("2001:db8:") || cleanIp === "2001:db8") return true;
-    // 2001:10::/28 & 2001:20::/28 (ORCHID)
-    if (cleanIp.startsWith("2001:1") || cleanIp.startsWith("2001:2")) return true;
-    // 100::/64 discard prefix
-    if (cleanIp.startsWith("100:")) return true;
-    // ff00::/8 multicast
-    if (cleanIp.startsWith("ff")) return true;
+    // Everything else: only 2000::/3 is public address space. That leaves out loopback and the
+    // other IPv4-compatible forms (::7f00:1), fc00::/7, fe80::/10, fec0::/10, ff00::/8 and 100::/64.
+    const [first, second] = cleanIp.split(":").map((part) => parseInt(part || "0", 16));
+    if (first < 0x2000 || first > 0x3fff) return true;
+    if (first === 0x2002) return true; // 2002::/16 6to4, carries an IPv4 address
+    if (first === 0x2001 && (second < 0x200 || second === 0xdb8)) return true; // 2001::/23 special use (Teredo, ORCHID), documentation
+    if (first === 0x3fff && second < 0x1000) return true; // 3fff::/20 documentation
 
     return false;
   }
@@ -145,7 +141,7 @@ export async function assertPublicUrl(rawUrl: string): Promise<{ error: string }
   try {
     // Check EVERY resolved address, not just the first: a hostname with mixed public/private
     // A/AAAA records must not slip a private address past the guard.
-    const results = await dns.lookup(hostname, { all: true });
+    const results = await dns.promises.lookup(hostname, { all: true });
     if (results.some((result) => isPrivateIp(result.address))) {
       return { error: "URL not allowed" };
     }
@@ -155,12 +151,28 @@ export async function assertPublicUrl(rawUrl: string): Promise<{ error: string }
   return null;
 }
 
+// The lookup used for the connection itself: the address checked here is the address connected to,
+// so a hostname cannot change its answer after assertPublicUrl. A literal IP in the URL is never
+// looked up, which is why assertPublicUrl still has to run first.
+export const lookupPublicOnly: LookupFunction = (hostname, options, callback) => {
+  dns.lookup(hostname, { ...options, all: true }, (error, addresses) => {
+    if (error) return callback(error, "");
+    if (addresses.length === 0 || addresses.some(({ address }) => isPrivateIp(address))) {
+      return callback(new Error("Address not allowed"), "");
+    }
+    if (options.all) callback(null, addresses);
+    else callback(null, addresses[0].address, addresses[0].family);
+  });
+};
+
+const publicOnlyAgent = new Agent({ connect: { lookup: lookupPublicOnly } });
+
 // I-165 Finding 5: assertPublicUrl above only ever saw the URL as pasted. fetch() then followed
 // redirects on its own, so a public host answering 302 -> http://169.254.169.254/... was fetched
 // anyway. Exfiltration was already blocked downstream (the content-type check, the magic-byte
 // check and the sharp re-encode all reject non-image responses), so what this closes is blind
-// internal probing, not a data leak. The DNS-rebinding caveat documented above still stands and is
-// still accepted.
+// internal probing, not a data leak. That no longer holds for every caller: the event intake
+// (I-209) reads the text of web pages through this function.
 //
 // Returns a result object rather than throwing, so the specific reason ("URL not allowed") still
 // reaches the caller. Throwing would land in the caller's catch and be flattened into the generic
@@ -191,14 +203,16 @@ export async function fetchFollowingSafeRedirects(
       // server-side fetch, while the identical URL fetched normally was fine. A real browser
       // UA/Accept header is the standard, low-risk mitigation for this — it's a publicly
       // embeddable image, not a real access-control bypass.
-      res = await fetch(current, {
+      // undici's own fetch, so that it and the Agent are always the same version.
+      res = (await undiciFetch(current, {
+        dispatcher: publicOnlyAgent,
         redirect: "manual",
         signal: deadline,
         headers: {
           "User-Agent": userAgent,
           Accept: accept,
         },
-      });
+      })) as unknown as Response;
     } catch {
       return { error: "Could not fetch image URL" };
     }

@@ -85,6 +85,18 @@ check("public ipv4", isPrivateIp("8.8.8.8"), false);
 check("public ipv4 (1.1.1.1)", isPrivateIp("1.1.1.1"), false);
 check("public ipv6 (Google DNS)", isPrivateIp("2001:4860:4860::8888"), false);
 check("public mapped ipv6", isPrivateIp("::ffff:8.8.8.8"), false);
+check("ipv4-compatible loopback, hex form", isPrivateIp("::7f00:1"), true);
+check("6to4 loopback", isPrivateIp("2002:7f00:1::"), true);
+check("site-local ipv6", isPrivateIp("fec0::1"), true);
+check("link-local ipv6", isPrivateIp("fe80::1"), true);
+check("unique local ipv6", isPrivateIp("fd00::1"), true);
+check("multicast ipv6", isPrivateIp("ff02::1"), true);
+check("discard prefix", isPrivateIp("100::1"), true);
+check("teredo", isPrivateIp("2001::1"), true);
+check("orchid", isPrivateIp("2001:20::1"), true);
+check("documentation ipv6", isPrivateIp("2001:db8::1"), true);
+check("public ipv6 (2001:1400::/23, Europe)", isPrivateIp("2001:1400::1"), false);
+check("public ipv6 (Cloudflare)", isPrivateIp("2606:4700:4700::1111"), false);
 
 console.log("--- escapeHtml: XSS protection ---");
 check("escapes script tag", escapeHtml("<script>alert(1)</script>"), "&lt;script&gt;alert(1)&lt;/script&gt;");

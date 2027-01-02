@@ -102,6 +102,7 @@ jobs:
       - name: Unit checks
         run: |
           npx --yes tsx tests/unit/url-safety.check.ts
+          npx --yes tsx tests/unit/safe-fetch.check.ts
           npx --yes tsx tests/unit/community-links.check.ts
           npx --yes tsx tests/unit/phone-contacts.check.ts
           npx --yes tsx tests/unit/place-case.check.ts
